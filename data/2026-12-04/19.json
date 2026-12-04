@@ -1,0 +1,277 @@
+{
+ "schema_version": 1,
+ "run": {
+  "started_at": "2026-12-04T19:25:05Z",
+  "finished_at": "2026-12-04T19:25:05Z",
+  "plan": "demo",
+  "base_url": "https://api.coingecko.com/api/v3",
+  "network": "solana",
+  "random_seed": 3031570917,
+  "github_run_id": "47408045392",
+  "calls": [
+   {
+    "name": "trending_pools_solana",
+    "path": "/onchain/networks/solana/trending_pools",
+    "params": {
+     "include": "base_token,quote_token,dex",
+     "page": 1
+    },
+    "attempt": 1,
+    "requested_at": "2026-12-04T19:25:05Z",
+    "http_status": 400,
+    "ok": false,
+    "error": "{\"timestamp\":\"2026-12-04T19:25:05.170+00:00\",\"error_code\":10010,\"status\":{\"error_message\":\"If you are using Pro API key, please change your root URL from api.coingecko.com to pro-api.coingecko.com  Please refer here for more details: https://docs.coingecko.com/reference/authentication\"}}",
+    "elapsed_ms": 170
+   },
+   {
+    "name": "search_trending",
+    "path": "/search/trending",
+    "params": {},
+    "attempt": 1,
+    "requested_at": "2026-12-04T19:25:05Z",
+    "http_status": 200,
+    "ok": true,
+    "error": null,
+    "elapsed_ms": 16
+   },
+   {
+    "name": "coins_list_with_platforms",
+    "path": "/coins/list",
+    "params": {
+     "include_platform": "true"
+    },
+    "attempt": 1,
+    "requested_at": "2026-12-04T19:25:05Z",
+    "http_status": 200,
+    "ok": true,
+    "error": null,
+    "elapsed_ms": 46
+   },
+   {
+    "name": "tokens_multi_solana",
+    "path": "/onchain/networks/solana/tokens/multi/WLFinEv6ypjkczcS83FZqFpgFZYwQXutRbxGe7oC16g,HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz,Bn9oW3GVKQdgNJG5w5P53dbuZfUtAehwFAniZYry68T8,2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+    "params": {
+     "include": "top_pools"
+    },
+    "attempt": 1,
+    "requested_at": "2026-12-04T19:25:05Z",
+    "http_status": 400,
+    "ok": false,
+    "error": "{\"timestamp\":\"2026-12-04T19:25:05.406+00:00\",\"error_code\":10010,\"status\":{\"error_message\":\"If you are using Pro API key, please change your root URL from api.coingecko.com to pro-api.coingecko.com  Please refer here for more details: https://docs.coingecko.com/reference/authentication\"}}",
+    "elapsed_ms": 120
+   }
+  ],
+  "failed_endpoints": [
+   "tokens_multi_solana",
+   "trending_pools_solana"
+  ]
+ },
+ "trending_pools": null,
+ "trending_search_coins": [
+  {
+   "coin_id": "bitcoin",
+   "name": "Bitcoin",
+   "symbol": "BTC",
+   "trending_score": 0,
+   "market_cap_rank": 1,
+   "price_usd": 49412.724215037764,
+   "market_cap": "$995,290,342,285",
+   "total_volume": "$82,405,091,006"
+  },
+  {
+   "coin_id": "zcash",
+   "name": "Zcash",
+   "symbol": "ZEC",
+   "trending_score": 1,
+   "market_cap_rank": 10,
+   "price_usd": 946.2151532117766,
+   "market_cap": "$16,167,594,457",
+   "total_volume": "$1,901,962,748"
+  },
+  {
+   "coin_id": "world-liberty-financial",
+   "name": "World Liberty Financial",
+   "symbol": "WLFI",
+   "trending_score": 2,
+   "market_cap_rank": 124,
+   "price_usd": 0.009787740268159944,
+   "market_cap": "$260,939,073",
+   "total_volume": "$83,152,613"
+  },
+  {
+   "coin_id": "solana",
+   "name": "Solana",
+   "symbol": "SOL",
+   "trending_score": 3,
+   "market_cap_rank": 7,
+   "price_usd": 62.93223217987053,
+   "market_cap": "$37,324,993,579",
+   "total_volume": "$6,497,764,900"
+  },
+  {
+   "coin_id": "starknet",
+   "name": "Starknet",
+   "symbol": "STRK",
+   "trending_score": 4,
+   "market_cap_rank": 130,
+   "price_usd": 0.03189651496655392,
+   "market_cap": "$252,911,160",
+   "total_volume": "$230,049,565"
+  },
+  {
+   "coin_id": "ripple",
+   "name": "XRP",
+   "symbol": "XRP",
+   "trending_score": 5,
+   "market_cap_rank": 6,
+   "price_usd": 0.7827172685603763,
+   "market_cap": "$49,720,371,416",
+   "total_volume": "$3,532,109,315"
+  },
+  {
+   "coin_id": "quantus",
+   "name": "Quantus",
+   "symbol": "QTC",
+   "trending_score": 6,
+   "market_cap_rank": 801,
+   "price_usd": 43.761099335208776,
+   "market_cap": "$16,626,944",
+   "total_volume": "$6,036,629"
+  },
+  {
+   "coin_id": "ethereum",
+   "name": "Ethereum",
+   "symbol": "ETH",
+   "trending_score": 7,
+   "market_cap_rank": 2,
+   "price_usd": 1556.308631662273,
+   "market_cap": "$190,456,896,286",
+   "total_volume": "$24,705,405,164"
+  },
+  {
+   "coin_id": "algorand",
+   "name": "Algorand",
+   "symbol": "ALGO",
+   "trending_score": 8,
+   "market_cap_rank": 71,
+   "price_usd": 0.09204829561249295,
+   "market_cap": "$835,543,993",
+   "total_volume": "$169,696,878"
+  },
+  {
+   "coin_id": "pudgy-penguins",
+   "name": "Pudgy Penguins",
+   "symbol": "PENGU",
+   "trending_score": 9,
+   "market_cap_rank": 136,
+   "price_usd": 0.003794652839256685,
+   "market_cap": "$238,708,764",
+   "total_volume": "$79,608,484"
+  },
+  {
+   "coin_id": "near",
+   "name": "NEAR Protocol",
+   "symbol": "NEAR",
+   "trending_score": 10,
+   "market_cap_rank": 21,
+   "price_usd": 3.2104057765054317,
+   "market_cap": "$4,224,011,042",
+   "total_volume": "$1,037,940,834"
+  },
+  {
+   "coin_id": "aero",
+   "name": "Aero",
+   "symbol": "AERO",
+   "trending_score": 11,
+   "market_cap_rank": 121,
+   "price_usd": 0.3479467524253256,
+   "market_cap": "$276,510,192",
+   "total_volume": "$35,886,958"
+  },
+  {
+   "coin_id": "hyperliquid",
+   "name": "Hyperliquid",
+   "symbol": "HYPE",
+   "trending_score": 12,
+   "market_cap_rank": 11,
+   "price_usd": 63.214380418967714,
+   "market_cap": "$15,038,149,726",
+   "total_volume": "$1,745,661,192"
+  },
+  {
+   "coin_id": "pearl-2",
+   "name": "Pearl",
+   "symbol": "PEARL",
+   "trending_score": 13,
+   "market_cap_rank": 86,
+   "price_usd": 1.4964243046355274,
+   "market_cap": "$597,389,777",
+   "total_volume": "$31,598,533"
+  },
+  {
+   "coin_id": "extended-2",
+   "name": "Extended",
+   "symbol": "XTEN",
+   "trending_score": 14,
+   "market_cap_rank": 446,
+   "price_usd": 0.127837570713873,
+   "market_cap": "$38,319,930",
+   "total_volume": "$2,844,797"
+  }
+ ],
+ "trending_coins_on_solana": [
+  {
+   "coin_id": "world-liberty-financial",
+   "name": "World Liberty Financial",
+   "symbol": "WLFI",
+   "trending_score": 2,
+   "market_cap_rank": 124,
+   "price_usd": 0.009787740268159944,
+   "market_cap": "$260,939,073",
+   "total_volume": "$83,152,613",
+   "solana_address": "WLFinEv6ypjkczcS83FZqFpgFZYwQXutRbxGe7oC16g",
+   "onchain": null
+  },
+  {
+   "coin_id": "starknet",
+   "name": "Starknet",
+   "symbol": "STRK",
+   "trending_score": 4,
+   "market_cap_rank": 130,
+   "price_usd": 0.03189651496655392,
+   "market_cap": "$252,911,160",
+   "total_volume": "$230,049,565",
+   "solana_address": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+   "onchain": null
+  },
+  {
+   "coin_id": "quantus",
+   "name": "Quantus",
+   "symbol": "QTC",
+   "trending_score": 6,
+   "market_cap_rank": 801,
+   "price_usd": 43.761099335208776,
+   "market_cap": "$16,626,944",
+   "total_volume": "$6,036,629",
+   "solana_address": "Bn9oW3GVKQdgNJG5w5P53dbuZfUtAehwFAniZYry68T8",
+   "onchain": null
+  },
+  {
+   "coin_id": "pudgy-penguins",
+   "name": "Pudgy Penguins",
+   "symbol": "PENGU",
+   "trending_score": 9,
+   "market_cap_rank": 136,
+   "price_usd": 0.003794652839256685,
+   "market_cap": "$238,708,764",
+   "total_volume": "$79,608,484",
+   "solana_address": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+   "onchain": null
+  }
+ ],
+ "control_pools": [],
+ "control_sampling": {
+  "note": "trending pools unavailable or empty this run; no control sample drawn (no calls made)"
+ },
+ "attribution": "Data provided by CoinGecko (https://www.coingecko.com). On-chain data provided by GeckoTerminal (https://www.geckoterminal.com)."
+}
