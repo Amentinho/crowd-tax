@@ -14,9 +14,9 @@ Rules:
   request header. It is never logged or written to disk.
 
 COINGECKO_PLAN selects "demo" (default, api.coingecko.com) or "pro"
-(pro-api.coingecko.com, for Basic/Analyst and above keys). Only endpoints
-available on the Demo plan are used, so both plans work. Credit budget per run: 8 calls
-on demo (~5,800 per 30-day month), 14 calls on pro (~10,100 per month).
+(pro-api.coingecko.com, Analyst plan and above). Pro additionally records
+top gainers/losers and uses the pools megafilter. Calls per run with no
+failures: 8 on demo, about 31-51 on pro.
 """
 
 import json
@@ -38,7 +38,12 @@ PLANS = {
 }
 NETWORK = "solana"
 PLATFORM_ID = "solana"  # asset platform id used in /coins/list platforms
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+
+# Paid-only signals (Analyst plan and above).
+GAINERS_LOSERS_DURATIONS = ("1h", "24h")
+MEGAFILTER_PATH = "/onchain/pools/megafilter"
+MEGAFILTER_MAX_PAGE = 5  # control draws use a random page in 1..this
 
 # Control group sampling
 CANDIDATE_SOURCES = {
@@ -53,11 +58,18 @@ CANDIDATE_SOURCES = {
 CONTROL_PAGES = {
     "demo": {"new_pools": 2, "top_pools_volume": 2},
     "keyless": {"new_pools": 2, "top_pools_volume": 2},
-    "pro": {"new_pools": 3, "top_pools_volume": 4, "top_pools_tx": 3},
+    # pro matches via the megafilter first; these pages are only a fallback.
+    "pro": {"new_pools": 2, "top_pools_volume": 2},
 }
 MAX_DEMO_PAGE = 10  # pages beyond 10 need the Analyst plan
 LIQ_RATIO = 2.0  # "similar" = within 0.5x..2x
 AGE_RATIO = 2.0
+
+QUOTE_TOKENS = {  # never excluded just for appearing as a base token
+    "So11111111111111111111111111111111111111112",  # SOL
+    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",  # USDC
+    "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",  # USDT
+}
 
 TIMEOUT = 30
 MAX_ATTEMPTS = 3
@@ -181,6 +193,41 @@ def age_hours(created_at, now):
     return (now - dt).total_seconds() / 3600.0
 
 
+def megafilter_match(client, trending, t_liq, t_age, blocked_pools,
+                     excluded_tokens, rng):
+    """Draw one pool with liquidity and age within the ratio bands of
+    `trending` from the megafilter. Returns (record, eligible_count) or
+    (None, 0)."""
+    if not t_liq or not t_age or t_liq <= 0 or t_age <= 0:
+        return None, 0
+    base = {
+        "networks": NETWORK,
+        "reserve_in_usd_min": round(t_liq / LIQ_RATIO, 2),
+        "reserve_in_usd_max": round(t_liq * LIQ_RATIO, 2),
+        "pool_created_hour_min": int(t_age / AGE_RATIO),
+        "pool_created_hour_max": int(math.ceil(t_age * AGE_RATIO)),
+        "tx_count_min": 1,  # at least one trade in 24h
+        # not an activity or trending sort, to avoid picking "hot" pools
+        "sort": "pool_created_at_desc",
+        "include": "base_token,quote_token,dex",
+    }
+    first = rng.randint(1, MEGAFILTER_MAX_PAGE)
+    for page in ([first, 1] if first != 1 else [1]):
+        body = client.get("megafilter_control_rank%d_p%d" % (trending["rank"], page),
+                          MEGAFILTER_PATH, dict(base, page=page))
+        if body is None:
+            return None, 0
+        found = [pool_record(p) for p in body.get("data") or []]
+        eligible = [r for r in found
+                    if r["pool_address"] and r["pool_address"] not in blocked_pools
+                    and r["base_token_address"] not in excluded_tokens]
+        if eligible:
+            pick = rng.choice(eligible)
+            pick["candidate_source"] = "megafilter:p%d" % page
+            return pick, len(eligible)
+    return None, 0
+
+
 def log_distance(cand, t_liq, t_age):
     """Euclidean distance in log(liquidity), log(age) over the dimensions
     both pools have. None if they share no usable dimension."""
@@ -216,7 +263,50 @@ def fetch_trending_pools(client):
     return out
 
 
-def fetch_trending_coins_on_solana(client):
+def fetch_platforms(client):
+    """coin id -> {platform id: contract address}, or None if the call fails."""
+    coin_list = client.get("coins_list_with_platforms", "/coins/list",
+                           {"include_platform": "true"})
+    if coin_list is None:
+        return None
+    return {c.get("id"): (c.get("platforms") or {}) for c in coin_list}
+
+
+def fetch_gainers_losers(client, platforms):
+    """Global top gainers/losers, each tagged with its Solana address if any."""
+    out = {}
+    for duration in GAINERS_LOSERS_DURATIONS:
+        body = client.get("top_gainers_losers_%s" % duration, "/coins/top_gainers_losers",
+                          {"vs_currency": "usd", "duration": duration,
+                           "top_coins": "all", "price_change_percentage": "1h,24h"})
+        if body is None:
+            out[duration] = None
+            continue
+        section = {}
+        for side in ("top_gainers", "top_losers"):
+            rows = []
+            for rank, c in enumerate(body.get(side) or [], start=1):
+                row = {k: v for k, v in c.items() if k != "image"}
+                row["rank"] = rank
+                if platforms is not None:  # absent key = platforms unknown
+                    row["solana_address"] = platforms.get(c.get("id"), {}).get(PLATFORM_ID) or None
+                rows.append(row)
+            section[side] = rows
+        out[duration] = section
+    return out
+
+
+def fetch_megafilter_trending(client):
+    body = client.get("megafilter_solana_h1_trending", MEGAFILTER_PATH,
+                      {"networks": NETWORK, "sort": "h1_trending", "page": 1,
+                       "include": "base_token,quote_token,dex"})
+    if body is None:
+        return None
+    return [dict(pool_record(p), rank=i)
+            for i, p in enumerate(body.get("data") or [], start=1)]
+
+
+def fetch_trending_coins_on_solana(client, platforms):
     """Global trending search coins that have a Solana contract address."""
     result = {"trending_search_coins": None, "solana_coins": None}
     body = client.get("search_trending", "/search/trending")
@@ -238,13 +328,9 @@ def fetch_trending_coins_on_solana(client):
         })
     result["trending_search_coins"] = coins
 
-    # Platforms are not in /search/trending; one /coins/list call maps
-    # every coin id to its contract addresses.
-    coin_list = client.get("coins_list_with_platforms", "/coins/list",
-                           {"include_platform": "true"})
-    if coin_list is None:
+    # Platforms are not in /search/trending; they come from /coins/list.
+    if platforms is None:
         return result
-    platforms = {c.get("id"): (c.get("platforms") or {}) for c in coin_list}
 
     sol = []
     for c in coins:
@@ -289,7 +375,8 @@ def fetch_trending_coins_on_solana(client):
     return result
 
 
-def build_control(client, trending_pools, excluded_tokens, rng, now, plan):
+def build_control(client, trending_pools, excluded_tokens, rng, now, plan,
+                  other_trending=None):
     """Random, liquidity/age-matched sample of non-trending Solana pools."""
     if not trending_pools:
         return [], {"note": "trending pools unavailable or empty this run; "
@@ -309,7 +396,9 @@ def build_control(client, trending_pools, excluded_tokens, rng, now, plan):
                 rec["candidate_source"] = "%s:p%d" % (src, page)
                 candidates.setdefault(rec["pool_address"], rec)
 
-    trending_addrs = {p["pool_address"] for p in trending_pools or []}
+    trending_addrs = {p["pool_address"] for p in (trending_pools or []) + (other_trending or [])}
+    excluded_tokens = excluded_tokens | {p["base_token_address"] for p in other_trending or []
+                                         if p["base_token_address"] not in QUOTE_TOKENS}
     pool_list = [
         c for addr, c in sorted(candidates.items(), key=lambda kv: kv[0] or "")
         if addr and addr not in trending_addrs
@@ -324,6 +413,8 @@ def build_control(client, trending_pools, excluded_tokens, rng, now, plan):
                            "(random draw), "
                            "then the nearest remaining "
                            "candidate by log-distance on liquidity and age" % LIQ_RATIO,
+        "method": ("megafilter query per trending pool, page candidates as fallback"
+                   if plan == "pro" else "page candidates"),
     }
 
     for c in pool_list:
@@ -337,9 +428,20 @@ def build_control(client, trending_pools, excluded_tokens, rng, now, plan):
     for t in order:
         t_liq = to_float(t.get("reserve_in_usd"))
         t_age = age_hours(t.get("pool_created_at"), now)
+        if plan == "pro":
+            pick, n = megafilter_match(client, t, t_liq, t_age,
+                                       trending_addrs | used, excluded_tokens, rng)
+            if pick is not None:
+                used.add(pick["pool_address"])
+                pick.update(matched_to_trending_pool=t["pool_address"],
+                            matched_to_trending_rank=t["rank"],
+                            match_quality="liquidity_and_age",
+                            eligible_count=n, match_log_distance=None)
+                control.append(pick)
+                continue
         free = [c for c in pool_list if c["pool_address"] not in used]
         if not free:
-            break
+            continue
         tiers = [
             ("liquidity_and_age", [c for c in free if within(c["_liq"], t_liq, LIQ_RATIO)
                                    and within(c["_age"], t_age, AGE_RATIO)]),
@@ -405,12 +507,17 @@ def main():
     client = Client(api_key, plan)
 
     trending_pools = fetch_trending_pools(client)
-    coins = fetch_trending_coins_on_solana(client)
+    platforms = fetch_platforms(client)
+    coins = fetch_trending_coins_on_solana(client, platforms)
+    paid = plan == "pro"
+    gainers_losers = fetch_gainers_losers(client, platforms) if paid else None
+    megafilter_trending = fetch_megafilter_trending(client) if paid else None
 
     excluded = {p.get("base_token_address") for p in trending_pools or []}
     excluded |= {c["solana_address"] for c in coins.get("solana_coins") or []}
     excluded.discard(None)
-    control, control_stats = build_control(client, trending_pools, excluded, rng, run_start, plan)
+    control, control_stats = build_control(client, trending_pools, excluded, rng, run_start, plan,
+                                           megafilter_trending)
 
     snapshot = {
         "schema_version": SCHEMA_VERSION,
@@ -429,6 +536,9 @@ def main():
         "trending_pools": trending_pools,
         "trending_search_coins": coins["trending_search_coins"],
         "trending_coins_on_solana": coins["solana_coins"],
+        # null on demo/keyless (paid endpoints) or if the call failed
+        "top_gainers_losers": gainers_losers,
+        "megafilter_h1_trending": megafilter_trending,
         "control_pools": control,
         "control_sampling": control_stats,
         "attribution": "Data provided by CoinGecko (https://www.coingecko.com). "

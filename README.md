@@ -17,6 +17,8 @@ Each run writes one JSON file to `data/YYYY-MM-DD/HH.json` (UTC hour of the run)
 | `trending_pools` | Solana trending pools (`/onchain/networks/solana/trending_pools`, page 1), with `rank` |
 | `trending_search_coins` | All coins from the global trending search (`/search/trending`) |
 | `trending_coins_on_solana` | The trending-search coins that have a Solana contract address (taken from `/coins/list?include_platform=true`), with onchain token data and their most liquid pool (`/onchain/networks/solana/tokens/multi/...?include=top_pools`) |
+| `top_gainers_losers` | Paid plan only: CoinGecko global top gainers and losers (1h and 24h, all coins), with `solana_address` where the coin has one |
+| `megafilter_h1_trending` | Paid plan only: Solana pools from the megafilter sorted by 1h trending, page 1 |
 | `control_pools` | A random sample of non-trending Solana pools, matched one-to-one with the trending pools on liquidity and age where possible |
 | `control_sampling` | Which candidate pages were drawn, candidate counts, and the matching rule |
 | `run` | Timestamps, plan, random seed, and every endpoint call with its HTTP status, attempt number, latency and error (if any) |
@@ -25,9 +27,10 @@ Each pool record has: pool address and name, DEX, base and quote token addresses
 
 ### Control group
 
-- Candidates come from random pages (1–10) of Solana `new_pools`, top pools sorted by 24h volume, and top pools sorted by 24h transaction count. On the `pro` plan that is 3 + 4 + 3 pages (up to about 200 pools). On `demo` it is 2 + 2 pages (new pools and top by volume), to stay within the free credit budget. The pages drawn are stored in `control_sampling.candidate_pages`.
-- Pools that are trending, and pools whose base token is a trending token, are excluded.
-- For each trending pool, one candidate is drawn at random from those within 0.5x–2x of its liquidity **and** age. If there is none, the draw is made from those within 0.5x–2x of its liquidity only. If there is still none, the closest remaining pool is taken: the one with the smallest distance on log(liquidity) and log(age), stored as `match_log_distance`. Each control pool records `match_quality` (`liquidity_and_age`, `liquidity_only` or `nearest`) and the trending pool it was matched to. Analyses can filter out weak matches by `match_quality` or `match_log_distance`.
+- **`pro` plan:** for each trending pool, the megafilter is queried for Solana pools with liquidity **and** age within 0.5x–2x, with at least one trade in 24h. One is drawn at random from a random result page (1–5, falling back to page 1). The sort is by creation time, not activity or trending.
+- **Fallback, and the `demo` method:** candidates come from 2 random pages (1–10) of `new_pools` and 2 of top pools by 24h volume. The draw is random among those within 0.5x–2x on liquidity and age, then on liquidity only; otherwise the nearest pool on log(liquidity) and log(age) is taken (`match_log_distance`).
+- Pools on the trending lists (including the megafilter list), and pools whose base token is trending, are excluded.
+- Each control pool records `match_quality`, `candidate_source` and the trending pool it was matched to.
 - The random seed is stored in `run.random_seed`, so the page choice and draw can be reproduced from the same candidate data.
 
 ### Data integrity
@@ -37,7 +40,7 @@ Each pool record has: pool address and name, DEX, base and quote token addresses
 
 ### API budget
 
-The recorder only calls endpoints that are available on the free CoinGecko **Demo** plan, so it works with a Demo key or a paid key. With no failures, a run makes **14 calls on `pro`**, about 10,100 per 30-day month at one run per hour. On **`demo`** it makes **8 calls**, about 5,800 per month. Calls are retried up to 3 times on 429 or 5xx errors.
+With no failures, a run makes about **31–51 calls on `pro`** (one or two megafilter queries per trending pool) and **8 on `demo`**. At one run per hour that is roughly 22,000–37,000 calls per 30-day month on `pro` and 5,800 on `demo`. Calls are retried up to 3 times on 429 or 5xx errors. Data files with `schema_version` 1 (4 December 2026 only) predate the gainers/losers and megafilter sections and used a different control method.
 
 ## How it runs
 
@@ -69,11 +72,7 @@ Set `COINGECKO_PLAN=pro` in `.env` if your key is a paid one. Without a key, the
 
 ## Roadmap
 
-Planned additions:
-
-- Top gainers and losers
-- The pools megafilter (needs the Analyst plan)
-- Outcome grading, an MCP tool and a scoreboard
+Planned: outcome grading, an MCP tool and a scoreboard.
 
 ## Attribution
 
