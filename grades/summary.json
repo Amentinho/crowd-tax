@@ -1,53 +1,57 @@
 {
- "generated_at": "2026-12-04T21:01:22Z",
- "graded_snapshots": 1,
+ "generated_at": "2026-12-04T22:01:58Z",
+ "graded_snapshots": 5,
  "horizons": {
   "1h": {
    "all_appearances": {
     "trending": {
-     "n": 20,
-     "median": -0.006729946867758518,
-     "share_negative": 0.55
+     "n": 100,
+     "median": -0.010439292752454143,
+     "share_negative": 0.6
     },
     "control": {
-     "n": 11,
-     "median": -0.009284686772070616,
-     "share_negative": 0.8181818181818182
+     "n": 46,
+     "median": -0.005331130411812157,
+     "share_negative": 0.7391304347826086
     },
     "pair_difference": {
-     "n": 11,
-     "median": 0.023946201211484164,
-     "share_negative": 0.45454545454545453
+     "n": 46,
+     "median": 0.014604750667316146,
+     "share_negative": 0.43478260869565216
     },
     "statuses": {
      "trending": {
-      "ok": 20
+      "ok": 100
      },
      "control": {
-      "ok": 11,
-      "no_trades_after_entry": 9
+      "ok": 46,
+      "no_trades_after_entry": 54
      }
     }
    },
    "first_appearances": {
     "trending": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 1,
+     "median": -0.10732898072594066,
+     "share_negative": 1.0
     },
     "control": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 1,
+     "median": 0.00843740074177779,
+     "share_negative": 0.0
     },
     "pair_difference": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 1,
+     "median": -0.11576638146771845,
+     "share_negative": 1.0
     },
     "statuses": {
-     "trending": {},
-     "control": {}
+     "trending": {
+      "ok": 1
+     },
+     "control": {
+      "ok": 1
+     }
     }
    }
   },
