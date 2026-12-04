@@ -30,6 +30,7 @@ jobs:
       - name: Record snapshot
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          COINGECKO_PLAN: ${{ vars.COINGECKO_PLAN || 'demo' }}
         run: python recorder/record.py
 
       - name: Commit data file

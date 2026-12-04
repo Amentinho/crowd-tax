@@ -13,7 +13,9 @@ Rules:
 - The API key is read from COINGECKO_API_KEY and is only ever sent as a
   request header. It is never logged or written to disk.
 
-Uses only the CoinGecko Demo plan endpoints. Credit budget: 8 calls/run,
+COINGECKO_PLAN selects "demo" (default, api.coingecko.com) or "pro"
+(pro-api.coingecko.com, for Basic/Analyst and above keys). Only endpoints
+available on the Demo plan are used, so both plans work. Credit budget: 8 calls/run,
 about 5,800 calls per 30-day month at one run per hour.
 """
 
@@ -29,7 +31,11 @@ from pathlib import Path
 
 import requests
 
-BASE_URL = "https://api.coingecko.com/api/v3"
+PLANS = {
+    # plan: (base URL, auth header)
+    "demo": ("https://api.coingecko.com/api/v3", "x-cg-demo-api-key"),
+    "pro": ("https://pro-api.coingecko.com/api/v3", "x-cg-pro-api-key"),
+}
 NETWORK = "solana"
 PLATFORM_ID = "solana"  # asset platform id used in /coins/list platforms
 SCHEMA_VERSION = 1
@@ -48,17 +54,18 @@ DATA_DIR = ROOT / "data"
 
 
 class Client:
-    def __init__(self, api_key):
+    def __init__(self, api_key, plan):
+        self.base_url, header = PLANS.get(plan, PLANS["demo"])
         self.session = requests.Session()
         self.session.headers["Accept"] = "application/json"
         self.session.headers["User-Agent"] = "crowd-tax-recorder/1.0"
         if api_key:
-            self.session.headers["x-cg-demo-api-key"] = api_key
+            self.session.headers[header] = api_key
         self.calls = []
 
     def get(self, name, path, params=None):
         """GET path; returns parsed JSON or None. Every attempt is logged."""
-        url = BASE_URL + path
+        url = self.base_url + path
         for attempt in range(1, MAX_ATTEMPTS + 1):
             entry = {
                 "name": name,
@@ -356,12 +363,17 @@ def main():
     if not api_key and os.environ.get("CI"):
         print("COINGECKO_API_KEY is not set", file=sys.stderr)
         return 2
-    plan = "demo" if api_key else "keyless"
+    plan = os.environ.get("COINGECKO_PLAN", "demo").strip().lower() or "demo"
+    if plan not in PLANS:
+        print("COINGECKO_PLAN must be one of %s" % ", ".join(PLANS), file=sys.stderr)
+        return 2
+    if not api_key:
+        plan = "keyless"  # uses the demo base URL without a key
 
     run_start = datetime.now(timezone.utc)
     seed = secrets.randbits(32)
     rng = random.Random(seed)
-    client = Client(api_key)
+    client = Client(api_key, plan)
 
     trending_pools = fetch_trending_pools(client)
     coins = fetch_trending_coins_on_solana(client)
@@ -377,7 +389,7 @@ def main():
             "started_at": run_start.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "finished_at": iso_now(),
             "plan": plan,
-            "base_url": BASE_URL,
+            "base_url": client.base_url,
             "network": NETWORK,
             "random_seed": seed,
             "github_run_id": os.environ.get("GITHUB_RUN_ID"),

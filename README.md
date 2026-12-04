@@ -37,7 +37,7 @@ Each pool record has: pool address and name, DEX, base and quote token addresses
 
 ### API budget
 
-The recorder uses the free CoinGecko **Demo** plan. Each run makes 8 calls when nothing fails. Calls are retried up to 3 times on 429 or 5xx errors. That comes to about 5,800 calls per 30-day month at one run per hour.
+The recorder only calls endpoints that are available on the free CoinGecko **Demo** plan, so it works with a Demo key or a paid key. Each run makes 8 calls when nothing fails. Calls are retried up to 3 times on 429 or 5xx errors. That comes to about 5,800 calls per 30-day month at one run per hour.
 
 ## How it runs
 
@@ -46,6 +46,7 @@ The GitHub Actions workflow `.github/workflows/record.yml` runs `recorder/record
 - The workflow only has a `workflow_dispatch` trigger. An external cron (cron-job.org) calls it every hour through the GitHub API.
 - A `concurrency` group makes sure two runs never overlap. A second run queues until the first one finishes.
 - The API key comes from the repository secret `COINGECKO_API_KEY`. It is sent only as a request header and is never logged or written to a file.
+- The repository variable `COINGECKO_PLAN` picks the API: `demo` (the default, `api.coingecko.com`) or `pro` (`pro-api.coingecko.com`, for paid keys such as Analyst). Change it with `gh variable set COINGECKO_PLAN --body demo` (or `pro`). Each data file records the plan and base URL it used in `run.plan` and `run.base_url`.
 
 To trigger a run by hand:
 
@@ -64,7 +65,7 @@ set -a; source .env; set +a
 python recorder/record.py
 ```
 
-Without a key, the script falls back to CoinGecko's keyless API. The onchain endpoints reject keyless calls with HTTP 401, and those failures are recorded in the output file.
+Set `COINGECKO_PLAN=pro` in `.env` if your key is a paid one. Without a key, the script falls back to CoinGecko's keyless API. The onchain endpoints reject keyless calls with HTTP 401, and those failures are recorded in the output file.
 
 ## Roadmap
 
