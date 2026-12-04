@@ -25,7 +25,7 @@ Each pool record has: pool address and name, DEX, base and quote token addresses
 
 ### Control group
 
-- Candidates come from 2 random pages (1–10) of `new_pools` and 2 random pages (1–10) of top pools sorted by 24h volume.
+- Candidates come from random pages (1–10) of Solana `new_pools`, top pools sorted by 24h volume, and top pools sorted by 24h transaction count. On the `pro` plan that is 3 + 4 + 3 pages (up to about 200 pools). On `demo` it is 2 + 2 pages (new pools and top by volume), to stay within the free credit budget. The pages drawn are stored in `control_sampling.candidate_pages`.
 - Pools that are trending, and pools whose base token is a trending token, are excluded.
 - For each trending pool, one candidate is drawn at random from those within 0.5x–2x of its liquidity **and** age. If there is none, the draw is made from those within 0.5x–2x of its liquidity only. If there is still none, the closest remaining pool is taken: the one with the smallest distance on log(liquidity) and log(age), stored as `match_log_distance`. Each control pool records `match_quality` (`liquidity_and_age`, `liquidity_only` or `nearest`) and the trending pool it was matched to. Analyses can filter out weak matches by `match_quality` or `match_log_distance`.
 - The random seed is stored in `run.random_seed`, so the page choice and draw can be reproduced from the same candidate data.
@@ -37,7 +37,7 @@ Each pool record has: pool address and name, DEX, base and quote token addresses
 
 ### API budget
 
-The recorder only calls endpoints that are available on the free CoinGecko **Demo** plan, so it works with a Demo key or a paid key. Each run makes 8 calls when nothing fails. Calls are retried up to 3 times on 429 or 5xx errors. That comes to about 5,800 calls per 30-day month at one run per hour.
+The recorder only calls endpoints that are available on the free CoinGecko **Demo** plan, so it works with a Demo key or a paid key. With no failures, a run makes **14 calls on `pro`**, about 10,100 per 30-day month at one run per hour. On **`demo`** it makes **8 calls**, about 5,800 per month. Calls are retried up to 3 times on 429 or 5xx errors.
 
 ## How it runs
 

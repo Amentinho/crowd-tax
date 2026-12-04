@@ -15,8 +15,8 @@ Rules:
 
 COINGECKO_PLAN selects "demo" (default, api.coingecko.com) or "pro"
 (pro-api.coingecko.com, for Basic/Analyst and above keys). Only endpoints
-available on the Demo plan are used, so both plans work. Credit budget: 8 calls/run,
-about 5,800 calls per 30-day month at one run per hour.
+available on the Demo plan are used, so both plans work. Credit budget per run: 8 calls
+on demo (~5,800 per 30-day month), 14 calls on pro (~10,100 per month).
 """
 
 import json
@@ -41,7 +41,20 @@ PLATFORM_ID = "solana"  # asset platform id used in /coins/list platforms
 SCHEMA_VERSION = 1
 
 # Control group sampling
-CONTROL_PAGES_PER_SOURCE = 2  # random pages drawn from 1..MAX_DEMO_PAGE
+CANDIDATE_SOURCES = {
+    # name: (path template, extra query params)
+    "new_pools": ("/onchain/networks/%s/new_pools", {}),
+    "top_pools_volume": ("/onchain/networks/%s/pools", {"sort": "h24_volume_usd_desc"}),
+    "top_pools_tx": ("/onchain/networks/%s/pools", {"sort": "h24_tx_count_desc"}),
+}
+# Random pages per source, drawn from 1..MAX_DEMO_PAGE. Demo keeps the
+# budget at 8 calls/run (~5,800/month); paid keys get 14 calls/run
+# (~10,100/month) for a larger, better-matched candidate pool.
+CONTROL_PAGES = {
+    "demo": {"new_pools": 2, "top_pools_volume": 2},
+    "keyless": {"new_pools": 2, "top_pools_volume": 2},
+    "pro": {"new_pools": 3, "top_pools_volume": 4, "top_pools_tx": 3},
+}
 MAX_DEMO_PAGE = 10  # pages beyond 10 need the Analyst plan
 LIQ_RATIO = 2.0  # "similar" = within 0.5x..2x
 AGE_RATIO = 2.0
@@ -276,33 +289,25 @@ def fetch_trending_coins_on_solana(client):
     return result
 
 
-def build_control(client, trending_pools, excluded_tokens, rng, now):
+def build_control(client, trending_pools, excluded_tokens, rng, now, plan):
     """Random, liquidity/age-matched sample of non-trending Solana pools."""
     if not trending_pools:
         return [], {"note": "trending pools unavailable or empty this run; "
                             "no control sample drawn (no calls made)"}
-    pages = {
-        "new_pools": sorted(rng.sample(range(1, MAX_DEMO_PAGE + 1), CONTROL_PAGES_PER_SOURCE)),
-        "top_pools_by_volume": sorted(rng.sample(range(1, MAX_DEMO_PAGE + 1), CONTROL_PAGES_PER_SOURCE)),
-    }
+    counts = CONTROL_PAGES.get(plan, CONTROL_PAGES["demo"])
+    pages = {src: sorted(rng.sample(range(1, MAX_DEMO_PAGE + 1), counts[src]))
+             for src in CANDIDATE_SOURCES if counts.get(src)}
     candidates = {}
-    for page in pages["new_pools"]:
-        body = client.get("new_pools_solana_p%d" % page,
-                          "/onchain/networks/%s/new_pools" % NETWORK,
-                          {"include": "base_token,quote_token,dex", "page": page})
-        for p in (body or {}).get("data") or []:
-            rec = pool_record(p)
-            rec["candidate_source"] = "new_pools:p%d" % page
-            candidates.setdefault(rec["pool_address"], rec)
-    for page in pages["top_pools_by_volume"]:
-        body = client.get("top_pools_solana_p%d" % page,
-                          "/onchain/networks/%s/pools" % NETWORK,
-                          {"include": "base_token,quote_token,dex", "page": page,
-                           "sort": "h24_volume_usd_desc"})
-        for p in (body or {}).get("data") or []:
-            rec = pool_record(p)
-            rec["candidate_source"] = "top_pools_h24_volume:p%d" % page
-            candidates.setdefault(rec["pool_address"], rec)
+    for src, pg in pages.items():
+        path, extra = CANDIDATE_SOURCES[src]
+        for page in pg:
+            params = {"include": "base_token,quote_token,dex", "page": page}
+            params.update(extra)
+            body = client.get("%s_solana_p%d" % (src, page), path % NETWORK, params)
+            for p in (body or {}).get("data") or []:
+                rec = pool_record(p)
+                rec["candidate_source"] = "%s:p%d" % (src, page)
+                candidates.setdefault(rec["pool_address"], rec)
 
     trending_addrs = {p["pool_address"] for p in trending_pools or []}
     pool_list = [
@@ -405,7 +410,7 @@ def main():
     excluded = {p.get("base_token_address") for p in trending_pools or []}
     excluded |= {c["solana_address"] for c in coins.get("solana_coins") or []}
     excluded.discard(None)
-    control, control_stats = build_control(client, trending_pools, excluded, rng, run_start)
+    control, control_stats = build_control(client, trending_pools, excluded, rng, run_start, plan)
 
     snapshot = {
         "schema_version": SCHEMA_VERSION,
