@@ -27,7 +27,7 @@ Each pool record has: pool address and name, DEX, base and quote token addresses
 
 - Candidates come from 2 random pages (1–10) of `new_pools` and 2 random pages (1–10) of top pools sorted by 24h volume.
 - Pools that are trending, and pools whose base token is a trending token, are excluded.
-- For each trending pool, one candidate is drawn at random from those within 0.5x–2x of its liquidity **and** age. If there is none, the draw falls back to liquidity only, then age only, then any remaining candidate. Each control pool records `match_quality` and the trending pool it was matched to.
+- For each trending pool, one candidate is drawn at random from those within 0.5x–2x of its liquidity **and** age. If there is none, the draw is made from those within 0.5x–2x of its liquidity only. If there is still none, the closest remaining pool is taken: the one with the smallest distance on log(liquidity) and log(age), stored as `match_log_distance`. Each control pool records `match_quality` (`liquidity_and_age`, `liquidity_only` or `nearest`) and the trending pool it was matched to. Analyses can filter out weak matches by `match_quality` or `match_log_distance`.
 - The random seed is stored in `run.random_seed`, so the page choice and draw can be reproduced from the same candidate data.
 
 ### Data integrity

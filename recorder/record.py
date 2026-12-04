@@ -168,6 +168,16 @@ def age_hours(created_at, now):
     return (now - dt).total_seconds() / 3600.0
 
 
+def log_distance(cand, t_liq, t_age):
+    """Euclidean distance in log(liquidity), log(age) over the dimensions
+    both pools have. None if they share no usable dimension."""
+    parts = []
+    for x, ref in ((cand["_liq"], t_liq), (cand["_age"], t_age)):
+        if x is not None and ref is not None and x > 0 and ref > 0:
+            parts.append(math.log(x / ref) ** 2)
+    return math.sqrt(sum(parts) / len(parts)) if parts else None
+
+
 def within(x, ref, ratio):
     if x is None or ref is None or x <= 0 or ref <= 0:
         return False
@@ -305,8 +315,10 @@ def build_control(client, trending_pools, excluded_tokens, rng, now):
         "candidates_fetched": len(candidates),
         "candidates_after_exclusion": len(pool_list),
         "similarity_rule": "liquidity (reserve_in_usd) and age within %.1fx of the "
-                           "trending pool; falls back to liquidity only, then age "
-                           "only, then any remaining candidate" % LIQ_RATIO,
+                           "trending pool (random draw); falls back to liquidity only "
+                           "(random draw), "
+                           "then the nearest remaining "
+                           "candidate by log-distance on liquidity and age" % LIQ_RATIO,
     }
 
     for c in pool_list:
@@ -327,19 +339,31 @@ def build_control(client, trending_pools, excluded_tokens, rng, now):
             ("liquidity_and_age", [c for c in free if within(c["_liq"], t_liq, LIQ_RATIO)
                                    and within(c["_age"], t_age, AGE_RATIO)]),
             ("liquidity_only", [c for c in free if within(c["_liq"], t_liq, LIQ_RATIO)]),
-            ("age_only", [c for c in free if within(c["_age"], t_age, AGE_RATIO)]),
-            ("unmatched_random", free),
         ]
+        pick = None
         for quality, eligible in tiers:
             if eligible:
                 pick = rng.choice(eligible)
                 break
+        distance = None
+        if pick is None:
+            # Nothing within the ratio bands: take the closest pool instead
+            # of a random one (smallest log-distance on liquidity and age).
+            scored = [(log_distance(c, t_liq, t_age), c["pool_address"], c) for c in free]
+            scored = [x for x in scored if x[0] is not None]
+            if scored:
+                distance, _, pick = min(scored, key=lambda x: (x[0], x[1]))
+                quality, eligible = "nearest", [x[2] for x in scored]
+            else:  # no comparable numbers at all on either side
+                quality, eligible = "unmatched_random", free
+                pick = rng.choice(free)
         used.add(pick["pool_address"])
         rec = {k: v for k, v in pick.items() if not k.startswith("_")}
         rec["matched_to_trending_pool"] = t["pool_address"]
         rec["matched_to_trending_rank"] = t["rank"]
         rec["match_quality"] = quality
         rec["eligible_count"] = len(eligible)
+        rec["match_log_distance"] = round(distance, 4) if distance is not None else None
         control.append(rec)
 
     control.sort(key=lambda r: r["matched_to_trending_rank"])
