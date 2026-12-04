@@ -40,7 +40,9 @@ Each pool record has: pool address and name, DEX, base and quote token addresses
 
 ### API budget
 
-With no failures, a run makes about **31–51 calls on `pro`** (one or two megafilter queries per trending pool) and **8 on `demo`**. At one run per hour that is roughly 22,000–37,000 calls per 30-day month on `pro` and 5,800 on `demo`. Calls are retried up to 3 times on 429 or 5xx errors. Data files with `schema_version` 1 (4 December 2026 only) predate the gainers/losers and megafilter sections and used a different control method.
+With no failures, a run makes about **31–51 calls on `pro`** (one or two megafilter queries per trending pool) and **8 on `demo`**. At one run per hour that is roughly 22,000–37,000 calls per 30-day month on `pro` and 5,800 on `demo`. Calls are retried up to 3 times on 429 or 5xx errors.
+
+Two limits protect the monthly credit quota: a run stops after 80 calls (including retries), and on `pro` each run first reads `/key` and records nothing but a `run.skipped` note once the account has used 400,000 credits that month. Data files with `schema_version` 1 (4 December 2026 only) predate the gainers/losers and megafilter sections and used a different control method.
 
 ## How it runs
 

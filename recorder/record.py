@@ -16,7 +16,8 @@ Rules:
 COINGECKO_PLAN selects "demo" (default, api.coingecko.com) or "pro"
 (pro-api.coingecko.com, Analyst plan and above). Pro additionally records
 top gainers/losers and uses the pools megafilter. Calls per run with no
-failures: 8 on demo, about 31-51 on pro.
+failures: 8 on demo, about 32-52 on pro. A run is capped at 80 calls, and
+on pro nothing is recorded once the account has used 400,000 credits.
 """
 
 import json
@@ -71,6 +72,10 @@ QUOTE_TOKENS = {  # never excluded just for appearing as a base token
     "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",  # USDT
 }
 
+# Hard limits so the plan's monthly credits (500,000) are never exhausted.
+MONTHLY_CALL_BUDGET = 400_000  # stop recording once the account has used this
+MAX_CALLS_PER_RUN = 80  # attempts, including retries
+
 TIMEOUT = 30
 MAX_ATTEMPTS = 3
 
@@ -87,11 +92,15 @@ class Client:
         if api_key:
             self.session.headers[header] = api_key
         self.calls = []
+        self.capped = False
 
     def get(self, name, path, params=None):
         """GET path; returns parsed JSON or None. Every attempt is logged."""
         url = self.base_url + path
         for attempt in range(1, MAX_ATTEMPTS + 1):
+            if len(self.calls) >= MAX_CALLS_PER_RUN:
+                self.capped = True
+                return None
             entry = {
                 "name": name,
                 "path": path,
@@ -242,6 +251,16 @@ def within(x, ref, ratio):
     if x is None or ref is None or x <= 0 or ref <= 0:
         return False
     return ref / ratio <= x <= ref * ratio
+
+
+def budget_status(client):
+    """"ok", "exhausted", or "unknown" if /key cannot be read. The account's
+    usage figures are checked but not written to the public data files."""
+    body = client.get("api_key_usage", "/key")
+    used = to_float((body or {}).get("current_total_monthly_calls"))
+    if used is None:
+        return "unknown"
+    return "exhausted" if used >= MONTHLY_CALL_BUDGET else "ok"
 
 
 # ---------------------------------------------------------------- sections
@@ -506,6 +525,19 @@ def main():
     rng = random.Random(seed)
     client = Client(api_key, plan)
 
+    budget = budget_status(client) if plan == "pro" else "unchecked"
+    if budget == "exhausted":
+        path = output_path(run_start)
+        with open(path, "w") as f:
+            json.dump({"schema_version": SCHEMA_VERSION,
+                       "run": {"started_at": run_start.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                               "plan": plan, "calls": client.calls,
+                               "skipped": "monthly call budget of %d reached"
+                                          % MONTHLY_CALL_BUDGET}}, f, indent=1)
+            f.write("\n")
+        print("SKIPPED: monthly call budget reached")
+        return 0
+
     trending_pools = fetch_trending_pools(client)
     platforms = fetch_platforms(client)
     coins = fetch_trending_coins_on_solana(client, platforms)
@@ -530,6 +562,8 @@ def main():
             "random_seed": seed,
             "github_run_id": os.environ.get("GITHUB_RUN_ID"),
             "calls": client.calls,
+            "budget_status": budget,
+            "hit_per_run_call_cap": client.capped,
             "failed_endpoints": sorted({c["name"] for c in client.calls if not c["ok"]}
                                        - {c["name"] for c in client.calls if c["ok"]}),
         },
