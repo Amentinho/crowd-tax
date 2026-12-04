@@ -44,6 +44,18 @@ With no failures, a run makes about **31–51 calls on `pro`** (one or two megaf
 
 Two limits protect the monthly credit quota: a run stops after 80 calls (including retries), and on `pro` each run first reads `/key` and records nothing but a `run.skipped` note once the account has used 400,000 credits that month. Data files with `schema_version` 1 (4 December 2026 only) predate the gainers/losers and megafilter sections and used a different control method.
 
+## Grading
+
+After each recording, `grader/grade.py` grades every trending and control pool whose 1h, 6h or 24h horizon has passed.
+
+- **Entry** is the base token price recorded in the snapshot. **Exit** is the close of the last 1-minute candle ending at or before snapshot time plus the horizon (pool OHLCV).
+- A pool with no trades after the snapshot gets no return (`no_trades_after_entry`). Check these counts next to any median, because quiet pools are not in it.
+- Results are in `grades/`. `grades/summary.json` holds medians and the share of negative returns, for all appearances and for first appearances (not trending in the previous 24h of recordings), plus the trending-minus-control difference per pair. Recording began on 4 December, so first appearances on that day may have been trending before.
+- Prices ignore fees, slippage and price impact.
+- Grading adds up to 120 calls per hourly run once all horizons are maturing (more while clearing a backlog, capped at 600).
+
+Run the tests with `python -m unittest discover tests`.
+
 ## How it runs
 
 The GitHub Actions workflow `.github/workflows/record.yml` runs `recorder/record.py` and commits the new data file.
@@ -74,7 +86,7 @@ Set `COINGECKO_PLAN=pro` in `.env` if your key is a paid one. Without a key, the
 
 ## Roadmap
 
-Planned: outcome grading, an MCP tool and a scoreboard.
+Planned: an MCP tool and a scoreboard.
 
 ## Attribution
 
