@@ -1,0 +1,412 @@
+#!/usr/bin/env python3
+"""crowd-tax hourly recorder.
+
+Takes one snapshot of what is trending on Solana according to CoinGecko /
+GeckoTerminal, plus a random control sample of comparable non-trending
+Solana pools, and writes it to data/YYYY-MM-DD/HH.json (UTC).
+
+Rules:
+- Every endpoint call is logged in run metadata with its HTTP status.
+- A failed endpoint is recorded and the run keeps going.
+- Values are copied as returned by the API. Missing values stay null;
+  nothing is invented, interpolated or filled in.
+- The API key is read from COINGECKO_API_KEY and is only ever sent as a
+  request header. It is never logged or written to disk.
+
+Uses only the CoinGecko Demo plan endpoints. Credit budget: 8 calls/run,
+about 5,800 calls per 30-day month at one run per hour.
+"""
+
+import json
+import math
+import os
+import random
+import secrets
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import requests
+
+BASE_URL = "https://api.coingecko.com/api/v3"
+NETWORK = "solana"
+PLATFORM_ID = "solana"  # asset platform id used in /coins/list platforms
+SCHEMA_VERSION = 1
+
+# Control group sampling
+CONTROL_PAGES_PER_SOURCE = 2  # random pages drawn from 1..MAX_DEMO_PAGE
+MAX_DEMO_PAGE = 10  # pages beyond 10 need the Analyst plan
+LIQ_RATIO = 2.0  # "similar" = within 0.5x..2x
+AGE_RATIO = 2.0
+
+TIMEOUT = 30
+MAX_ATTEMPTS = 3
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+
+
+class Client:
+    def __init__(self, api_key):
+        self.session = requests.Session()
+        self.session.headers["Accept"] = "application/json"
+        self.session.headers["User-Agent"] = "crowd-tax-recorder/1.0"
+        if api_key:
+            self.session.headers["x-cg-demo-api-key"] = api_key
+        self.calls = []
+
+    def get(self, name, path, params=None):
+        """GET path; returns parsed JSON or None. Every attempt is logged."""
+        url = BASE_URL + path
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            entry = {
+                "name": name,
+                "path": path,
+                "params": params or {},
+                "attempt": attempt,
+                "requested_at": iso_now(),
+                "http_status": None,
+                "ok": False,
+                "error": None,
+                "elapsed_ms": None,
+            }
+            t0 = time.monotonic()
+            retry = False
+            try:
+                r = self.session.get(url, params=params, timeout=TIMEOUT)
+                entry["http_status"] = r.status_code
+                entry["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
+                if r.status_code == 200:
+                    try:
+                        body = r.json()
+                    except ValueError as e:
+                        entry["error"] = "invalid JSON: %s" % e
+                        self.calls.append(entry)
+                        return None
+                    entry["ok"] = True
+                    self.calls.append(entry)
+                    return body
+                entry["error"] = r.text[:300]
+                retry = r.status_code == 429 or r.status_code >= 500
+            except requests.RequestException as e:
+                entry["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
+                entry["error"] = "%s: %s" % (type(e).__name__, str(e)[:300])
+                retry = True
+            self.calls.append(entry)
+            if not retry or attempt == MAX_ATTEMPTS:
+                return None
+            time.sleep(5 * attempt)
+        return None
+
+
+def iso_now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def dig(obj, *keys):
+    for k in keys:
+        if not isinstance(obj, dict):
+            return None
+        obj = obj.get(k)
+    return obj
+
+
+def strip_prefix(gt_id):
+    """'solana_ABC' -> 'ABC'. GeckoTerminal ids are '<network>_<address>'."""
+    if isinstance(gt_id, str) and gt_id.startswith(NETWORK + "_"):
+        return gt_id[len(NETWORK) + 1:]
+    return gt_id
+
+
+def pool_record(pool):
+    """Normalise a GeckoTerminal pool object. Values are kept as returned."""
+    a = pool.get("attributes") or {}
+    rel = pool.get("relationships") or {}
+    return {
+        "pool_address": a.get("address"),
+        "pool_name": a.get("name"),
+        "dex": dig(rel, "dex", "data", "id"),
+        "base_token_address": strip_prefix(dig(rel, "base_token", "data", "id")),
+        "quote_token_address": strip_prefix(dig(rel, "quote_token", "data", "id")),
+        "base_token_price_usd": a.get("base_token_price_usd"),
+        "quote_token_price_usd": a.get("quote_token_price_usd"),
+        "volume_usd_h1": dig(a, "volume_usd", "h1"),
+        "volume_usd_h24": dig(a, "volume_usd", "h24"),
+        "reserve_in_usd": a.get("reserve_in_usd"),
+        "pool_created_at": a.get("pool_created_at"),
+        "fdv_usd": a.get("fdv_usd"),
+        "market_cap_usd": a.get("market_cap_usd"),
+        "price_change_percentage": a.get("price_change_percentage"),
+        "transactions_h1": dig(a, "transactions", "h1"),
+        "transactions_h24": dig(a, "transactions", "h24"),
+    }
+
+
+def to_float(v):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) else None
+
+
+def age_hours(created_at, now):
+    if not created_at:
+        return None
+    try:
+        dt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return (now - dt).total_seconds() / 3600.0
+
+
+def within(x, ref, ratio):
+    if x is None or ref is None or x <= 0 or ref <= 0:
+        return False
+    return ref / ratio <= x <= ref * ratio
+
+
+# ---------------------------------------------------------------- sections
+
+
+def fetch_trending_pools(client):
+    body = client.get(
+        "trending_pools_solana",
+        "/onchain/networks/%s/trending_pools" % NETWORK,
+        {"include": "base_token,quote_token,dex", "page": 1},
+    )
+    if body is None:
+        return None
+    out = []
+    for i, pool in enumerate(body.get("data") or [], start=1):
+        rec = pool_record(pool)
+        rec["rank"] = i
+        out.append(rec)
+    return out
+
+
+def fetch_trending_coins_on_solana(client):
+    """Global trending search coins that have a Solana contract address."""
+    result = {"trending_search_coins": None, "solana_coins": None}
+    body = client.get("search_trending", "/search/trending")
+    if body is None:
+        return result
+
+    coins = []
+    for c in body.get("coins") or []:
+        item = c.get("item") or {}
+        coins.append({
+            "coin_id": item.get("id"),
+            "name": item.get("name"),
+            "symbol": item.get("symbol"),
+            "trending_score": item.get("score"),  # 0-based rank
+            "market_cap_rank": item.get("market_cap_rank"),
+            "price_usd": dig(item, "data", "price"),
+            "market_cap": dig(item, "data", "market_cap"),
+            "total_volume": dig(item, "data", "total_volume"),
+        })
+    result["trending_search_coins"] = coins
+
+    # Platforms are not in /search/trending; one /coins/list call maps
+    # every coin id to its contract addresses.
+    coin_list = client.get("coins_list_with_platforms", "/coins/list",
+                           {"include_platform": "true"})
+    if coin_list is None:
+        return result
+    platforms = {c.get("id"): (c.get("platforms") or {}) for c in coin_list}
+
+    sol = []
+    for c in coins:
+        addr = platforms.get(c["coin_id"], {}).get(PLATFORM_ID)
+        if addr:
+            sol.append(dict(c, solana_address=addr))
+    result["solana_coins"] = sol
+    if not sol:
+        return result
+
+    # Onchain data for those tokens, incl. their top (most liquid) pool.
+    addrs = [c["solana_address"] for c in sol][:30]  # Demo max 30/request
+    tok = client.get(
+        "tokens_multi_solana",
+        "/onchain/networks/%s/tokens/multi/%s" % (NETWORK, ",".join(addrs)),
+        {"include": "top_pools"},
+    )
+    if tok is None:
+        for c in sol:
+            c["onchain"] = None
+        return result
+
+    tokens = {dig(t, "attributes", "address"): t for t in tok.get("data") or []}
+    included = {p.get("id"): p for p in tok.get("included") or []
+                if p.get("type") == "pool"}
+    for c in sol:
+        t = tokens.get(c["solana_address"])
+        if t is None:
+            c["onchain"] = None  # not found on GeckoTerminal
+            continue
+        a = t.get("attributes") or {}
+        top_ids = [p.get("id") for p in dig(t, "relationships", "top_pools", "data") or []]
+        top = included.get(top_ids[0]) if top_ids else None
+        c["onchain"] = {
+            "token_price_usd": a.get("price_usd"),
+            "token_volume_usd_h24": dig(a, "volume_usd", "h24"),
+            "token_total_reserve_in_usd": a.get("total_reserve_in_usd"),
+            "token_fdv_usd": a.get("fdv_usd"),
+            "token_market_cap_usd": a.get("market_cap_usd"),
+            "top_pool": pool_record(top) if top else None,
+        }
+    return result
+
+
+def build_control(client, trending_pools, excluded_tokens, rng, now):
+    """Random, liquidity/age-matched sample of non-trending Solana pools."""
+    if not trending_pools:
+        return [], {"note": "trending pools unavailable or empty this run; "
+                            "no control sample drawn (no calls made)"}
+    pages = {
+        "new_pools": sorted(rng.sample(range(1, MAX_DEMO_PAGE + 1), CONTROL_PAGES_PER_SOURCE)),
+        "top_pools_by_volume": sorted(rng.sample(range(1, MAX_DEMO_PAGE + 1), CONTROL_PAGES_PER_SOURCE)),
+    }
+    candidates = {}
+    for page in pages["new_pools"]:
+        body = client.get("new_pools_solana_p%d" % page,
+                          "/onchain/networks/%s/new_pools" % NETWORK,
+                          {"include": "base_token,quote_token,dex", "page": page})
+        for p in (body or {}).get("data") or []:
+            rec = pool_record(p)
+            rec["candidate_source"] = "new_pools:p%d" % page
+            candidates.setdefault(rec["pool_address"], rec)
+    for page in pages["top_pools_by_volume"]:
+        body = client.get("top_pools_solana_p%d" % page,
+                          "/onchain/networks/%s/pools" % NETWORK,
+                          {"include": "base_token,quote_token,dex", "page": page,
+                           "sort": "h24_volume_usd_desc"})
+        for p in (body or {}).get("data") or []:
+            rec = pool_record(p)
+            rec["candidate_source"] = "top_pools_h24_volume:p%d" % page
+            candidates.setdefault(rec["pool_address"], rec)
+
+    trending_addrs = {p["pool_address"] for p in trending_pools or []}
+    pool_list = [
+        c for addr, c in sorted(candidates.items(), key=lambda kv: kv[0] or "")
+        if addr and addr not in trending_addrs
+        and c.get("base_token_address") not in excluded_tokens
+    ]
+    stats = {
+        "candidate_pages": pages,
+        "candidates_fetched": len(candidates),
+        "candidates_after_exclusion": len(pool_list),
+        "similarity_rule": "liquidity (reserve_in_usd) and age within %.1fx of the "
+                           "trending pool; falls back to liquidity only, then age "
+                           "only, then any remaining candidate" % LIQ_RATIO,
+    }
+
+    for c in pool_list:
+        c["_liq"] = to_float(c.get("reserve_in_usd"))
+        c["_age"] = age_hours(c.get("pool_created_at"), now)
+
+    order = list(trending_pools)
+    rng.shuffle(order)
+    used = set()
+    control = []
+    for t in order:
+        t_liq = to_float(t.get("reserve_in_usd"))
+        t_age = age_hours(t.get("pool_created_at"), now)
+        free = [c for c in pool_list if c["pool_address"] not in used]
+        if not free:
+            break
+        tiers = [
+            ("liquidity_and_age", [c for c in free if within(c["_liq"], t_liq, LIQ_RATIO)
+                                   and within(c["_age"], t_age, AGE_RATIO)]),
+            ("liquidity_only", [c for c in free if within(c["_liq"], t_liq, LIQ_RATIO)]),
+            ("age_only", [c for c in free if within(c["_age"], t_age, AGE_RATIO)]),
+            ("unmatched_random", free),
+        ]
+        for quality, eligible in tiers:
+            if eligible:
+                pick = rng.choice(eligible)
+                break
+        used.add(pick["pool_address"])
+        rec = {k: v for k, v in pick.items() if not k.startswith("_")}
+        rec["matched_to_trending_pool"] = t["pool_address"]
+        rec["matched_to_trending_rank"] = t["rank"]
+        rec["match_quality"] = quality
+        rec["eligible_count"] = len(eligible)
+        control.append(rec)
+
+    control.sort(key=lambda r: r["matched_to_trending_rank"])
+    return control, stats
+
+
+# ---------------------------------------------------------------- main
+
+
+def output_path(run_start):
+    day = DATA_DIR / run_start.strftime("%Y-%m-%d")
+    day.mkdir(parents=True, exist_ok=True)
+    path = day / ("%s.json" % run_start.strftime("%H"))
+    if path.exists():  # never overwrite an earlier snapshot for the same hour
+        path = day / ("%s-%s.json" % (run_start.strftime("%H"), run_start.strftime("%M%S")))
+    return path
+
+
+def main():
+    api_key = os.environ.get("COINGECKO_API_KEY", "").strip()
+    if not api_key and os.environ.get("CI"):
+        print("COINGECKO_API_KEY is not set", file=sys.stderr)
+        return 2
+    plan = "demo" if api_key else "keyless"
+
+    run_start = datetime.now(timezone.utc)
+    seed = secrets.randbits(32)
+    rng = random.Random(seed)
+    client = Client(api_key)
+
+    trending_pools = fetch_trending_pools(client)
+    coins = fetch_trending_coins_on_solana(client)
+
+    excluded = {p.get("base_token_address") for p in trending_pools or []}
+    excluded |= {c["solana_address"] for c in coins.get("solana_coins") or []}
+    excluded.discard(None)
+    control, control_stats = build_control(client, trending_pools, excluded, rng, run_start)
+
+    snapshot = {
+        "schema_version": SCHEMA_VERSION,
+        "run": {
+            "started_at": run_start.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "finished_at": iso_now(),
+            "plan": plan,
+            "base_url": BASE_URL,
+            "network": NETWORK,
+            "random_seed": seed,
+            "github_run_id": os.environ.get("GITHUB_RUN_ID"),
+            "calls": client.calls,
+            "failed_endpoints": sorted({c["name"] for c in client.calls if not c["ok"]}
+                                       - {c["name"] for c in client.calls if c["ok"]}),
+        },
+        "trending_pools": trending_pools,
+        "trending_search_coins": coins["trending_search_coins"],
+        "trending_coins_on_solana": coins["solana_coins"],
+        "control_pools": control,
+        "control_sampling": control_stats,
+        "attribution": "Data provided by CoinGecko (https://www.coingecko.com). "
+                       "On-chain data provided by GeckoTerminal (https://www.geckoterminal.com).",
+    }
+
+    path = output_path(run_start)
+    with open(path, "w") as f:
+        json.dump(snapshot, f, indent=1, sort_keys=False)
+        f.write("\n")
+
+    ok = sum(1 for c in client.calls if c["ok"])
+    print("wrote %s | calls ok %d/%d | trending pools %s | solana trending coins %s | control %d"
+          % (path.relative_to(ROOT), ok, len(client.calls),
+             len(trending_pools) if trending_pools is not None else "FAILED",
+             len(coins["solana_coins"]) if coins["solana_coins"] is not None else "FAILED",
+             len(control)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
