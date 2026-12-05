@@ -1,31 +1,31 @@
 {
- "generated_at": "2026-12-05T02:01:34Z",
- "graded_snapshots": 9,
+ "generated_at": "2026-12-05T03:02:06Z",
+ "graded_snapshots": 10,
  "horizons": {
   "1h": {
    "all_appearances": {
     "trending": {
-     "n": 180,
-     "median": -0.01273472302163603,
-     "share_negative": 0.6277777777777778
+     "n": 200,
+     "median": -0.015121930069922851,
+     "share_negative": 0.64
     },
     "control": {
-     "n": 86,
-     "median": -0.006157781273766427,
-     "share_negative": 0.7558139534883721
+     "n": 97,
+     "median": -0.005428262204309364,
+     "share_negative": 0.7628865979381443
     },
     "pair_difference": {
-     "n": 86,
-     "median": -0.003495150620295373,
-     "share_negative": 0.5348837209302325
+     "n": 97,
+     "median": -0.007005120118514618,
+     "share_negative": 0.5567010309278351
     },
     "statuses": {
      "trending": {
-      "ok": 180
+      "ok": 200
      },
      "control": {
-      "ok": 86,
-      "no_trades_after_entry": 94
+      "ok": 97,
+      "no_trades_after_entry": 103
      }
     }
    },
@@ -59,49 +59,53 @@
   "6h": {
    "all_appearances": {
     "trending": {
-     "n": 20,
-     "median": -0.13374371546224761,
+     "n": 100,
+     "median": -0.13691965710905335,
      "share_negative": 0.9
     },
     "control": {
-     "n": 14,
-     "median": -0.0369806512714248,
-     "share_negative": 0.9285714285714286
+     "n": 64,
+     "median": -0.030863545272557635,
+     "share_negative": 0.890625
     },
     "pair_difference": {
-     "n": 14,
-     "median": -0.11853574607482859,
-     "share_negative": 0.7142857142857143
+     "n": 64,
+     "median": -0.08056519262682305,
+     "share_negative": 0.71875
     },
     "statuses": {
      "trending": {
-      "ok": 20
+      "ok": 100
      },
      "control": {
-      "ok": 14,
-      "no_trades_after_entry": 6
+      "ok": 64,
+      "no_trades_after_entry": 36
      }
     }
    },
    "first_appearances": {
     "trending": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 1,
+     "median": -0.2593451499943803,
+     "share_negative": 1.0
     },
     "control": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 1,
+     "median": -0.08125279986120104,
+     "share_negative": 1.0
     },
     "pair_difference": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 1,
+     "median": -0.17809235013317926,
+     "share_negative": 1.0
     },
     "statuses": {
-     "trending": {},
-     "control": {}
+     "trending": {
+      "ok": 1
+     },
+     "control": {
+      "ok": 1
+     }
     }
    }
   },
