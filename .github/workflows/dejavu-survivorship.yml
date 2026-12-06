@@ -1,7 +1,8 @@
 name: dejavu-survivorship
 
-# One-off survivorship test for Déjà Vu. Needs the repository secret
-# COINGECKO_PRO_API_KEY. Does not touch the hourly recorder.
+# One-off survivorship test for Déjà Vu. Uses the secret COINGECKO_PRO_API_KEY
+# if set, otherwise the existing COINGECKO_API_KEY (the same Analyst key).
+# Does not touch the hourly recorder.
 on:
   workflow_dispatch:
 
@@ -26,7 +27,7 @@ jobs:
       - run: pip install --quiet requests
       - name: Survivorship test
         env:
-          COINGECKO_PRO_API_KEY: ${{ secrets.COINGECKO_PRO_API_KEY }}
+          COINGECKO_PRO_API_KEY: ${{ secrets.COINGECKO_PRO_API_KEY || secrets.COINGECKO_API_KEY }}
           DEJAVU_MAX_CALLS: "4000"
         run: python dejavu/survivorship.py
       - name: Commit report
