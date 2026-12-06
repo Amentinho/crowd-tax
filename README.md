@@ -6,7 +6,7 @@ crowd-tax records the Solana trending pools every hour together with a matched c
 
 Built for the Superteam x CoinGecko Long Tail hackathon, **AI Agents** track. Built from scratch from 4 December 2026; data collection started the same day.
 
-- **Scoreboard:** `docs/index.html` (GitHub Pages: see "Scoreboard" below)
+- **Live scoreboard:** https://amentinho.github.io/crowd-tax/ (rebuilt every hour)
 - **Agent:** an MCP server for any AI agent (`agent/mcp_server.py`) and an autonomous sentinel that logs a decision for every newly trending pool and is scored on the outcome (`agent/sentinel.py`)
 - **Data:** `data/` (hourly snapshots), `grades/` (outcomes), `decisions/` (sentinel log). All public, all committed by GitHub Actions.
 
@@ -121,7 +121,7 @@ A run makes about 100 calls and grading about 120 (more while clearing a backlog
 
 ## Scoreboard
 
-`docs/index.html` is a static page that reads `docs/data.json` (rebuilt every hour): the headline crowd tax, the table by horizon and rank bucket, the distribution of differences, the sentinel's decisions and accuracy, and collection health. Serve the `docs/` folder with GitHub Pages (Settings, Pages, branch `main`, folder `/docs`).
+`docs/index.html` is a static page that reads `docs/data.json` (rebuilt every hour): the headline crowd tax, the table by horizon and rank bucket, the distribution of differences, the sentinel's decisions and accuracy, and collection health. It is served with GitHub Pages from the `main` branch, folder `/docs`.
 
 ## Limitations
 
