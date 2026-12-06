@@ -1,0 +1,1179 @@
+{
+ "generated_at": "2026-12-06T17:44:22Z",
+ "seed": 20261206,
+ "method": {
+  "weeks": 12,
+  "slices_per_week": 4,
+  "window_widths_hours": [
+   0.25,
+   0.0625,
+   0.015625
+  ],
+  "page_cap": 30,
+  "low_liquidity_usd": 100,
+  "endpoint": "GET /onchain/pools/megafilter?networks=solana&sort=pool_created_at_desc&pool_created_hour_min/max"
+ },
+ "weeks": [
+  {
+   "week": 1,
+   "age_days": "0-7",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 1714,
+   "mean_pools_per_hour": 1714.0,
+   "estimated_pools_per_week": 287952.0,
+   "low_liquidity_pools_seen": 479,
+   "low_liquidity_share": 0.279463243873979,
+   "null_liquidity_share": 0.0,
+   "slice_low_liquidity_shares": [
+    0.2708333333333333,
+    0.3519061583577713,
+    0.25598086124401914,
+    0.25684210526315787
+   ]
+  },
+  {
+   "week": 2,
+   "age_days": "7-14",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 61,
+   "mean_pools_per_hour": 61.0,
+   "estimated_pools_per_week": 10248.0,
+   "low_liquidity_pools_seen": 11,
+   "low_liquidity_share": 0.18032786885245902,
+   "null_liquidity_share": 0.01639344262295082,
+   "slice_low_liquidity_shares": [
+    0.1,
+    0.26666666666666666,
+    0.25,
+    0.14285714285714285
+   ]
+  },
+  {
+   "week": 3,
+   "age_days": "14-21",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 32,
+   "mean_pools_per_hour": 32.0,
+   "estimated_pools_per_week": 5376.0,
+   "low_liquidity_pools_seen": 7,
+   "low_liquidity_share": 0.21875,
+   "null_liquidity_share": 0.0,
+   "slice_low_liquidity_shares": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.0,
+    0.2
+   ]
+  },
+  {
+   "week": 4,
+   "age_days": "21-28",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 15,
+   "mean_pools_per_hour": 15.0,
+   "estimated_pools_per_week": 2520.0,
+   "low_liquidity_pools_seen": 1,
+   "low_liquidity_share": 0.06666666666666667,
+   "null_liquidity_share": 0.0,
+   "slice_low_liquidity_shares": [
+    0.0,
+    0.3333333333333333,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "week": 5,
+   "age_days": "28-35",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 22,
+   "mean_pools_per_hour": 22.0,
+   "estimated_pools_per_week": 3696.0,
+   "low_liquidity_pools_seen": 6,
+   "low_liquidity_share": 0.2727272727272727,
+   "null_liquidity_share": 0.0,
+   "slice_low_liquidity_shares": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.0,
+    0.4444444444444444
+   ]
+  },
+  {
+   "week": 6,
+   "age_days": "35-42",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 17,
+   "mean_pools_per_hour": 17.0,
+   "estimated_pools_per_week": 2856.0,
+   "low_liquidity_pools_seen": 4,
+   "low_liquidity_share": 0.23529411764705882,
+   "null_liquidity_share": 0.11764705882352941,
+   "slice_low_liquidity_shares": [
+    0.0,
+    0.2,
+    0.6,
+    0.0
+   ]
+  },
+  {
+   "week": 7,
+   "age_days": "42-49",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 13,
+   "mean_pools_per_hour": 13.0,
+   "estimated_pools_per_week": 2184.0,
+   "low_liquidity_pools_seen": 1,
+   "low_liquidity_share": 0.07692307692307693,
+   "null_liquidity_share": 0.0,
+   "slice_low_liquidity_shares": [
+    0.0,
+    0.0,
+    0.16666666666666666,
+    0.0
+   ]
+  },
+  {
+   "week": 8,
+   "age_days": "49-56",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 12,
+   "mean_pools_per_hour": 12.0,
+   "estimated_pools_per_week": 2016.0,
+   "low_liquidity_pools_seen": 0,
+   "low_liquidity_share": 0.0,
+   "null_liquidity_share": 0.0,
+   "slice_low_liquidity_shares": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "week": 9,
+   "age_days": "56-63",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 12,
+   "mean_pools_per_hour": 12.0,
+   "estimated_pools_per_week": 2016.0,
+   "low_liquidity_pools_seen": 3,
+   "low_liquidity_share": 0.25,
+   "null_liquidity_share": 0.0,
+   "slice_low_liquidity_shares": [
+    0.5,
+    0.0,
+    0.25
+   ]
+  },
+  {
+   "week": 10,
+   "age_days": "63-70",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 9,
+   "mean_pools_per_hour": 9.0,
+   "estimated_pools_per_week": 1512.0,
+   "low_liquidity_pools_seen": 0,
+   "low_liquidity_share": 0.0,
+   "null_liquidity_share": 0.0,
+   "slice_low_liquidity_shares": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "week": 11,
+   "age_days": "70-77",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 10,
+   "mean_pools_per_hour": 10.0,
+   "estimated_pools_per_week": 1680.0,
+   "low_liquidity_pools_seen": 0,
+   "low_liquidity_share": 0.0,
+   "null_liquidity_share": 0.0,
+   "slice_low_liquidity_shares": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "week": 12,
+   "age_days": "77-84",
+   "slices_ok": 4,
+   "slices_capped": 0,
+   "pools_seen": 12,
+   "mean_pools_per_hour": 12.0,
+   "estimated_pools_per_week": 2016.0,
+   "low_liquidity_pools_seen": 1,
+   "low_liquidity_share": 0.08333333333333333,
+   "null_liquidity_share": 0.08333333333333333,
+   "slice_low_liquidity_shares": [
+    0.0,
+    0.0,
+    0.0,
+    0.16666666666666666
+   ]
+  }
+ ],
+ "slices": {
+  "1": {
+   "slices": [
+    {
+     "week": 1,
+     "lo_h": 99.7536,
+     "hi_h": 100.0036,
+     "width_h": 0.25,
+     "n_pools": 480,
+     "n_low_liquidity": 130,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 1,
+     "lo_h": 11.687,
+     "hi_h": 11.937,
+     "width_h": 0.25,
+     "n_pools": 341,
+     "n_low_liquidity": 120,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 1,
+     "lo_h": 127.0938,
+     "hi_h": 127.3438,
+     "width_h": 0.25,
+     "n_pools": 418,
+     "n_low_liquidity": 107,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 1,
+     "lo_h": 109.7745,
+     "hi_h": 110.0245,
+     "width_h": 0.25,
+     "n_pools": 475,
+     "n_low_liquidity": 122,
+     "n_null_liquidity": 0
+    }
+   ]
+  },
+  "2": {
+   "slices": [
+    {
+     "week": 2,
+     "lo_h": 221.352,
+     "hi_h": 221.602,
+     "width_h": 0.25,
+     "n_pools": 10,
+     "n_low_liquidity": 1,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 2,
+     "lo_h": 303.7614,
+     "hi_h": 304.0114,
+     "width_h": 0.25,
+     "n_pools": 15,
+     "n_low_liquidity": 4,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 2,
+     "lo_h": 319.1252,
+     "hi_h": 319.3752,
+     "width_h": 0.25,
+     "n_pools": 8,
+     "n_low_liquidity": 2,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 2,
+     "lo_h": 233.1001,
+     "hi_h": 233.3501,
+     "width_h": 0.25,
+     "n_pools": 28,
+     "n_low_liquidity": 4,
+     "n_null_liquidity": 1
+    }
+   ]
+  },
+  "3": {
+   "slices": [
+    {
+     "week": 3,
+     "lo_h": 377.1332,
+     "hi_h": 377.3832,
+     "width_h": 0.25,
+     "n_pools": 12,
+     "n_low_liquidity": 4,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 3,
+     "lo_h": 412.2033,
+     "hi_h": 412.4533,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 1,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 3,
+     "lo_h": 473.3324,
+     "hi_h": 473.5824,
+     "width_h": 0.25,
+     "n_pools": 7,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 3,
+     "lo_h": 345.8677,
+     "hi_h": 346.1177,
+     "width_h": 0.25,
+     "n_pools": 10,
+     "n_low_liquidity": 2,
+     "n_null_liquidity": 0
+    }
+   ]
+  },
+  "4": {
+   "slices": [
+    {
+     "week": 4,
+     "lo_h": 587.8425,
+     "hi_h": 588.0925,
+     "width_h": 0.25,
+     "n_pools": 5,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 4,
+     "lo_h": 557.8396,
+     "hi_h": 558.0896,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 1,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 4,
+     "lo_h": 610.0539,
+     "hi_h": 610.3039,
+     "width_h": 0.25,
+     "n_pools": 2,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 4,
+     "lo_h": 529.4013,
+     "hi_h": 529.6513,
+     "width_h": 0.25,
+     "n_pools": 5,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    }
+   ]
+  },
+  "5": {
+   "slices": [
+    {
+     "week": 5,
+     "lo_h": 739.5433,
+     "hi_h": 739.7933,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 1,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 5,
+     "lo_h": 823.2477,
+     "hi_h": 823.4977,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 1,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 5,
+     "lo_h": 837.0224,
+     "hi_h": 837.2724,
+     "width_h": 0.25,
+     "n_pools": 7,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 5,
+     "lo_h": 792.3891,
+     "hi_h": 792.6391,
+     "width_h": 0.25,
+     "n_pools": 9,
+     "n_low_liquidity": 4,
+     "n_null_liquidity": 0
+    }
+   ]
+  },
+  "6": {
+   "slices": [
+    {
+     "week": 6,
+     "lo_h": 925.1509,
+     "hi_h": 925.4009,
+     "width_h": 0.25,
+     "n_pools": 6,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 6,
+     "lo_h": 959.3127,
+     "hi_h": 959.5627,
+     "width_h": 0.25,
+     "n_pools": 5,
+     "n_low_liquidity": 1,
+     "n_null_liquidity": 1
+    },
+    {
+     "week": 6,
+     "lo_h": 892.049,
+     "hi_h": 892.299,
+     "width_h": 0.25,
+     "n_pools": 5,
+     "n_low_liquidity": 3,
+     "n_null_liquidity": 1
+    },
+    {
+     "week": 6,
+     "lo_h": 874.3043,
+     "hi_h": 874.5543,
+     "width_h": 0.25,
+     "n_pools": 1,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    }
+   ]
+  },
+  "7": {
+   "slices": [
+    {
+     "week": 7,
+     "lo_h": 1172.0701,
+     "hi_h": 1172.3201,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 7,
+     "lo_h": 1035.7158,
+     "hi_h": 1035.9658,
+     "width_h": 0.25,
+     "n_pools": 1,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 7,
+     "lo_h": 1124.1845,
+     "hi_h": 1124.4345,
+     "width_h": 0.25,
+     "n_pools": 6,
+     "n_low_liquidity": 1,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 7,
+     "lo_h": 1030.7546,
+     "hi_h": 1031.0046,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    }
+   ]
+  },
+  "8": {
+   "slices": [
+    {
+     "week": 8,
+     "lo_h": 1289.1063,
+     "hi_h": 1289.3563,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 8,
+     "lo_h": 1235.2786,
+     "hi_h": 1235.5286,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 8,
+     "lo_h": 1176.2724,
+     "hi_h": 1176.5224,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 8,
+     "lo_h": 1341.6222,
+     "hi_h": 1341.8722,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    }
+   ]
+  },
+  "9": {
+   "slices": [
+    {
+     "week": 9,
+     "lo_h": 1466.7769,
+     "hi_h": 1467.0269,
+     "width_h": 0.25,
+     "n_pools": 4,
+     "n_low_liquidity": 2,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 9,
+     "lo_h": 1382.5506,
+     "hi_h": 1382.8006,
+     "width_h": 0.25,
+     "n_pools": 4,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 9,
+     "lo_h": 1375.0976,
+     "hi_h": 1375.3476,
+     "width_h": 0.25,
+     "n_pools": 4,
+     "n_low_liquidity": 1,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 9,
+     "lo_h": 1508.2448,
+     "hi_h": 1508.4948,
+     "width_h": 0.25,
+     "n_pools": 0,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    }
+   ]
+  },
+  "10": {
+   "slices": [
+    {
+     "week": 10,
+     "lo_h": 1556.8657,
+     "hi_h": 1557.1157,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 10,
+     "lo_h": 1598.4701,
+     "hi_h": 1598.7201,
+     "width_h": 0.25,
+     "n_pools": 1,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 10,
+     "lo_h": 1660.776,
+     "hi_h": 1661.026,
+     "width_h": 0.25,
+     "n_pools": 2,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 10,
+     "lo_h": 1638.1021,
+     "hi_h": 1638.3521,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    }
+   ]
+  },
+  "11": {
+   "slices": [
+    {
+     "week": 11,
+     "lo_h": 1712.9596,
+     "hi_h": 1713.2096,
+     "width_h": 0.25,
+     "n_pools": 1,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 11,
+     "lo_h": 1729.3861,
+     "hi_h": 1729.6361,
+     "width_h": 0.25,
+     "n_pools": 4,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 11,
+     "lo_h": 1803.6334,
+     "hi_h": 1803.8834,
+     "width_h": 0.25,
+     "n_pools": 5,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 11,
+     "lo_h": 1788.1803,
+     "hi_h": 1788.4303,
+     "width_h": 0.25,
+     "n_pools": 0,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    }
+   ]
+  },
+  "12": {
+   "slices": [
+    {
+     "week": 12,
+     "lo_h": 1959.7377,
+     "hi_h": 1959.9877,
+     "width_h": 0.25,
+     "n_pools": 3,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 12,
+     "lo_h": 1860.1676,
+     "hi_h": 1860.4176,
+     "width_h": 0.25,
+     "n_pools": 1,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 12,
+     "lo_h": 1927.9783,
+     "hi_h": 1928.2283,
+     "width_h": 0.25,
+     "n_pools": 2,
+     "n_low_liquidity": 0,
+     "n_null_liquidity": 0
+    },
+    {
+     "week": 12,
+     "lo_h": 1939.8287,
+     "hi_h": 1940.0787,
+     "width_h": 0.25,
+     "n_pools": 6,
+     "n_low_liquidity": 1,
+     "n_null_liquidity": 1
+    }
+   ]
+  }
+ },
+ "ohlcv_history_check": {
+  "low": {
+   "candidates_available": 15,
+   "checked": 15,
+   "with_any_candle": 12,
+   "call_failures": 0,
+   "median_candles": 3,
+   "pools": [
+    {
+     "pool": "6nKWmpEPzB7AydqSfLJVXcVyf3wn8KReiU9dqX8UNvUm",
+     "age_days": 37,
+     "reserve_in_usd": 0.00145558830349494,
+     "call_ok": true,
+     "candles_in_first_72h": 1,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "Bwu45k1hbogCiLutxYGkDL4Za69HgUD8NSrHy6YbCsuJ",
+     "age_days": 30,
+     "reserve_in_usd": 0.0222,
+     "call_ok": true,
+     "candles_in_first_72h": 2,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "6Tz8SEvsvT5HjbpB2JvHc8HQX9icMyGRfsmomCWKVsby",
+     "age_days": 33,
+     "reserve_in_usd": 0.7173,
+     "call_ok": true,
+     "candles_in_first_72h": 8,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "9N9KSykEwjPuSwKajGqfsQp42GTc6DbFeyvrXzjWz6if",
+     "age_days": 37,
+     "reserve_in_usd": 1.7018,
+     "call_ok": true,
+     "candles_in_first_72h": 5,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "HHGEuqdGJ2CkCyxWy8Xs93umQUND74Z9nSU39E4DTsb6",
+     "age_days": 33,
+     "reserve_in_usd": 0.4759,
+     "call_ok": true,
+     "candles_in_first_72h": 3,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "JCoFieGEVofP47Vt6DfjkgUNssX4DYJqYhhGC3g7vYCa",
+     "age_days": 37,
+     "reserve_in_usd": null,
+     "call_ok": true,
+     "candles_in_first_72h": 51,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "CSeLFRfX2Fmb8ycUSQBo8H4sfz5YJiNPsoRa58D5B1DA",
+     "age_days": 33,
+     "reserve_in_usd": 0.0,
+     "call_ok": true,
+     "candles_in_first_72h": 0,
+     "first_candle_within_2h_of_creation": false
+    },
+    {
+     "pool": "9g7F7WcYu99PyjgL2thrEP9MyYy4NHDQLyrvz6GEisot",
+     "age_days": 33,
+     "reserve_in_usd": 0.1183,
+     "call_ok": true,
+     "candles_in_first_72h": 3,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "7AUaKyD1VuEwxs21yTjvF2BytxVFi3UVzxyt7nqcYZ3j",
+     "age_days": 46,
+     "reserve_in_usd": 6.8126,
+     "call_ok": true,
+     "candles_in_first_72h": 11,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "9eUAJxJbRnabSnx93eWEAaY8rifvGcz2yn4mgT9Nfzbx",
+     "age_days": 39,
+     "reserve_in_usd": null,
+     "call_ok": true,
+     "candles_in_first_72h": 23,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "82qYBuqXjVU6edx91NpHbYRXoFp7M2poN8YCT6oqA5VF",
+     "age_days": 57,
+     "reserve_in_usd": 0.1207,
+     "call_ok": true,
+     "candles_in_first_72h": 0,
+     "first_candle_within_2h_of_creation": false
+    },
+    {
+     "pool": "DvZHwTyspYrMCaB6irJ5BVQspzTNRsrcFfsXRNHNC6jH",
+     "age_days": 80,
+     "reserve_in_usd": null,
+     "call_ok": true,
+     "candles_in_first_72h": 3,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "5cqHQb7Ux5WsmjRjfH4LvrCpppertPVqdu1eqkZDd4bc",
+     "age_days": 61,
+     "reserve_in_usd": 18.3774,
+     "call_ok": true,
+     "candles_in_first_72h": 37,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "7XP5QbiGu5azQFfnZ2Kze9gZzAamDzhJf9nzsW2cxDwV",
+     "age_days": 34,
+     "reserve_in_usd": 0.0134,
+     "call_ok": true,
+     "candles_in_first_72h": 2,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "G465CosM8hic8qcVHJqjZiRCnBRKZM1Aisa3Aj5HdQyR",
+     "age_days": 61,
+     "reserve_in_usd": 0.4171,
+     "call_ok": true,
+     "candles_in_first_72h": 0,
+     "first_candle_within_2h_of_creation": false
+    }
+   ]
+  },
+  "normal": {
+   "candidates_available": 92,
+   "checked": 40,
+   "with_any_candle": 38,
+   "call_failures": 0,
+   "median_candles": 18.0,
+   "pools": [
+    {
+     "pool": "uK2i6HFTqVi2eZavBUqcGeP2HBPUjNPCgXyfFJoUZay",
+     "age_days": 64,
+     "reserve_in_usd": 20977.4711,
+     "call_ok": true,
+     "candles_in_first_72h": 64,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "6g1QUqYf9qG15C1UPKG8THxpgD9gEVc3TLqEyT4n9g4G",
+     "age_days": 72,
+     "reserve_in_usd": 29540701.2954,
+     "call_ok": true,
+     "candles_in_first_72h": 57,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "693x4HxoW8FNSYcmVGPbVhbVNEfR9Nmapvzjt5DuP8kN",
+     "age_days": 64,
+     "reserve_in_usd": 1529.6158,
+     "call_ok": true,
+     "candles_in_first_72h": 17,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "FjY5U2PZPejeCbvdsJA6ir3jR98LbVyWBqujWjwNTzrk",
+     "age_days": 71,
+     "reserve_in_usd": 1384.9261,
+     "call_ok": true,
+     "candles_in_first_72h": 5,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "HPxVBwcgj7hFPgmYFLNqFPcJs7DMijrjDVabe2Q1J2VX",
+     "age_days": 75,
+     "reserve_in_usd": 4845.137,
+     "call_ok": true,
+     "candles_in_first_72h": 18,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "ESJar8dp6nZedecWX1SzWABwxw7yYNKpYg3mTwiq1Qoa",
+     "age_days": 34,
+     "reserve_in_usd": 1419.5827,
+     "call_ok": true,
+     "candles_in_first_72h": 38,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "5NdbLkdQyS2K4n2RFnR3nePRJ1PZLJ3i1ANuA1cop7F1",
+     "age_days": 57,
+     "reserve_in_usd": 121.5541,
+     "call_ok": true,
+     "candles_in_first_72h": 45,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "4YmV6jd646bge5QRUwEwUSFqpYxmzGusMymQD9FuTwEs",
+     "age_days": 38,
+     "reserve_in_usd": 1796.0099,
+     "call_ok": true,
+     "candles_in_first_72h": 24,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "AFF7makXGSzRyQQdxy2PkmaeJKVsd5phG48mgfkbZDwZ",
+     "age_days": 36,
+     "reserve_in_usd": 2116.4492,
+     "call_ok": true,
+     "candles_in_first_72h": 30,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "FgckwZCTXMHMS1UUXNk1TP38XPGa7YsmSEqrfKQixwA5",
+     "age_days": 42,
+     "reserve_in_usd": 1393.3564,
+     "call_ok": true,
+     "candles_in_first_72h": 7,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "38ezJSo4zA3j69zoJjjJ7jSpxy1yqGgMFJwir8bXCa8f",
+     "age_days": 34,
+     "reserve_in_usd": 2437.6754,
+     "call_ok": true,
+     "candles_in_first_72h": 71,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "9JUacxi5Y62LMy3vbACy9i235iKmqARGvktg61hjDqv6",
+     "age_days": 53,
+     "reserve_in_usd": 1408.2392,
+     "call_ok": true,
+     "candles_in_first_72h": 3,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "BYRgGwD6trRz2ioDtdG78pCm7p1BLQk4Fzg1qU7oXTRc",
+     "age_days": 81,
+     "reserve_in_usd": 1539.0663,
+     "call_ok": true,
+     "candles_in_first_72h": 30,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "4jKnoJ6LZ53JP7uAjMpQTVkBZQw8RSMAZgKF1a4mYPae",
+     "age_days": 37,
+     "reserve_in_usd": 1549.0584,
+     "call_ok": true,
+     "candles_in_first_72h": 10,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "96FFm6VefGxBNGv92Ezdw7dyELEXdycWqFgR7nLuRBFi",
+     "age_days": 43,
+     "reserve_in_usd": 1733.2835,
+     "call_ok": true,
+     "candles_in_first_72h": 41,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "AoPQjmLW5Z51dZBhCYABCNCVkU6r7aHCzfe8ygyU8Gu7",
+     "age_days": 80,
+     "reserve_in_usd": 1356.196,
+     "call_ok": true,
+     "candles_in_first_72h": 48,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "3KCaD1vbiwAXixdqAdhiEDDvM2z8TRJaurV3X9x7ddBd",
+     "age_days": 51,
+     "reserve_in_usd": 5903.7379,
+     "call_ok": true,
+     "candles_in_first_72h": 72,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "FUXbQY31jLjCyn9QCEUXsjqMDa9g4Zrh7xZujn1go2zJ",
+     "age_days": 80,
+     "reserve_in_usd": 3569.4733,
+     "call_ok": true,
+     "candles_in_first_72h": 72,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "C2UFRa8nxk96BwdyUcHDCpGXZNx8YrfZAmsmCF23Vb3K",
+     "age_days": 34,
+     "reserve_in_usd": 1498.6502,
+     "call_ok": true,
+     "candles_in_first_72h": 37,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "ASaNB2WDJ1piyQjb86fXnKE8MNVzWKWgide3dGHd1egy",
+     "age_days": 38,
+     "reserve_in_usd": 3357.3701,
+     "call_ok": true,
+     "candles_in_first_72h": 3,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "EJsjTWkNRQ5zVCjp5s8XYGDTnVDhHu8pq4CtFodcYAQN",
+     "age_days": 55,
+     "reserve_in_usd": 1669.9013,
+     "call_ok": true,
+     "candles_in_first_72h": 49,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "4TF5aKkqBEUJmUqQUHtKvwqAdAj6vAMd1iKgqxFF18kb",
+     "age_days": 34,
+     "reserve_in_usd": 1738.2729,
+     "call_ok": true,
+     "candles_in_first_72h": 16,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "GkHExG2es3wMMXbDeWRARLxJibFz24JBkZUpdNHZyTDe",
+     "age_days": 39,
+     "reserve_in_usd": 2448.4364,
+     "call_ok": true,
+     "candles_in_first_72h": 1,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "2rhxM7EB6uBNghNhKs9yZZ6c2nhV1UD46NDj9x9Di8X4",
+     "age_days": 75,
+     "reserve_in_usd": 1268.6999,
+     "call_ok": true,
+     "candles_in_first_72h": 11,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "5XxMnFpF94hVKtnTRLzHywo1hY4KLCk1oZmW72AKp46p",
+     "age_days": 81,
+     "reserve_in_usd": 1608.3665,
+     "call_ok": true,
+     "candles_in_first_72h": 12,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "88Z1zJav3gqP2WyKnVtMWJ9uzJdFfdcz1LoPQfUb3hk6",
+     "age_days": 57,
+     "reserve_in_usd": 1129.5971,
+     "call_ok": true,
+     "candles_in_first_72h": 7,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "7pX7rhJyy98in1mQUh9nWmGd4g7xre7gnrcpKcBiCvK7",
+     "age_days": 69,
+     "reserve_in_usd": 1935.0384,
+     "call_ok": true,
+     "candles_in_first_72h": 6,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "FdFcWZvwqAH4YuhrD1PrEcQK9nWerJ2fsNMd8BhW4VT1",
+     "age_days": 66,
+     "reserve_in_usd": 36170.143,
+     "call_ok": true,
+     "candles_in_first_72h": 3,
+     "first_candle_within_2h_of_creation": false
+    },
+    {
+     "pool": "D7trty7FQPw9Gc2XQcENgqhQdiuSzi1tavrXDbPjfnCb",
+     "age_days": 69,
+     "reserve_in_usd": 2655.3516,
+     "call_ok": true,
+     "candles_in_first_72h": 2,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "8wkA9WTSm7ACBr3ugazMNjah5PZkSnBf3Mfe3EoNA85V",
+     "age_days": 75,
+     "reserve_in_usd": 1476.5162,
+     "call_ok": true,
+     "candles_in_first_72h": 1,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "2ZUQ6RMZ8Y3HszWD8HLHfaWsTN1bfoP8hF1HLDmQazKh",
+     "age_days": 38,
+     "reserve_in_usd": 1310.9075,
+     "call_ok": true,
+     "candles_in_first_72h": 40,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "KWtwqRHfXK5VVEnQy6AvHwoZKx53vGwAy5tkpbNhWyB",
+     "age_days": 49,
+     "reserve_in_usd": 1615.738,
+     "call_ok": true,
+     "candles_in_first_72h": 29,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "3U5YSCzEWJoRUy9g8W7RAnXVBD59d1hD3rrV5TEiekQN",
+     "age_days": 77,
+     "reserve_in_usd": 2063.1918,
+     "call_ok": true,
+     "candles_in_first_72h": 0,
+     "first_candle_within_2h_of_creation": false
+    },
+    {
+     "pool": "H3VxHizEXHbxP57HYMF2hpXoFSs5wSmFXZiKEjQQQZYs",
+     "age_days": 80,
+     "reserve_in_usd": 2633.2507,
+     "call_ok": true,
+     "candles_in_first_72h": 42,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "4SEkn1E5xLfSWhnvCuwPR8Re6ngA5RgaFeqXKBmwjpgw",
+     "age_days": 61,
+     "reserve_in_usd": 1568.3062,
+     "call_ok": true,
+     "candles_in_first_72h": 10,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "8GcU12ppfgqcrJdNcJCk1J29Zd5HHsuUEU7PuU3pLhVc",
+     "age_days": 68,
+     "reserve_in_usd": 7159.2459,
+     "call_ok": true,
+     "candles_in_first_72h": 72,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "Gu6kY8tm5Q4DUvfpDRpYXvVhx4Dw5gMBid9YLb7qnvA",
+     "age_days": 55,
+     "reserve_in_usd": 1456.5913,
+     "call_ok": true,
+     "candles_in_first_72h": 0,
+     "first_candle_within_2h_of_creation": false
+    },
+    {
+     "pool": "DW4xKkAjiwPpBRhUy8k54rkRTnWe9BX5FE8bxjL4jfUW",
+     "age_days": 61,
+     "reserve_in_usd": 744.1798,
+     "call_ok": true,
+     "candles_in_first_72h": 12,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "5LMB6Qf7mHy1kPeGfXrzZrC6bq9DyMUxw7kGF2VsNFQz",
+     "age_days": 46,
+     "reserve_in_usd": 1599.0298,
+     "call_ok": true,
+     "candles_in_first_72h": 18,
+     "first_candle_within_2h_of_creation": true
+    },
+    {
+     "pool": "ER3BmntkKcWSvjMAzwwqesuFPgR6CjRibKn4nNBQpzDb",
+     "age_days": 80,
+     "reserve_in_usd": 4062.6964,
+     "call_ok": true,
+     "candles_in_first_72h": 72,
+     "first_candle_within_2h_of_creation": true
+    }
+   ]
+  }
+ },
+ "api": {
+  "live_calls": 234,
+  "cache_hits": 0,
+  "errors": {}
+ }
+}
