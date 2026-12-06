@@ -1,0 +1,40 @@
+name: dejavu-survivorship
+
+# One-off survivorship test for Déjà Vu. Needs the repository secret
+# COINGECKO_PRO_API_KEY. Does not touch the hourly recorder.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: dejavu-survivorship
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet requests
+      - name: Survivorship test
+        env:
+          COINGECKO_PRO_API_KEY: ${{ secrets.COINGECKO_PRO_API_KEY }}
+          DEJAVU_MAX_CALLS: "4000"
+        run: python dejavu/survivorship.py
+      - name: Commit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/dejavu_survivorship.json
+          git diff --cached --quiet && exit 0
+          git commit -m "reports: déjà vu survivorship test"
+          for i in 1 2 3; do git pull --rebase -X theirs --quiet && git push && exit 0; sleep 5; done
+          exit 1
