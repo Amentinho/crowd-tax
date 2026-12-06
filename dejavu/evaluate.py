@@ -65,6 +65,26 @@ def evaluate(window):
             "ci95": [lo, hi], "beats": lo > 0, "bins": bins, "test_alive_rate": statistics.fmean(ys)}
 
 
+def write_summary(res, cfg):
+    """docs/dejavu.json for the scoreboard panel."""
+    def load(name):
+        f = ROOT / "data" / "dejavu" / name
+        return json.loads(f.read_text()) if f.exists() else {}
+    cohort, pools = load("cohort_manifest.json"), load("pools_manifest.json")
+    out = {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "cohort": {"pools_sampled": cohort.get("pools_sampled"), "t0": cohort.get("t0"),
+                      "pools_listed_in_windows": cohort.get("pools_listed_in_windows"),
+                      "rule": cohort.get("rule")},
+           "collected": {"pools_with_7d_outcome": pools.get("pools_with_7d_outcome"),
+                         "build_date": pools.get("build_date")},
+           "min_pools_to_answer": match.MIN_DATASET_POOLS, "min_pools_to_evaluate": 100,
+           "alive_rule": {"min_volume_usd_24h": cfg["alive_min_volume_usd"],
+                          "min_share_of_early_daily_volume": cfg["alive_min_share_of_early_daily_volume"]},
+           "evaluation": res,
+           "attribution": "Data provided by CoinGecko / GeckoTerminal"}
+    (ROOT / "docs" / "dejavu.json").write_text(json.dumps(out, indent=1) + "\n")
+
+
 def fmt(x, d=4):
     return "n/a" if x is None else ("%.*f" % (d, x))
 
@@ -101,6 +121,7 @@ def main():
           "- Data provided by CoinGecko / GeckoTerminal.", ""]
     REPORT.parent.mkdir(exist_ok=True)
     REPORT.write_text("\n".join(L))
+    write_summary(res, cfg=config.load())
     print("\n".join(L))
 
 

@@ -69,6 +69,11 @@
   <div class="cards" id="sentinelcards"></div>
   <div class="scroll" style="margin-top:12px"><table id="decisions"></table></div>
 
+  <h2>Déjà Vu: do look-alike pools predict what happens next?</h2>
+  <p class="note" id="dvnote"></p>
+  <div class="cards" id="dvcards"></div>
+  <div class="scroll" style="margin-top:12px"><table id="dvtable"></table></div>
+
   <h2>Earlier snapshots (different control rule)</h2>
   <p class="note">Until 6 December 17:00 UTC the control pools only had to have traded once in the previous 24 hours, and many were quiet. A pool that did not trade has no return, so those controls drop out and the comparison leans towards busier controls. Shown for transparency, not as the result. "All appearances" counts a pool again every hour it stays trending, so its interval is too narrow.</p>
   <div class="scroll"><table id="legacy"></table></div>
@@ -183,7 +188,22 @@ fetch("data.json").then(r => r.json()).then(d => {
     card("Runs with a failed call", c.runs_with_a_failed_endpoint, `of ${c.snapshots} snapshots; failures are recorded, not hidden`) +
     card("API calls recorded", c.api_calls_recorded.toLocaleString(), "per-call HTTP status kept in every file");
   el("generated").textContent = " Updated " + d.generated_at.replace("T", " ").replace("Z", " UTC") + ".";
-}).catch(e => { document.querySelector("main").insertAdjacentHTML("afterbegin", "<p>Could not load data.json: " + e + "</p>"); });
+}).then(() => fetch("dejavu.json").then(r => r.json()).then(v => {
+  const ev = v.evaluation || [], c = v.cohort || {}, got = (v.collected || {}).pools_with_7d_outcome || 0;
+  el("dvnote").textContent =
+    `For a Solana pool, Déjà Vu finds the past pools whose first days looked most alike (price return, drawdown, volume, volume trend) and reports how many were still alive 7 days later. The cohort is a fixed random sample of pools created in the week before ${(c.t0 || "").slice(0, 10)}. "Alive" means the pool still trades at least $${v.alive_rule.min_volume_usd_24h.toLocaleString()} a day and at least ${v.alive_rule.min_share_of_early_daily_volume * 100}% of its early daily volume; the rule was fixed before any outcome was collected. Scored on a 20% hold-out against the base rate (Brier score).`;
+  let cards = card("Cohort pools sampled", (c.pools_sampled || 0).toLocaleString(), `of ${(c.pools_listed_in_windows || 0).toLocaleString()} listed in the sampled windows`) +
+    card("Outcomes collected", got.toLocaleString(), `pools that reached 7 days; ${v.min_pools_to_evaluate} needed to evaluate, ${v.min_pools_to_answer} to answer`);
+  const e = ev.find(x => x.window === "features_72h") || {};
+  if (e.brier_model != null) cards += card("Brier: neighbours vs base rate", `${e.brier_model.toFixed(3)} vs ${e.brier_base.toFixed(3)}`,
+      `improvement ${e.improvement.toFixed(3)}, 95% interval ${e.ci95[0].toFixed(3)} to ${e.ci95[1].toFixed(3)}`, e.beats ? "pos" : "");
+  else cards += card("Evaluation", "waiting", "not enough matured pools yet; the report is written whatever it shows");
+  el("dvcards").innerHTML = cards;
+  const rows = ev.filter(x => x.bins).map(x => x.bins.map(b => `<tr><td>${x.window === "features_72h" ? "72h" : "24h"}</td><td>${b[0].toFixed(1)}–${b[1].toFixed(1)}</td><td>${b[2]}</td><td>${b[3] == null ? "n/a" : b[3].toFixed(2)}</td><td>${b[4] == null ? "n/a" : b[4].toFixed(2)}</td></tr>`).join("")).join("");
+  el("dvtable").innerHTML = rows ? `<tr><th>Features</th><th>Predicted</th><th>Pools</th><th>Mean predicted</th><th>Actually alive</th></tr>` + rows
+    : `<tr><td>Calibration table appears once enough pools have matured.</td></tr>`;
+}).catch(() => { el("dvnote").textContent = "Déjà Vu data not available yet."; }))
+.catch(e => { document.querySelector("main").insertAdjacentHTML("afterbegin", "<p>Could not load data.json: " + e + "</p>"); });
 </script>
 </body>
 </html>

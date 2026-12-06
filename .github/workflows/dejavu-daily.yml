@@ -1,0 +1,46 @@
+name: dejavu-daily
+
+# Once a day: collect outcomes for cohort pools that have reached 7 days,
+# then re-run the hold-out evaluation and refresh docs/dejavu.json for the
+# scoreboard. Does not touch the hourly recorder. Also runnable by hand.
+on:
+  schedule:
+    - cron: "40 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: dejavu-run
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet requests
+      - name: Collect and evaluate
+        env:
+          COINGECKO_PRO_API_KEY: ${{ secrets.COINGECKO_PRO_API_KEY || secrets.COINGECKO_API_KEY }}
+          DEJAVU_MAX_CALLS: "3000"
+        run: |
+          python dejavu/collect.py
+          python dejavu/evaluate.py > /dev/null
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ data/dejavu/ docs/dejavu.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "dejavu: daily collection and evaluation"
+          for i in 1 2 3; do git pull --rebase -X theirs --quiet && git push && exit 0; sleep 5; done
+          exit 1

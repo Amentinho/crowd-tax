@@ -20,6 +20,7 @@ Two parts, both grounded in the dataset. Neither makes a claim without data behi
 
 | Tool | What it does |
 | --- | --- |
+| `check_before_chase` | **Start here.** One answer from both halves: the live Crowd Tax check plus Déjà Vu look-alikes. Returns `CAUTION`, `NO_RED_FLAGS` or `NO_EVIDENCE` with reasons and sources. Any caution signal wins (sentinel says AVOID, thin liquidity, very new pool, already up 100% in 24h, or under 35% of look-alikes still alive at 7d). Never says "buy"; says "not enough evidence" when that is the truth. |
 | `assess_token` | Give it a Solana token or pool address. It reads live CoinGecko data, checks whether the pool is on the trending list right now, adds flags (thin liquidity, very new pool, already up a lot), and compares with what happened to earlier trending pools versus controls. Every figure carries a source tag (`live:N` with the endpoint and time, or `dataset` with the sample size). If the pool isn't trending, it says the evidence doesn't apply. With too little data it says so. |
 | `crowd_tax_evidence` | The measured difference at 1h, 6h and 24h with sample size and 95% interval, optionally by rank bucket. |
 | `sentinel_log` | The sentinel's recent decisions, the evidence behind each, and its accuracy so far. |
@@ -43,6 +44,21 @@ For every pool that newly appears on the trending list it decides, using only pa
 
 Each decision is written once to `decisions/` and later scored against the 24h outcome. Decisions on snapshots that existed before the sentinel was first run are marked `backfilled`. They follow the same no-look-ahead rule but were not made live, and the scoreboard reports them separately. The decision rule is plain statistics, not a language model: the language model is the agent that calls the MCP tools.
 
+## Déjà Vu: what happened to pools that started like this one?
+
+Given a Solana pool at least 24 hours old, `dejavu(pool_address)` (`dejavu/match.py`) finds the past pools whose first 24h or 72h looked most alike and reports what happened to them.
+
+- **Features** (from hourly candles): price return, maximum drawdown, total volume in USD (log-transformed), and volume trend (second half against first half). Liquidity is not used: CoinGecko has no historical pool liquidity.
+- **Matching:** standardise, take the 30 nearest neighbours, return the share still alive at 7 days, the median and quartiles of their 7d price change, the neighbour list with links and the sample size.
+- **"Not enough evidence"** is returned for a pool under 24h old, a pool with no early trades, fewer than 15 good neighbours, or a dataset under 300 matured pools.
+- **Alive** means: in the 24 hours ending at day 7, the pool traded at least $1,000 **and** at least 20% of its average daily volume in its first 72h. It is a volume rule because historical liquidity cannot be obtained. The thresholds are in `config/dejavu.yaml`, were committed on 6 December before any outcome was collected, and are never tuned.
+
+**Sampling rule (and why).** CoinGecko's pool list is complete only for pools up to 7 days old; older pools returned by the same query are survivors, so a look-alike dataset built from them would only contain winners. Instead the dataset is a **forward cohort**: for each of the 168 hours before 6 December 18:13 UTC, one random 15-minute window of pool creations is listed in full and 25 pools are sampled uniformly (seed 20261206), 4,200 pools in all. Their outcomes are collected as they reach 7 days (daily job `dejavu-daily.yml`). Data: `data/dejavu/` (`cohort.jsonl.gz`, `pools.jsonl.gz`, manifests). Pools that never traded have no features and are excluded.
+
+**Evaluation.** A seeded 20% hold-out; each held-out pool is predicted from its neighbours among the other 80%; the Brier score is compared with always predicting the overall base rate, with a bootstrap interval. `reports/dejavu_eval.md` is regenerated daily and states plainly when the matcher does not beat the base rate. Only 7-day outcomes can exist before the deadline; 30-day outcomes are collected only if they mature. See the live panel on the scoreboard.
+
+**Known limits.** No holder history. One cohort in one market week and no out-of-time test. Early volume only, no liquidity. Possible survivorship bias remains in who has candles at all. Look-alikes describe the past, not a forecast. Data provided by [CoinGecko](https://www.coingecko.com) / [GeckoTerminal](https://www.geckoterminal.com).
+
 ## How CoinGecko API is used
 
 The whole product is CoinGecko data. Plan: Analyst (hackathon access); a Demo key also works with fewer features.
@@ -57,6 +73,7 @@ The whole product is CoinGecko data. Plan: Analyst (hackathon access); a Demo ke
 | `/onchain/networks/solana/new_pools`, `/pools` | fallback control candidates |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | grading: the price 1h, 6h and 24h later |
 | `/onchain/networks/solana/tokens/{address}/pools`, `/pools/{address}` | the live check in `assess_token` |
+| `/onchain/pools/megafilter` (cohort), `/onchain/networks/solana/pools/{pool}/ohlcv/hour` | Déjà Vu cohort and hourly candles |
 | `/key` | budget guard (usage only, never written to the data files) |
 
 Data is attributed wherever it is shown: the scoreboard footer, this README, and an `attribution` field in every data file, following the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
