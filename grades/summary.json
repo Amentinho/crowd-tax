@@ -1,91 +1,111 @@
 {
- "generated_at": "2026-12-06T18:01:44Z",
+ "generated_at": "2026-12-06T18:16:59Z",
  "control_rule": 2,
- "graded_snapshots": 0,
+ "graded_snapshots": 2,
  "horizons": {
   "1h": {
    "all_appearances": {
     "trending": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 80,
+     "median": -0.006640618402876164,
+     "share_negative": 0.7125
     },
     "control": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 58,
+     "median": -0.005241287365229885,
+     "share_negative": 0.7241379310344828
     },
     "pair_difference": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 58,
+     "median": 0.0015459443224443148,
+     "share_negative": 0.43103448275862066
     },
     "statuses": {
-     "trending": {},
-     "control": {}
+     "trending": {
+      "ok": 80
+     },
+     "control": {
+      "ok": 58,
+      "no_trades_after_entry": 22
+     }
     }
    },
    "first_appearances": {
     "trending": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 28,
+     "median": -0.0054179588468722395,
+     "share_negative": 0.7142857142857143
     },
     "control": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 19,
+     "median": -0.005453087439607374,
+     "share_negative": 0.8947368421052632
     },
     "pair_difference": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 19,
+     "median": 0.009913069633416427,
+     "share_negative": 0.3157894736842105
     },
     "statuses": {
-     "trending": {},
-     "control": {}
+     "trending": {
+      "ok": 28
+     },
+     "control": {
+      "ok": 19,
+      "no_trades_after_entry": 9
+     }
     }
    },
    "rank_1_20": {
     "trending": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 40,
+     "median": -0.008388338815295215,
+     "share_negative": 0.725
     },
     "control": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 32,
+     "median": -0.0027361454548036623,
+     "share_negative": 0.65625
     },
     "pair_difference": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 32,
+     "median": -0.0017090372890099514,
+     "share_negative": 0.5
     },
     "statuses": {
-     "trending": {},
-     "control": {}
+     "trending": {
+      "ok": 40
+     },
+     "control": {
+      "ok": 32,
+      "no_trades_after_entry": 8
+     }
     }
    },
    "rank_21_60": {
     "trending": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 40,
+     "median": -0.0054179588468722395,
+     "share_negative": 0.7
     },
     "control": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 26,
+     "median": -0.005859999496388324,
+     "share_negative": 0.8076923076923077
     },
     "pair_difference": {
-     "n": 0,
-     "median": null,
-     "share_negative": null
+     "n": 26,
+     "median": 0.005739551376770069,
+     "share_negative": 0.34615384615384615
     },
     "statuses": {
-     "trending": {},
-     "control": {}
+     "trending": {
+      "ok": 40
+     },
+     "control": {
+      "ok": 26,
+      "no_trades_after_entry": 14
+     }
     }
    }
   },
@@ -263,40 +283,40 @@
   }
  },
  "legacy_control_rule_1": {
-  "graded_snapshots": 49,
+  "graded_snapshots": 50,
   "horizons": {
    "1h": {
     "all_appearances": {
      "trending": {
-      "n": 980,
-      "median": -0.0027293607383586105,
-      "share_negative": 0.5224489795918368
+      "n": 1000,
+      "median": -0.00313614080382163,
+      "share_negative": 0.527
      },
      "control": {
-      "n": 524,
-      "median": -0.00034446927635295443,
-      "share_negative": 0.5209923664122137
+      "n": 537,
+      "median": -0.0003733096590450291,
+      "share_negative": 0.5251396648044693
      },
      "pair_difference": {
-      "n": 524,
-      "median": -0.0015697709651973368,
-      "share_negative": 0.517175572519084
+      "n": 537,
+      "median": -0.0016110150930838119,
+      "share_negative": 0.5176908752327747
      },
      "statuses": {
       "trending": {
-       "ok": 980
+       "ok": 1000
       },
       "control": {
-       "ok": 524,
-       "no_trades_after_entry": 456
+       "ok": 537,
+       "no_trades_after_entry": 463
       }
      }
     },
     "first_appearances": {
      "trending": {
-      "n": 26,
-      "median": 0.021026417097713024,
-      "share_negative": 0.4230769230769231
+      "n": 27,
+      "median": 0.017779734694942206,
+      "share_negative": 0.4444444444444444
      },
      "control": {
       "n": 12,
@@ -310,37 +330,37 @@
      },
      "statuses": {
       "trending": {
-       "ok": 26
+       "ok": 27
       },
       "control": {
        "ok": 12,
-       "no_trades_after_entry": 14
+       "no_trades_after_entry": 15
       }
      }
     },
     "rank_1_20": {
      "trending": {
-      "n": 980,
-      "median": -0.0027293607383586105,
-      "share_negative": 0.5224489795918368
+      "n": 1000,
+      "median": -0.00313614080382163,
+      "share_negative": 0.527
      },
      "control": {
-      "n": 524,
-      "median": -0.00034446927635295443,
-      "share_negative": 0.5209923664122137
+      "n": 537,
+      "median": -0.0003733096590450291,
+      "share_negative": 0.5251396648044693
      },
      "pair_difference": {
-      "n": 524,
-      "median": -0.0015697709651973368,
-      "share_negative": 0.517175572519084
+      "n": 537,
+      "median": -0.0016110150930838119,
+      "share_negative": 0.5176908752327747
      },
      "statuses": {
       "trending": {
-       "ok": 980
+       "ok": 1000
       },
       "control": {
-       "ok": 524,
-       "no_trades_after_entry": 456
+       "ok": 537,
+       "no_trades_after_entry": 463
       }
      }
     },
@@ -369,79 +389,79 @@
    "6h": {
     "all_appearances": {
      "trending": {
-      "n": 880,
+      "n": 900,
       "median": -0.01659735179624039,
-      "share_negative": 0.5772727272727273
+      "share_negative": 0.5777777777777777
      },
      "control": {
-      "n": 597,
-      "median": 0.00030504432358280376,
-      "share_negative": 0.48408710217755446
+      "n": 611,
+      "median": 0.0003881858412602135,
+      "share_negative": 0.4795417348608838
      },
      "pair_difference": {
-      "n": 597,
+      "n": 611,
       "median": -0.005526263104115081,
-      "share_negative": 0.5192629815745393
+      "share_negative": 0.5188216039279869
      },
      "statuses": {
       "trending": {
-       "ok": 880
+       "ok": 900
       },
       "control": {
-       "ok": 597,
-       "no_trades_after_entry": 283
+       "ok": 611,
+       "no_trades_after_entry": 289
       }
      }
     },
     "first_appearances": {
      "trending": {
-      "n": 23,
+      "n": 25,
       "median": -0.05228591995179244,
-      "share_negative": 0.6086956521739131
+      "share_negative": 0.64
      },
      "control": {
-      "n": 13,
-      "median": 0.00537067385783363,
-      "share_negative": 0.38461538461538464
+      "n": 14,
+      "median": 0.005908424867340556,
+      "share_negative": 0.35714285714285715
      },
      "pair_difference": {
-      "n": 13,
-      "median": -0.06047110695677904,
-      "share_negative": 0.7692307692307693
+      "n": 14,
+      "median": -0.05960160139270948,
+      "share_negative": 0.7857142857142857
      },
      "statuses": {
       "trending": {
-       "ok": 23
+       "ok": 25
       },
       "control": {
-       "ok": 13,
-       "no_trades_after_entry": 10
+       "ok": 14,
+       "no_trades_after_entry": 11
       }
      }
     },
     "rank_1_20": {
      "trending": {
-      "n": 880,
+      "n": 900,
       "median": -0.01659735179624039,
-      "share_negative": 0.5772727272727273
+      "share_negative": 0.5777777777777777
      },
      "control": {
-      "n": 597,
-      "median": 0.00030504432358280376,
-      "share_negative": 0.48408710217755446
+      "n": 611,
+      "median": 0.0003881858412602135,
+      "share_negative": 0.4795417348608838
      },
      "pair_difference": {
-      "n": 597,
+      "n": 611,
       "median": -0.005526263104115081,
-      "share_negative": 0.5192629815745393
+      "share_negative": 0.5188216039279869
      },
      "statuses": {
       "trending": {
-       "ok": 880
+       "ok": 900
       },
       "control": {
-       "ok": 597,
-       "no_trades_after_entry": 283
+       "ok": 611,
+       "no_trades_after_entry": 289
       }
      }
     },
@@ -470,27 +490,27 @@
    "24h": {
     "all_appearances": {
      "trending": {
-      "n": 520,
-      "median": -0.011972242506113617,
-      "share_negative": 0.5192307692307693
+      "n": 540,
+      "median": -0.006578307130080285,
+      "share_negative": 0.5148148148148148
      },
      "control": {
-      "n": 386,
-      "median": 0.0005917949610110274,
-      "share_negative": 0.4585492227979275
+      "n": 401,
+      "median": 0.0006890280776159496,
+      "share_negative": 0.4538653366583541
      },
      "pair_difference": {
-      "n": 386,
-      "median": 0.0167884203274411,
-      "share_negative": 0.46113989637305697
+      "n": 401,
+      "median": 0.017925198263216036,
+      "share_negative": 0.45885286783042395
      },
      "statuses": {
       "trending": {
-       "ok": 520
+       "ok": 540
       },
       "control": {
-       "ok": 386,
-       "no_trades_after_entry": 134
+       "ok": 401,
+       "no_trades_after_entry": 139
       }
      }
     },
@@ -522,27 +542,27 @@
     },
     "rank_1_20": {
      "trending": {
-      "n": 520,
-      "median": -0.011972242506113617,
-      "share_negative": 0.5192307692307693
+      "n": 540,
+      "median": -0.006578307130080285,
+      "share_negative": 0.5148148148148148
      },
      "control": {
-      "n": 386,
-      "median": 0.0005917949610110274,
-      "share_negative": 0.4585492227979275
+      "n": 401,
+      "median": 0.0006890280776159496,
+      "share_negative": 0.4538653366583541
      },
      "pair_difference": {
-      "n": 386,
-      "median": 0.0167884203274411,
-      "share_negative": 0.46113989637305697
+      "n": 401,
+      "median": 0.017925198263216036,
+      "share_negative": 0.45885286783042395
      },
      "statuses": {
       "trending": {
-       "ok": 520
+       "ok": 540
       },
       "control": {
-       "ok": 386,
-       "no_trades_after_entry": 134
+       "ok": 401,
+       "no_trades_after_entry": 139
       }
      }
     },
