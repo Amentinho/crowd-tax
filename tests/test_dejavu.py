@@ -55,3 +55,32 @@ class FeatureTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MatchTest(unittest.TestCase):
+    def test_too_young_is_not_enough_evidence(self):
+        import match
+        cfg = {"neighbours": 30, "min_good_neighbours": 15, "min_age_hours": 24}
+        res = match.dejavu("P", cfg=cfg, rows=[], now=T0 + 5 * H, created_ts=T0, candles=[candle(0, 1, 10)])
+        self.assertEqual(res["verdict"], "not enough evidence")
+        self.assertIn("old", res["reason"])
+
+    def test_few_neighbours_is_not_enough_evidence(self):
+        import match
+        cfg = {"neighbours": 30, "min_good_neighbours": 15, "min_age_hours": 24}
+        rows = [{"rec": {"pool_address": "x%d" % i}, "vec": [0, 0, 1, 0], "out": {}} for i in range(5)]
+        candles = [candle(h, 1.0 + h * 0.01, 50) for h in range(30)]
+        res = match.dejavu("P", cfg=cfg, rows=rows, now=T0 + 30 * H, created_ts=T0, candles=candles)
+        self.assertEqual(res["verdict"], "not enough evidence")
+
+    def test_enough_neighbours_reports_share_alive(self):
+        import match
+        cfg = {"neighbours": 30, "min_good_neighbours": 15, "min_age_hours": 24,
+               "alive_min_volume_usd": 1000, "alive_min_share_of_early_daily_volume": 0.2}
+        rows = [{"rec": {"pool_address": "x%d" % i, "pool_name": "n"}, "vec": [0.1 * (i % 3), -0.1, 2, 0],
+                 "out": {"alive": i % 2 == 0, "change_from_24h": 0.1 * i}} for i in range(40)]
+        candles = [candle(h, 1.0 + h * 0.01, 50) for h in range(30)]
+        res = match.dejavu("P", cfg=cfg, rows=rows, now=T0 + 30 * H, created_ts=T0, candles=candles)
+        self.assertEqual(res["verdict"], "ok")
+        self.assertEqual(res["day_7"]["n"], 30)
+        self.assertEqual(len(res["neighbours"]), 30)
