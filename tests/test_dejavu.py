@@ -1,0 +1,57 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "dejavu"))
+import features  # noqa: E402
+
+H = 3600
+CFG = {"alive_window_hours": 24, "alive_min_volume_usd": 1000,
+       "alive_min_share_of_early_daily_volume": 0.2, "early_window_hours": 72}
+T0 = 1_000_000 * H  # an hour boundary
+
+
+def candle(hour, close, volume, open_=None):
+    return [T0 + hour * H, open_ if open_ is not None else close, close, close, close, volume]
+
+
+class FeatureTest(unittest.TestCase):
+    def test_return_drawdown_volume_trend(self):
+        rows = [candle(0, 1.0, 100, open_=1.0), candle(1, 2.0, 100), candle(2, 1.0, 100),
+                candle(3, 1.5, 300)]
+        f = features.window_features(rows, T0, 4, now_ts=T0 + 10 * H)
+        self.assertAlmostEqual(f["price_return"], 0.5)
+        self.assertAlmostEqual(f["max_drawdown"], -0.5)  # 2.0 down to 1.0
+        self.assertEqual(f["volume_usd"], 600)
+        self.assertAlmostEqual(f["volume_trend"], (400 - 200) / 600)
+        self.assertIsNone(f["liquidity_usd"])
+
+    def test_no_candles_stays_missing(self):
+        f = features.window_features([], T0, 24, now_ts=T0 + 100 * H)
+        self.assertIsNone(f["price_return"])
+        self.assertIsNone(f["volume_usd"])
+        self.assertEqual(f["n_candles"], 0)
+
+    def test_alive_needs_floor_and_share(self):
+        early = [candle(h, 1.0, 600) for h in range(72)]  # 600/h -> 14,400/day early
+        busy = early + [candle(7 * 24 - 1, 1.0, 5000)]  # 5,000 in last day: >= 20% of 14,400? no
+        quiet_ok = early + [candle(7 * 24 - 1, 1.0, 3000)]  # 3,000 >= 2,880 yes
+        self.assertFalse(features.outcome(busy[:-1] + [candle(7 * 24 - 1, 1.0, 900)], T0, 7, CFG, T0 + 9 * 24 * H)["alive"])
+        self.assertFalse(features.outcome(early + [candle(7 * 24 - 1, 1.0, 2000)], T0, 7, CFG, T0 + 9 * 24 * H)["alive"])
+        self.assertTrue(features.outcome(quiet_ok, T0, 7, CFG, T0 + 9 * 24 * H)["alive"])
+
+    def test_outcome_not_matured_is_none(self):
+        res = features.outcome([candle(0, 1.0, 10)], T0, 7, CFG, T0 + 3 * 24 * H)
+        self.assertFalse(res["matured"])
+        self.assertIsNone(res["alive"])
+
+    def test_price_change_from_24h_and_72h(self):
+        rows = [candle(0, 1.0, 10), candle(23, 2.0, 10), candle(71, 4.0, 10), candle(167, 8.0, 5000)]
+        res = features.outcome(rows, T0, 7, CFG, T0 + 8 * 24 * H)
+        self.assertAlmostEqual(res["price_usd"], 8.0)
+        self.assertAlmostEqual(res["change_from_24h"], 3.0)
+        self.assertAlmostEqual(res["change_from_72h"], 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
