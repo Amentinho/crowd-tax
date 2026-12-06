@@ -40,6 +40,8 @@ PLANS = {
 NETWORK = "solana"
 PLATFORM_ID = "solana"  # asset platform id used in /coins/list platforms
 SCHEMA_VERSION = 2
+# 1 = at least one trade in 24h; 2 = at least one trade in the last hour.
+CONTROL_RULE = 2
 
 # Paid-only signals (Analyst plan and above).
 GAINERS_LOSERS_DURATIONS = ("1h", "24h")
@@ -202,6 +204,12 @@ def age_hours(created_at, now):
     return (now - dt).total_seconds() / 3600.0
 
 
+def traded_last_hour(rec):
+    """True if the pool shows at least one buy or sell in the last hour."""
+    tx = rec.get("transactions_h1") or {}
+    return (tx.get("buys") or 0) + (tx.get("sells") or 0) >= 1
+
+
 def megafilter_match(client, trending, t_liq, t_age, blocked_pools,
                      excluded_tokens, rng):
     """Draw one pool with liquidity and age within the ratio bands of
@@ -215,7 +223,8 @@ def megafilter_match(client, trending, t_liq, t_age, blocked_pools,
         "reserve_in_usd_max": round(t_liq * LIQ_RATIO, 2),
         "pool_created_hour_min": int(t_age / AGE_RATIO),
         "pool_created_hour_max": int(math.ceil(t_age * AGE_RATIO)),
-        "tx_count_min": 1,  # at least one trade in 24h
+        "tx_count_min": 1,  # at least one trade in the last hour (CONTROL_RULE 2)
+        "tx_count_duration": "1h",
         # not an activity or trending sort, to avoid picking "hot" pools
         "sort": "pool_created_at_desc",
         "include": "base_token,quote_token,dex",
@@ -228,7 +237,8 @@ def megafilter_match(client, trending, t_liq, t_age, blocked_pools,
             return None, 0
         found = [pool_record(p) for p in body.get("data") or []]
         eligible = [r for r in found
-                    if r["pool_address"] and r["pool_address"] not in blocked_pools
+                    if traded_last_hour(r)
+                    and r["pool_address"] and r["pool_address"] not in blocked_pools
                     and r["base_token_address"] not in excluded_tokens]
         if eligible:
             pick = rng.choice(eligible)
@@ -421,6 +431,7 @@ def build_control(client, trending_pools, excluded_tokens, rng, now, plan,
     pool_list = [
         c for addr, c in sorted(candidates.items(), key=lambda kv: kv[0] or "")
         if addr and addr not in trending_addrs
+        and traded_last_hour(c)
         and c.get("base_token_address") not in excluded_tokens
     ]
     stats = {
@@ -431,7 +442,8 @@ def build_control(client, trending_pools, excluded_tokens, rng, now, plan,
                            "trending pool (random draw); falls back to liquidity only "
                            "(random draw), "
                            "then the nearest remaining "
-                           "candidate by log-distance on liquidity and age" % LIQ_RATIO,
+                           "candidate by log-distance on liquidity and age; control pools must have "
+                           "traded in the last hour" % LIQ_RATIO,
         "method": ("megafilter query per trending pool, page candidates as fallback"
                    if plan == "pro" else "page candidates"),
     }
@@ -563,6 +575,7 @@ def main():
             "github_run_id": os.environ.get("GITHUB_RUN_ID"),
             "calls": client.calls,
             "budget_status": budget,
+            "control_rule": CONTROL_RULE,
             "hit_per_run_call_cap": client.capped,
             "failed_endpoints": sorted({c["name"] for c in client.calls if not c["ok"]}
                                        - {c["name"] for c in client.calls if c["ok"]}),

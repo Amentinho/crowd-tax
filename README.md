@@ -29,6 +29,7 @@ Each pool record has: pool address and name, DEX, base and quote token addresses
 
 - **`pro` plan:** for each trending pool, the megafilter is queried for Solana pools with liquidity **and** age within 0.5x–2x, with at least one trade in 24h. One is drawn at random from a random result page (1–5, falling back to page 1). The sort is by creation time, not activity or trending.
 - **Fallback, and the `demo` method:** candidates come from 2 random pages (1–10) of `new_pools` and 2 of top pools by 24h volume. The draw is random among those within 0.5x–2x on liquidity and age, then on liquidity only; otherwise the nearest pool on log(liquidity) and log(age) is taken (`match_log_distance`).
+- Control pools must have at least one buy or sell in the last hour, so they are comparable in activity. Snapshots before this rule (`run.control_rule` 1, up to 6 December 2026) required one trade in 24h; 46% of their control pools did not trade in the following hour, so `grades/summary.json` reports them separately under `legacy_control_rule_1`.
 - Pools on the trending lists (including the megafilter list), and pools whose base token is trending, are excluded.
 - Each control pool records `match_quality`, `candidate_source` and the trending pool it was matched to.
 - The random seed is stored in `run.random_seed`, so the page choice and draw can be reproduced from the same candidate data.

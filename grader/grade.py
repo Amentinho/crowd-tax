@@ -108,7 +108,8 @@ def grade_snapshot(client, path, snap, now, first):
                     "horizons": {},
                 })
         graded = {"snapshot": str(path.relative_to(ROOT)),
-                  "recorded_at": snap["run"]["started_at"], "pools": rows}
+                  "recorded_at": snap["run"]["started_at"],
+                  "control_rule": snap["run"].get("control_rule", 1), "pools": rows}
 
     t0 = parse_ts(graded["recorded_at"]).timestamp()
     changed = False
@@ -199,8 +200,16 @@ def main():
     files = [json.loads(p.read_text())
              for p in sorted((ROOT / "grades").glob("*/*.json"))]
     if files:
-        summary = {"generated_at": record.iso_now(), "graded_snapshots": len(files),
-                   "horizons": summarise(files),
+        current = [g for g in files if g.get("control_rule", 1) >= record.CONTROL_RULE]
+        legacy = [g for g in files if g.get("control_rule", 1) < record.CONTROL_RULE]
+        summary = {"generated_at": record.iso_now(),
+                   "control_rule": record.CONTROL_RULE,
+                   "graded_snapshots": len(current),
+                   "horizons": summarise(current),
+                   # snapshots whose control pools were not required to have
+                   # traded in the last hour: biased towards quiet controls
+                   "legacy_control_rule_1": {"graded_snapshots": len(legacy),
+                                             "horizons": summarise(legacy)},
                    "attribution": "Data provided by CoinGecko (https://www.coingecko.com). "
                                   "On-chain data provided by GeckoTerminal "
                                   "(https://www.geckoterminal.com)."}
