@@ -1,0 +1,51 @@
+name: dejavu-run
+
+# Manual runner for Déjà Vu scripts that need the API key. Uses the secret
+# COINGECKO_PRO_API_KEY if set, otherwise COINGECKO_API_KEY (same key).
+# Does not touch the hourly recorder.
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: Script under dejavu/ (for example probe_decay.py)
+        required: true
+      max_calls:
+        description: Cap on live API calls
+        default: "3000"
+
+concurrency:
+  group: dejavu-run
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet requests pyyaml
+      - name: Run
+        env:
+          COINGECKO_PRO_API_KEY: ${{ secrets.COINGECKO_PRO_API_KEY || secrets.COINGECKO_API_KEY }}
+          DEJAVU_MAX_CALLS: ${{ inputs.max_calls }}
+          SCRIPT: ${{ inputs.script }}
+        run: |
+          case "$SCRIPT" in (*/*|*..*) echo "bad script name"; exit 2;; esac
+          python "dejavu/$SCRIPT"
+      - name: Commit outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ data/dejavu/ 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "dejavu: outputs of ${{ inputs.script }}"
+          for i in 1 2 3; do git pull --rebase -X theirs --quiet && git push && exit 0; sleep 5; done
+          exit 1
