@@ -159,6 +159,7 @@ def main():
               "weeks": summary, "slices": weeks, "ohlcv_history_check": ohlcv,
               "api": {"live_calls": client.live_calls, "cache_hits": client.cached_hits,
                       "errors": client.errors}}
+    OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps({"weeks": summary, "ohlcv": {k: {x: v[x] for x in v if x != "pools"}
                                                   for k, v in ohlcv.items()},
