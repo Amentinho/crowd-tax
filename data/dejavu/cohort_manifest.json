@@ -1,0 +1,15 @@
+{
+ "built_at": "2026-12-06T18:48:35Z",
+ "t0": "2026-12-06T18:13:40Z",
+ "seed": 20261206,
+ "rule": "for each creation hour in the 168 hours before t0, one random 15-minute window; all pools in it listed; 25 sampled uniformly",
+ "hours_done": 168,
+ "hours_incomplete": 0,
+ "pools_sampled": 4200,
+ "pools_listed_in_windows": 82992,
+ "endpoint": "GET /onchain/pools/megafilter?networks=solana&sort=pool_created_at_desc&pool_created_hour_min/max",
+ "api": {
+  "live_calls_this_run": 4434,
+  "errors": {}
+ }
+}
