@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T23:05:16Z",
+ "generated_at": "2026-12-06T23:06:42Z",
  "cohort": {
   "pools_sampled": 4200,
   "t0": "2026-12-06T18:13:40Z",
@@ -7,8 +7,8 @@
   "rule": "for each creation hour in the 168 hours before t0, one random 15-minute window; all pools in it listed; 25 sampled uniformly"
  },
  "collected": {
-  "pools_with_7d_outcome": 75,
-  "build_date": "2026-12-06T22:52:10+00:00"
+  "pools_with_7d_outcome": 100,
+  "build_date": "2026-12-06T23:06:34+00:00"
  },
  "min_pools_to_answer": 300,
  "min_pools_to_evaluate": 100,
@@ -19,13 +19,109 @@
  "evaluation": [
   {
    "window": "features_72h",
-   "n": 75,
-   "note": "too few matured pools to evaluate"
+   "n": 100,
+   "n_train": 80,
+   "n_test": 20,
+   "base_rate": 0.0,
+   "brier_model": 0.0,
+   "brier_base": 0.0,
+   "improvement": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "beats": false,
+   "bins": [
+    [
+     0,
+     0.2,
+     20,
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     0.4,
+     0,
+     null,
+     null
+    ],
+    [
+     0.4,
+     0.6,
+     0,
+     null,
+     null
+    ],
+    [
+     0.6,
+     0.8,
+     0,
+     null,
+     null
+    ],
+    [
+     0.8,
+     1.0,
+     0,
+     null,
+     null
+    ]
+   ],
+   "test_alive_rate": 0.0
   },
   {
    "window": "features_24h",
-   "n": 75,
-   "note": "too few matured pools to evaluate"
+   "n": 100,
+   "n_train": 80,
+   "n_test": 20,
+   "base_rate": 0.0,
+   "brier_model": 0.0,
+   "brier_base": 0.0,
+   "improvement": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "beats": false,
+   "bins": [
+    [
+     0,
+     0.2,
+     20,
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     0.4,
+     0,
+     null,
+     null
+    ],
+    [
+     0.4,
+     0.6,
+     0,
+     null,
+     null
+    ],
+    [
+     0.6,
+     0.8,
+     0,
+     null,
+     null
+    ],
+    [
+     0.8,
+     1.0,
+     0,
+     null,
+     null
+    ]
+   ],
+   "test_alive_rate": 0.0
   }
  ],
  "attribution": "Data provided by CoinGecko / GeckoTerminal"
