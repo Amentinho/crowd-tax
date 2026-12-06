@@ -1,0 +1,40 @@
+# Déjà Vu configuration.
+#
+# WRITTEN ON 2026-12-06, BEFORE ANY 7-DAY OR 30-DAY OUTCOME WAS COLLECTED OR
+# LOOKED AT. The "alive" rule below is fixed and must not be tuned afterwards.
+# Any later change has to be a new, dated rule reported next to this one, not a
+# replacement.
+#
+# Why volume and not liquidity: CoinGecko has no endpoint that returns a pool's
+# liquidity at a past date (OHLCV carries price and volume only, and liquidity
+# events cover just PumpSwap and Meteora DAMM v2 since May 2026). The first
+# plan, "liquidity >= $5,000 and >= 20% of its 72h liquidity", therefore cannot
+# be computed. The rule below keeps its shape (an absolute floor plus a share of
+# the pool's own early level) but uses traded volume, which the hourly OHLCV
+# does provide.
+
+# A pool is "alive at day N" if, in the 24 hours ending at day N after its
+# creation, BOTH hold:
+alive_window_hours: 24
+alive_min_volume_usd: 1000
+# ... and that volume is at least this share of its own average daily volume
+# over its first 72 hours (total first-72h volume / 3):
+alive_min_share_of_early_daily_volume: 0.20
+early_window_hours: 72
+outcome_days: 7, 30
+
+# Forward cohort: pools created 0-7 days before the enumeration run, a window
+# in which the megafilter listing is complete (see
+# reports/dejavu_probe_decay.json: about 1,700 pools per hour up to day 7, then
+# a cliff). Pools older than 7 days are not sampled because only survivors
+# are still listed.
+cohort_window_hours: 168
+sample_per_creation_hour: 25
+sample_window_minutes: 15
+sample_seed: 20261206
+
+# Matching
+neighbours: 30
+min_good_neighbours: 15
+min_age_hours: 24
+holdout_share: 0.20
