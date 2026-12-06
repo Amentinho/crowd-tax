@@ -52,8 +52,14 @@ jobs:
             exit 0
           fi
           git commit -m "data: snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Another run may have pushed meanwhile. Our files win on conflict;
+          # grades/summary.json is derived, so it is rebuilt after the rebase.
           for i in 1 2 3; do
-            git pull --rebase --quiet && git push && exit 0
+            git pull --rebase -X theirs --quiet || { git rebase --abort; sleep 5; continue; }
+            python grader/grade.py --summary-only
+            git add grades/
+            git diff --cached --quiet || git commit --quiet -m "grades: rebuild summary"
+            git push && exit 0
             sleep 5
           done
           exit 1

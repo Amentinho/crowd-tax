@@ -178,7 +178,33 @@ def summarise(graded_files):
     return out
 
 
+def write_summary():
+    files = [json.loads(p.read_text())
+             for p in sorted((ROOT / "grades").glob("*/*.json"))
+             if p.name != "summary.json"]
+    if not files:
+        return 0
+    current = [g for g in files if g.get("control_rule", 1) >= record.CONTROL_RULE]
+    legacy = [g for g in files if g.get("control_rule", 1) < record.CONTROL_RULE]
+    summary = {"generated_at": record.iso_now(),
+               "control_rule": record.CONTROL_RULE,
+               "graded_snapshots": len(current),
+               "horizons": summarise(current),
+               # snapshots whose control pools were not required to have
+               # traded in the last hour: biased towards quiet controls
+               "legacy_control_rule_1": {"graded_snapshots": len(legacy),
+                                         "horizons": summarise(legacy)},
+               "attribution": "Data provided by CoinGecko (https://www.coingecko.com). "
+                              "On-chain data provided by GeckoTerminal "
+                              "(https://www.geckoterminal.com)."}
+    (ROOT / "grades" / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    return len(files)
+
+
 def main():
+    if "--summary-only" in sys.argv:
+        print("summary of %d graded files" % write_summary())
+        return 0
     api_key = os.environ.get("COINGECKO_API_KEY", "").strip()
     plan = os.environ.get("COINGECKO_PLAN", "demo").strip().lower() or "demo"
     if not api_key:
@@ -197,25 +223,9 @@ def main():
         if snap.get("schema_version", 0) >= 2:
             grade_snapshot(client, path, snap, now, first)
 
-    files = [json.loads(p.read_text())
-             for p in sorted((ROOT / "grades").glob("*/*.json"))]
-    if files:
-        current = [g for g in files if g.get("control_rule", 1) >= record.CONTROL_RULE]
-        legacy = [g for g in files if g.get("control_rule", 1) < record.CONTROL_RULE]
-        summary = {"generated_at": record.iso_now(),
-                   "control_rule": record.CONTROL_RULE,
-                   "graded_snapshots": len(current),
-                   "horizons": summarise(current),
-                   # snapshots whose control pools were not required to have
-                   # traded in the last hour: biased towards quiet controls
-                   "legacy_control_rule_1": {"graded_snapshots": len(legacy),
-                                             "horizons": summarise(legacy)},
-                   "attribution": "Data provided by CoinGecko (https://www.coingecko.com). "
-                                  "On-chain data provided by GeckoTerminal "
-                                  "(https://www.geckoterminal.com)."}
-        (ROOT / "grades" / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    nfiles = write_summary()
     failed = sum(not c["ok"] for c in client.calls)
-    print("graded files %d | calls %d | failed %d" % (len(files), len(client.calls), failed))
+    print("graded files %d | calls %d | failed %d" % (nfiles, len(client.calls), failed))
     return 0
 
 
