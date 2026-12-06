@@ -19,6 +19,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A run queued behind another would otherwise check out the commit
+          # that existed when it was triggered, not the latest one.
+          ref: main
 
       - uses: actions/setup-python@v5
         with:

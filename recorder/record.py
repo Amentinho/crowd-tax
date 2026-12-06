@@ -76,7 +76,11 @@ QUOTE_TOKENS = {  # never excluded just for appearing as a base token
 
 # Hard limits so the plan's monthly credits (500,000) are never exhausted.
 MONTHLY_CALL_BUDGET = 400_000  # stop recording once the account has used this
-MAX_CALLS_PER_RUN = 80  # attempts, including retries
+MAX_CALLS_PER_RUN = 220  # attempts, including retries
+
+# Pages of 20 from the Solana trending list. Deeper ranks give more pools to
+# study and let results be split by rank. Analyst plan and above for pro.
+TRENDING_PAGES = {"demo": 1, "keyless": 1, "pro": 3}
 
 TIMEOUT = 30
 MAX_ATTEMPTS = 3
@@ -276,20 +280,23 @@ def budget_status(client):
 # ---------------------------------------------------------------- sections
 
 
-def fetch_trending_pools(client):
-    body = client.get(
-        "trending_pools_solana",
-        "/onchain/networks/%s/trending_pools" % NETWORK,
-        {"include": "base_token,quote_token,dex", "page": 1},
-    )
-    if body is None:
-        return None
+def fetch_trending_pools(client, pages):
+    """Trending pools with a continuous rank. Stops at the first failed page,
+    so a gap never shifts the ranks of later pools."""
     out = []
-    for i, pool in enumerate(body.get("data") or [], start=1):
-        rec = pool_record(pool)
-        rec["rank"] = i
-        out.append(rec)
-    return out
+    for page in range(1, pages + 1):
+        body = client.get(
+            "trending_pools_solana_p%d" % page,
+            "/onchain/networks/%s/trending_pools" % NETWORK,
+            {"include": "base_token,quote_token,dex", "page": page},
+        )
+        if body is None:
+            break
+        for pool in body.get("data") or []:
+            rec = pool_record(pool)
+            rec["rank"] = len(out) + 1
+            out.append(rec)
+    return out or None
 
 
 def fetch_platforms(client):
@@ -550,7 +557,7 @@ def main():
         print("SKIPPED: monthly call budget reached")
         return 0
 
-    trending_pools = fetch_trending_pools(client)
+    trending_pools = fetch_trending_pools(client, TRENDING_PAGES.get(plan, 1))
     platforms = fetch_platforms(client)
     coins = fetch_trending_coins_on_solana(client, platforms)
     paid = plan == "pro"
@@ -575,6 +582,7 @@ def main():
             "github_run_id": os.environ.get("GITHUB_RUN_ID"),
             "calls": client.calls,
             "budget_status": budget,
+            "trending_pages_requested": TRENDING_PAGES.get(plan, 1),
             "control_rule": CONTROL_RULE,
             "hit_per_run_call_cap": client.capped,
             "failed_endpoints": sorted({c["name"] for c in client.calls if not c["ok"]}

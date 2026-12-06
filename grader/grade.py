@@ -30,6 +30,14 @@ ROOT = Path(__file__).resolve().parent.parent
 HORIZONS = {"1h": 3600, "6h": 6 * 3600, "24h": 24 * 3600}
 MATURITY_MARGIN = 300  # seconds after a horizon before it is graded
 MAX_GRADE_CALLS = 600  # per run; any backlog continues next run
+# Which trending rows each summary covers. Ranks 1-20 are the first page of
+# the trending list, 21-60 the deeper pages (recorded from 6 December).
+SCOPES = {
+    "all_appearances": lambda row: True,
+    "first_appearances": lambda row: bool(row["first_appearance"]),
+    "rank_1_20": lambda row: (row["trending_rank"] or 0) <= 20,
+    "rank_21_60": lambda row: 21 <= (row["trending_rank"] or 0) <= 60,
+}
 COHORTS = {"trending": "trending_pools", "control": "control_pools"}
 
 
@@ -148,7 +156,7 @@ def summarise(graded_files):
     out = {}
     for label in HORIZONS:
         out[label] = {}
-        for scope in ("all_appearances", "first_appearances"):
+        for scope in SCOPES:
             values = {"trending": [], "control": [], "pair_difference": []}
             statuses = {"trending": {}, "control": {}}
             for g in graded_files:
@@ -157,7 +165,7 @@ def summarise(graded_files):
                 for row in g["pools"]:
                     if row["cohort"] != "trending":
                         continue
-                    if scope == "first_appearances" and not row["first_appearance"]:
+                    if not SCOPES[scope](row):
                         continue
                     pair = [row, controls.get(row["pool_address"])]
                     rets = []

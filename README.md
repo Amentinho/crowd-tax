@@ -14,7 +14,7 @@ Each run writes one JSON file to `data/YYYY-MM-DD/HH.json` (UTC hour of the run)
 
 | Key | Contents |
 | --- | --- |
-| `trending_pools` | Solana trending pools (`/onchain/networks/solana/trending_pools`, page 1), with `rank` |
+| `trending_pools` | Solana trending pools (`/onchain/networks/solana/trending_pools`), with `rank`: top 60 (3 pages) on `pro`, top 20 on `demo` |
 | `trending_search_coins` | All coins from the global trending search (`/search/trending`) |
 | `trending_coins_on_solana` | The trending-search coins that have a Solana contract address (taken from `/coins/list?include_platform=true`), with onchain token data and their most liquid pool (`/onchain/networks/solana/tokens/multi/...?include=top_pools`) |
 | `top_gainers_losers` | Paid plan only: CoinGecko global top gainers and losers (1h and 24h, all coins), with `solana_address` where the coin has one |
