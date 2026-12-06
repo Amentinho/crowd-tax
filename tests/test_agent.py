@@ -38,3 +38,31 @@ class DecisionTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CheckStanceTest(unittest.TestCase):
+    def setUp(self):
+        import check
+        self.check = check
+
+    def test_no_evidence_when_both_abstain(self):
+        s, _ = self.check.stance({"verdict": "NOT_TRENDING", "summary": "x"},
+                                 {"verdict": "not enough evidence", "reason": "young"})
+        self.assertEqual(s, "NO_EVIDENCE")
+
+    def test_low_alive_share_is_caution(self):
+        dv = {"verdict": "ok", "day_7": {"n": 30, "share_alive": 0.1, "median_change": -0.8}}
+        s, r = self.check.stance({"verdict": "NEUTRAL", "summary": "x"}, dv)
+        self.assertEqual(s, "CAUTION")
+        self.assertTrue(any("10%" in x for x in r))
+
+    def test_avoid_wins_over_good_look_alikes(self):
+        dv = {"verdict": "ok", "day_7": {"n": 30, "share_alive": 0.9, "median_change": 0.2}}
+        s, _ = self.check.stance({"verdict": "AVOID", "summary": "x"}, dv)
+        self.assertEqual(s, "CAUTION")
+
+    def test_flag_is_caution(self):
+        s, _ = self.check.stance({"verdict": "NOT_TRENDING", "summary": "x",
+                                  "flags": [{"flag": "thin_liquidity"}]},
+                                 {"verdict": "not enough evidence", "reason": "r"})
+        self.assertEqual(s, "CAUTION")

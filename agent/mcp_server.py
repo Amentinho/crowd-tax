@@ -3,6 +3,7 @@
 crowd-tax evidence.
 
 Tools:
+  check_before_chase  Crowd Tax + Déjà Vu in one answer (start here)
   assess_token      live check of a Solana token/pool address against the
                     trending list and the crowd-tax dataset
   crowd_tax_evidence  the measured effect, per horizon, with sample sizes
@@ -31,6 +32,15 @@ TOOLS = [
      "inputSchema": {"type": "object", "required": ["address"],
                      "properties": {"address": {"type": "string",
                                                 "description": "Solana token mint or pool address"}}}},
+    {"name": "check_before_chase",
+     "description": "One answer before buying a Solana token: combines the live Crowd Tax check "
+                    "(is it trending, and what happened to earlier trending pools) with Déjà Vu "
+                    "(what happened to past pools whose first days looked most similar). Returns "
+                    "CAUTION, NO_RED_FLAGS or NO_EVIDENCE with the reasons and every source. "
+                    "Says 'not enough evidence' instead of guessing; never gives buy advice.",
+     "inputSchema": {"type": "object", "required": ["address"],
+                     "properties": {"address": {"type": "string",
+                                                "description": "Solana token mint or pool address"}}}},
     {"name": "crowd_tax_evidence",
      "description": "Measured difference between newly trending Solana pools and matched "
                     "control pools after 1h, 6h and 24h, with sample sizes and 95% intervals.",
@@ -48,6 +58,9 @@ def call_tool(name, args):
     if name == "assess_token":
         import assess
         return assess.assess(args["address"])
+    if name == "check_before_chase":
+        import check
+        return check.check_before_chase(args["address"])
     if name == "crowd_tax_evidence":
         grades = evidence.load_grades()
         return {h: evidence.base_rate(grades, h, args.get("rank_bucket"),

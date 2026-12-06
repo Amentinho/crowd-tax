@@ -8,6 +8,9 @@ on:
       address:
         description: Solana token mint or pool address
         required: true
+      mode:
+        description: assess (crowd tax only) or check (crowd tax + Déjà Vu)
+        default: check
 
 permissions:
   contents: read
@@ -29,4 +32,7 @@ jobs:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
           COINGECKO_PLAN: ${{ vars.COINGECKO_PLAN || 'demo' }}
           ADDRESS: ${{ inputs.address }}
-        run: python agent/cli.py assess "$ADDRESS"
+          MODE: ${{ inputs.mode }}
+        run: |
+          case "$MODE" in assess|check) ;; *) echo "bad mode"; exit 1;; esac
+          python agent/cli.py "$MODE" "$ADDRESS"

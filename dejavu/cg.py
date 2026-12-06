@@ -28,8 +28,10 @@ MONTHLY_STOP = 400_000  # stop if the account has already used this many credits
 class Client:
     def __init__(self):
         key = os.environ.get("COINGECKO_PRO_API_KEY", "").strip()
+        if not key and os.environ.get("COINGECKO_PLAN", "").strip().lower() == "pro":
+            key = os.environ.get("COINGECKO_API_KEY", "").strip()  # same paid key, as the MCP server uses
         if not key:
-            raise SystemExit("COINGECKO_PRO_API_KEY is not set")
+            raise RuntimeError("COINGECKO_PRO_API_KEY is not set")
         self.session = requests.Session()
         self.session.headers.update({"x-cg-pro-api-key": key, "Accept": "application/json",
                                      "User-Agent": "crowd-tax-dejavu/1.0"})
