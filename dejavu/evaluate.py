@@ -1,0 +1,108 @@
+"""Step 4: honest hold-out evaluation. Writes reports/dejavu_eval.md.
+
+20% of pools (seeded split) are held out. Each held-out pool is predicted
+from its nearest neighbours among the other 80% only: predicted P(alive at 7d)
+= share of neighbours alive. Score = Brier score against the training base
+rate (always predict the overall share alive). The report is written whatever
+the result; if the matcher does not beat the base rate, it says so.
+"""
+import json
+import random
+import statistics
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import config  # noqa: E402
+import match  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+REPORT = ROOT / "reports" / "dejavu_eval.md"
+
+
+def brier(ps, ys):
+    return statistics.fmean((p - y) ** 2 for p, y in zip(ps, ys))
+
+
+def bootstrap_ci(diffs, seed=7, n=2000):
+    rng = random.Random(seed)
+    m = len(diffs)
+    means = sorted(statistics.fmean(rng.choices(diffs, k=m)) for _ in range(n))
+    return means[int(0.025 * n)], means[int(0.975 * n)]
+
+
+def evaluate(window):
+    cfg = config.load()
+    rows = match.load_history(window, 7)
+    n = len(rows)
+    if n < 100:
+        return {"window": window, "n": n, "note": "too few matured pools to evaluate"}
+    rng = random.Random(int(cfg["sample_seed"]))
+    idx = list(range(n))
+    rng.shuffle(idx)
+    cut = int(n * cfg["holdout_share"])
+    test = [rows[i] for i in idx[:cut]]
+    train = [rows[i] for i in idx[cut:]]
+    base = statistics.fmean(r["out"]["alive"] for r in train)
+    mu, sd = match.standardiser(train)
+    k = int(cfg["neighbours"])
+    ps, ys = [], []
+    for r in test:
+        near = match.neighbours(r["vec"], train, k, mu, sd)
+        ps.append(sum(x["out"]["alive"] for _, x in near) / len(near))
+        ys.append(1.0 if r["out"]["alive"] else 0.0)
+    b_model, b_base = brier(ps, ys), brier([base] * len(ys), ys)
+    diffs = [(base - y) ** 2 - (p - y) ** 2 for p, y in zip(ps, ys)]  # >0 = model better
+    lo, hi = bootstrap_ci(diffs)
+    bins = []
+    for a, b in [(0, .2), (.2, .4), (.4, .6), (.6, .8), (.8, 1.01)]:
+        sel = [(p, y) for p, y in zip(ps, ys) if a <= p < b]
+        bins.append((a, min(b, 1.0), len(sel), statistics.fmean(p for p, _ in sel) if sel else None,
+                     statistics.fmean(y for _, y in sel) if sel else None))
+    return {"window": window, "n": n, "n_train": len(train), "n_test": len(test), "base_rate": base,
+            "brier_model": b_model, "brier_base": b_base, "improvement": b_base - b_model,
+            "ci95": [lo, hi], "beats": lo > 0, "bins": bins, "test_alive_rate": statistics.fmean(ys)}
+
+
+def fmt(x, d=4):
+    return "n/a" if x is None else ("%.*f" % (d, x))
+
+
+def main():
+    res = [evaluate("features_72h"), evaluate("features_24h")]
+    L = ["# Déjà Vu: hold-out evaluation", "",
+         "Generated %s. Target: pool still **alive at 7 days** (alive rule in `config/dejavu.yaml`, fixed before any outcome was collected). "
+         "30-day outcomes are not available yet, so 30d is not evaluated." % datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+         "", "Method: seeded 80/20 split; each held-out pool is predicted by the share of its 30 nearest training neighbours "
+         "that were alive (features standardised, volume log-transformed). Score: Brier score, lower is better, against always predicting the training base rate. "
+         "The interval is a 95% bootstrap of the per-pool Brier difference.", ""]
+    for r in res:
+        L.append("## Features from the first %s" % ("72h" if r["window"] == "features_72h" else "24h"))
+        if "note" in r:
+            L += ["", "Not evaluated: %s (n = %d)." % (r["note"], r["n"]), ""]
+            continue
+        verdict = ("**The matcher beats the base rate** (the interval is above zero)." if r["beats"] else
+                   "**The matcher does not clearly beat the base rate** (the interval includes zero or is below it). The base rate is the honest forecast here.")
+        L += ["", "| | |", "|---|---|", "| pools with outcome | %d (train %d, test %d) |" % (r["n"], r["n_train"], r["n_test"]),
+              "| base rate alive at 7d (train) | %s |" % fmt(r["base_rate"], 3),
+              "| Brier, base rate | %s |" % fmt(r["brier_base"]),
+              "| Brier, neighbours | %s |" % fmt(r["brier_model"]),
+              "| improvement (base − model) | %s, 95%% CI %s to %s |" % (fmt(r["improvement"]), fmt(r["ci95"][0]), fmt(r["ci95"][1])),
+              "", verdict, "", "Calibration (predicted share alive vs what happened):", "",
+              "| predicted | pools | mean predicted | actually alive |", "|---|---|---|---|"]
+        for a, b, c, mp, ar in r["bins"]:
+            L.append("| %.1f–%.1f | %d | %s | %s |" % (a, b, c, fmt(mp, 3), fmt(ar, 3)))
+        L.append("")
+    L += ["## Caveats", "",
+          "- One cohort (pools created 29 Nov–6 Dec 2026), one market regime; no out-of-time test is possible yet.",
+          "- No historical liquidity or holder data, so the features are price and volume only.",
+          "- Pools with no trades in the feature window have no features and are excluded, so the result applies to pools that traded at least once early on.",
+          "- Data provided by CoinGecko / GeckoTerminal.", ""]
+    REPORT.parent.mkdir(exist_ok=True)
+    REPORT.write_text("\n".join(L))
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()
