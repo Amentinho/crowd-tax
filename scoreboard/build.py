@@ -32,7 +32,7 @@ def collection_stats():
     runs, failed, calls = 0, 0, 0
     first = last = None
     hours = set()
-    for f in sorted(glob.glob(str(ROOT / "data" / "*" / "*.json"))):
+    for f in sorted(glob.glob(str(ROOT / "data" / "20*" / "*.json"))):
         d = json.loads(Path(f).read_text())
         started = d["run"]["started_at"]
         runs += 1

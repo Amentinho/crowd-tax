@@ -74,7 +74,7 @@ def grade_one(client, pool, entry, t0, target):
 
 def load_snapshots():
     out = []
-    for path in sorted((ROOT / "data").glob("*/*.json")):
+    for path in sorted((ROOT / "data").glob("20*/*.json")):
         snap = json.loads(path.read_text())
         if record.dig(snap, "run", "started_at"):
             out.append((path, snap))
