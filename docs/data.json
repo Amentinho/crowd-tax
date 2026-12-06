@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-06T17:11:00Z",
+ "generated_at": "2026-12-06T18:01:43Z",
  "control_rule": 2,
  "collection": {
-  "snapshots": 56,
+  "snapshots": 57,
   "runs_with_a_failed_endpoint": 1,
-  "api_calls_recorded": 1915,
+  "api_calls_recorded": 2008,
   "first": "2026-12-04T19:28:33Z",
-  "last": "2026-12-06T17:01:06Z",
-  "hours_covered": 47,
-  "hours_in_span": 47
+  "last": "2026-12-06T18:00:59Z",
+  "hours_covered": 48,
+  "hours_in_span": 48
  },
  "horizons": {
   "1h": {
@@ -319,8 +319,8 @@
     "accuracy": null
    },
    "live": {
-    "decisions": 30,
-    "abstained": 30,
+    "decisions": 31,
+    "abstained": 31,
     "scored": 0,
     "correct": 0,
     "awaiting_outcome": 0,
@@ -328,9 +328,29 @@
    }
   },
   "actions": {
-   "ABSTAIN": 55
+   "ABSTAIN": 56
   },
   "recent": [
+   {
+    "action": "ABSTAIN",
+    "backfilled": false,
+    "decided_for": "2026-12-06T18:00:59Z",
+    "entry_price_usd": "0.00000206043624338348698317962318961538921069680720712450803786071238",
+    "evidence": {
+     "difference_ci95": null,
+     "median_difference": null,
+     "min_observations": 15,
+     "n": 0,
+     "share_trending_below_control": null,
+     "snapshots": []
+    },
+    "pool_address": "8S87FDn8EPKaPsZUMgV4PTbFLzEtnSZk4VCgYgvR3mcV",
+    "pool_name": "PMC / SOL",
+    "rank": 48,
+    "rank_bucket": "21-60",
+    "reason": "only 0 matured pairs, need 15",
+    "snapshot": "data/2026-12-06/18.json"
+   },
    {
     "action": "ABSTAIN",
     "backfilled": false,
@@ -807,26 +827,6 @@
     "pool_address": "3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD",
     "pool_name": "TripleT / SOL",
     "rank": 56,
-    "rank_bucket": "21-60",
-    "reason": "only 0 matured pairs, need 15",
-    "snapshot": "data/2026-12-06/17-0715.json"
-   },
-   {
-    "action": "ABSTAIN",
-    "backfilled": false,
-    "decided_for": "2026-12-06T17:07:15Z",
-    "entry_price_usd": "0.0089627787688461917152984550914439985974680056",
-    "evidence": {
-     "difference_ci95": null,
-     "median_difference": null,
-     "min_observations": 15,
-     "n": 0,
-     "share_trending_below_control": null,
-     "snapshots": []
-    },
-    "pool_address": "GjvW8JQSpKG5ogjyD3zozfaeJSShTajS5ZFrexT8L12k",
-    "pool_name": "AVA / SOL",
-    "rank": 57,
     "rank_bucket": "21-60",
     "reason": "only 0 matured pairs, need 15",
     "snapshot": "data/2026-12-06/17-0715.json"
