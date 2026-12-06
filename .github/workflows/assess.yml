@@ -1,0 +1,32 @@
+name: assess
+
+# Manual live check of one Solana token or pool address (uses the same
+# secret and plan variable as the recorder). Output goes to the run log.
+on:
+  workflow_dispatch:
+    inputs:
+      address:
+        description: Solana token mint or pool address
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet requests
+      - name: Assess
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          COINGECKO_PLAN: ${{ vars.COINGECKO_PLAN || 'demo' }}
+          ADDRESS: ${{ inputs.address }}
+        run: python agent/cli.py assess "$ADDRESS"

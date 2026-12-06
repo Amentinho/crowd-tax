@@ -28,7 +28,7 @@ class GradeTest(unittest.TestCase):
     def test_summary_pairs(self):
         def row(cohort, addr, match, ret):
             return {"cohort": cohort, "pool_address": addr, "matched_to_trending_pool": match,
-                    "first_appearance": True,
+                    "first_appearance": True, "trending_rank": 3,
                     "horizons": {"1h": {"status": "ok", "return": ret}}}
         s = grade.summarise([{"pools": [row("trending", "A", None, -0.2),
                                         row("control", "B", "A", 0.1)]}])

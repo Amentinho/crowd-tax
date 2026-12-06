@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crowd-tax: what happens after a Solana token trends</title>
+<style>
+  :root {
+    --bg: #fafaf8; --card: #ffffff; --ink: #1c1c1a; --muted: #6b6b66; --line: #e4e3dd;
+    --trend: #d4542c; --control: #3a7ca5; --good: #2f8f5b; --bad: #c0392b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151514; --card: #1e1e1c; --ink: #ecebe6; --muted: #9a9993; --line: #333330;
+            --trend: #f0794f; --control: #6db3dc; --good: #55c58a; --bad: #ef6c5d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  h2 { font-size: 19px; margin: 40px 0 6px; }
+  p.lede { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
+  .note { color: var(--muted); font-size: 14px; max-width: 75ch; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card .label { color: var(--muted); font-size: 13px; }
+  .card .big { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; margin: 2px 0; }
+  .card .sub { color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card);
+          border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+  .pos { color: var(--good); } .neg { color: var(--bad); }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px;
+         border: 1px solid var(--line); }
+  .tag.AVOID { color: var(--bad); border-color: var(--bad); }
+  .tag.MOMENTUM_OK { color: var(--good); border-color: var(--good); }
+  svg text { fill: var(--muted); font-size: 12px; }
+  .legend span { margin-right: 16px; font-size: 13px; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line);
+           padding-top: 16px; }
+  a { color: var(--control); }
+  .scroll { overflow-x: auto; }
+  #decisions td:nth-child(2), #decisions th:nth-child(2), #decisions td:nth-child(4), #decisions th:nth-child(4), #decisions th:nth-child(5) { text-align: left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>crowd-tax</h1>
+  <p class="lede">What happens to a Solana token after it lands on CoinGecko's trending list? Every hour we record the trending pools and a matched control pool of similar size and age that is not trending, then compare what each did next. The difference is the crowd tax.</p>
+
+  <div class="cards" id="cards"></div>
+
+  <h2>Trending versus control, by horizon</h2>
+  <p class="note">Return of a pool that has just started trending minus the return of its matched control pool, from the price at the moment of recording. Whiskers are 95% bootstrap intervals of the median. Only pools that appear on the trending list for the first time in 24 hours are independent observations, so they are the headline.</p>
+  <div id="chart"></div>
+  <div class="legend"><span><i class="dot" style="background:var(--trend)"></i>median difference, first appearances</span><span><i class="dot" style="background:var(--muted)"></i>too few observations to say anything</span></div>
+  <div class="scroll"><table id="table"></table></div>
+
+  <h2>How the differences are spread</h2>
+  <p class="note" id="histnote"></p>
+  <div id="hist"></div>
+
+  <h2>The sentinel</h2>
+  <p class="note" id="sentinelnote"></p>
+  <div class="cards" id="sentinelcards"></div>
+  <div class="scroll" style="margin-top:12px"><table id="decisions"></table></div>
+
+  <h2>Earlier snapshots (different control rule)</h2>
+  <p class="note">Until 6 December 17:00 UTC the control pools only had to have traded once in the previous 24 hours, and many were quiet. A pool that did not trade has no return, so those controls drop out and the comparison leans towards busier controls. Shown for transparency, not as the result. "All appearances" counts a pool again every hour it stays trending, so its interval is too narrow.</p>
+  <div class="scroll"><table id="legacy"></table></div>
+
+  <h2>Collection health</h2>
+  <div class="cards" id="health"></div>
+
+  <footer>
+    Data provided by <a href="https://www.coingecko.com">CoinGecko</a>. On-chain data provided by <a href="https://www.geckoterminal.com">GeckoTerminal</a>.
+    Source and method: <a href="https://github.com/Amentinho/crowd-tax">github.com/Amentinho/crowd-tax</a>.
+    Returns ignore fees, slippage and price impact. This is research, not financial advice.
+    <span id="generated"></span>
+  </footer>
+</main>
+<script>
+const pct = (x, d = 1) => x == null ? "n/a" : (x * 100 >= 0 ? "+" : "") + (x * 100).toFixed(d) + "%";
+const pts = (x, d = 1) => x == null ? "n/a" : (x * 100 >= 0 ? "+" : "") + (x * 100).toFixed(d) + " pts";
+const cls = x => x == null ? "" : x < 0 ? "neg" : "pos";
+const MIN = 15;
+const el = id => document.getElementById(id);
+const card = (label, big, sub, c = "") =>
+  `<div class="card"><div class="label">${label}</div><div class="big ${c}">${big}</div><div class="sub">${sub}</div></div>`;
+
+fetch("data.json").then(r => r.json()).then(d => {
+  const H = d.horizons, h24 = H["24h"].first_appearances, h1 = H["1h"].first_appearances;
+  const headline = h24.n >= MIN ? h24 : (h1.n >= MIN ? h1 : null);
+  const hl = headline === h24 ? "24h" : "1h";
+  el("cards").innerHTML =
+    card("Crowd tax, " + hl + " after first trending",
+         headline ? pts(headline.median_difference) : "collecting",
+         headline ? `n = ${headline.n} pools, 95% interval ${pts(headline.difference_ci95[0])} to ${pts(headline.difference_ci95[1])}`
+                  : `${h24.n || 0} of ${MIN} matured pairs needed before any number is shown`,
+         headline ? cls(headline.median_difference) : "") +
+    card("Matched pairs graded", (H["1h"].all.n || 0).toLocaleString(),
+         `1h horizon, ${(H["24h"].all.n || 0).toLocaleString()} at 24h`) +
+    card("Newly trending pools", (H["1h"].first_appearances.n || 0).toLocaleString(),
+         "independent first appearances, 1h") +
+    card("Hours of data", d.collection.hours_covered,
+         `${d.collection.snapshots} snapshots since ${d.collection.first.slice(0, 10)}`);
+
+  // chart: median difference with CI per horizon (first appearances)
+  const keys = ["1h", "6h", "24h"];
+  const W = 760, Ht = 240, L = 60, R = 20, T = 20, B = 40;
+  let lo = -0.05, hi = 0.05;
+  keys.forEach(k => { const c = H[k].first_appearances.difference_ci95;
+    if (c) { lo = Math.min(lo, c[0]); hi = Math.max(hi, c[1]); } });
+  const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
+  const y = v => T + (hi - v) / (hi - lo) * (Ht - T - B);
+  const x = i => L + (i + 0.5) * (W - L - R) / keys.length;
+  let svg = `<svg viewBox="0 0 ${W} ${Ht}" width="100%" role="img" aria-label="Median difference by horizon">`;
+  for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4;
+    svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>` +
+           `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${(v * 100).toFixed(0)}</text>`; }
+  svg += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/>`;
+  keys.forEach((k, i) => { const s = H[k].first_appearances; const cx = x(i);
+    svg += `<text x="${cx}" y="${Ht - 14}" text-anchor="middle">${k} (n=${s.n})</text>`;
+    if (!s.n) return;
+    const ok = s.n >= MIN, col = ok ? "var(--trend)" : "var(--muted)";
+    if (s.difference_ci95) svg += `<line x1="${cx}" x2="${cx}" y1="${y(s.difference_ci95[0])}" y2="${y(s.difference_ci95[1])}" stroke="${col}" stroke-width="2"/>`;
+    svg += `<circle cx="${cx}" cy="${y(s.median_difference)}" r="6" fill="${col}"/>`; });
+  svg += `<text x="14" y="${T + 4}">pts</text></svg>`;
+  el("chart").innerHTML = svg;
+
+  // table
+  const rows = [];
+  keys.forEach(k => [["first_appearances", "first appearances"], ["all", "all appearances"]].forEach(([f, name]) => {
+    const s = H[k][f]; if (!s.n) { rows.push(`<tr><td>${k}, ${name}</td><td colspan="6">no matured pairs yet</td></tr>`); return; }
+    const ci = s.difference_ci95 ? `${pts(s.difference_ci95[0])} to ${pts(s.difference_ci95[1])}` : "n/a";
+    rows.push(`<tr><td>${k}, ${name}</td><td>${s.n}</td><td>${pct(s.median_trending_return)}</td><td>${pct(s.median_control_return)}</td><td class="${cls(s.median_difference)}">${pts(s.median_difference)}</td><td>${ci}</td><td>${(s.share_trending_below_control * 100).toFixed(0)}%</td></tr>`);
+  }));
+  ["1-20", "21-60"].forEach(b => { const s = H["24h"].by_rank[b];
+    rows.push(s.n ? `<tr><td>24h, ranks ${b}, first appearances</td><td>${s.n}</td><td>${pct(s.median_trending_return)}</td><td>${pct(s.median_control_return)}</td><td class="${cls(s.median_difference)}">${pts(s.median_difference)}</td><td>${s.difference_ci95 ? pts(s.difference_ci95[0]) + " to " + pts(s.difference_ci95[1]) : "n/a"}</td><td>${(s.share_trending_below_control * 100).toFixed(0)}%</td></tr>`
+                : `<tr><td>24h, ranks ${b}, first appearances</td><td colspan="6">no matured pairs yet</td></tr>`); });
+  el("table").innerHTML = `<tr><th>Group</th><th>Pairs</th><th>Median trending</th><th>Median control</th><th>Median difference</th><th>95% interval</th><th>Trending below control</th></tr>` + rows.join("");
+
+  // histogram (24h if available, else 1h)
+  const hk = H["24h"].all.n >= 30 ? "24h" : "1h", hist = H[hk].histogram_all;
+  const mx = Math.max(1, ...hist.map(b => b.n)), bw = (W - L - R) / hist.length;
+  let hs = `<svg viewBox="0 0 ${W} 230" width="100%" role="img" aria-label="Distribution of differences">`;
+  hist.forEach((b, i) => { const h = (b.n / mx) * 150;
+    hs += `<rect x="${L + i * bw + 3}" y="${170 - h}" width="${bw - 6}" height="${h}" fill="var(--trend)" opacity="0.85"/>` +
+          `<text x="${L + i * bw + bw / 2}" y="${186 + (i % 2) * 14}" text-anchor="middle">${b.bin}</text>` +
+          (b.n ? `<text x="${L + i * bw + bw / 2}" y="${164 - h}" text-anchor="middle">${b.n}</text>` : ""); });
+  el("hist").innerHTML = hs + `<text x="${L}" y="226">difference in return, percentage points (${hk} horizon, all appearances)</text></svg>`;
+  el("histnote").textContent = H[hk].all.n ? "Most pairs sit close to zero; the tails are where the big wins and losses are." : "No matured pairs yet.";
+
+  // sentinel
+  const S = d.sentinel, sc = S.scorecard;
+  el("sentinelnote").textContent =
+    `Each time a pool newly trends, the sentinel decides AVOID, MOMENTUM_OK, NEUTRAL or ABSTAIN using only pairs that had matured by then. It abstains below ${S.min_observations} matured pairs in the pool's rank bucket and needs a 95% interval clear of zero and at least ${S.threshold_pts} points to commit. Decisions are scored against the 24h outcome.`;
+  const live = sc.live || {}, bf = sc.backfilled || {};
+  el("sentinelcards").innerHTML =
+    card("Live decisions", live.decisions || 0, `${live.abstained || 0} abstained`) +
+    card("Live accuracy", live.accuracy == null ? "n/a" : (live.accuracy * 100).toFixed(0) + "%",
+         `${live.correct || 0} of ${live.scored || 0} scored, ${live.awaiting_outcome || 0} awaiting outcome`) +
+    card("Backfilled decisions", bf.decisions || 0,
+         bf.accuracy == null ? "same as-of rule, made after the fact" : `accuracy ${(bf.accuracy * 100).toFixed(0)}%, made after the fact`);
+  el("decisions").innerHTML = `<tr><th>Decided for</th><th>Pool</th><th>Rank</th><th>Action</th><th>Why</th></tr>` +
+    (S.recent.slice(0, 12).map(r => `<tr><td>${r.decided_for.replace("T", " ").slice(0, 16)}</td><td>${r.pool_name || r.pool_address.slice(0, 8)}</td><td>${r.rank}</td><td><span class="tag ${r.action}">${r.action}</span></td><td style="text-align:left">${r.reason}${r.backfilled ? " (backfilled)" : ""}</td></tr>`).join("") ||
+     `<tr><td colspan="5">no decisions yet</td></tr>`);
+
+  // legacy
+  const lr = [];
+  keys.forEach(k => ["first_appearances", "all"].forEach(f => { const s = d.legacy_control_rule_1[k][f];
+    lr.push(s.n ? `<tr><td>${k}, ${f === "all" ? "all appearances" : "first appearances"}</td><td>${s.n}</td><td>${pct(s.median_trending_return)}</td><td>${pct(s.median_control_return)}</td><td class="${cls(s.median_difference)}">${pts(s.median_difference)}</td><td>${pts(s.difference_ci95[0])} to ${pts(s.difference_ci95[1])}</td></tr>` : ""); }));
+  el("legacy").innerHTML = `<tr><th>Group</th><th>Pairs</th><th>Median trending</th><th>Median control</th><th>Median difference</th><th>95% interval</th></tr>` + lr.join("");
+
+  // health
+  const c = d.collection;
+  el("health").innerHTML =
+    card("Hours covered", `${c.hours_covered} / ${c.hours_in_span}`, "hourly snapshots in the recorded span") +
+    card("Runs with a failed call", c.runs_with_a_failed_endpoint, `of ${c.snapshots} snapshots; failures are recorded, not hidden`) +
+    card("API calls recorded", c.api_calls_recorded.toLocaleString(), "per-call HTTP status kept in every file");
+  el("generated").textContent = " Updated " + d.generated_at.replace("T", " ").replace("Z", " UTC") + ".";
+}).catch(e => { document.querySelector("main").insertAdjacentHTML("afterbegin", "<p>Could not load data.json: " + e + "</p>"); });
+</script>
+</body>
+</html>
