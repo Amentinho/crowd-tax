@@ -78,7 +78,7 @@ class MatchTest(unittest.TestCase):
         cfg = {"neighbours": 30, "min_good_neighbours": 15, "min_age_hours": 24,
                "alive_min_volume_usd": 1000, "alive_min_share_of_early_daily_volume": 0.2}
         rows = [{"rec": {"pool_address": "x%d" % i, "pool_name": "n"}, "vec": [0.1 * (i % 3), -0.1, 2, 0],
-                 "out": {"alive": i % 2 == 0, "change_from_24h": 0.1 * i}} for i in range(40)]
+                 "out": {"alive": i % 2 == 0, "change_from_24h": 0.1 * i}} for i in range(400)]
         candles = [candle(h, 1.0 + h * 0.01, 50) for h in range(30)]
         res = match.dejavu("P", cfg=cfg, rows=rows, now=T0 + 30 * H, created_ts=T0, candles=candles)
         self.assertEqual(res["verdict"], "ok")

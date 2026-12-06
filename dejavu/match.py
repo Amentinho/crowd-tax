@@ -23,6 +23,7 @@ POOLS = ROOT / "data" / "dejavu" / "pools.jsonl.gz"
 FEATURES = ["price_return", "max_drawdown", "log_volume", "volume_trend"]
 HOUR = 3600
 LINK = "https://www.geckoterminal.com/solana/pools/%s"
+MIN_DATASET_POOLS = 300  # below this the dataset is too thin (and, early on, covers only the oldest creation hours)
 
 
 def vector(f):
@@ -98,9 +99,9 @@ def dejavu(pool_address, client=None, cfg=None, rows=None, now=None, created_ts=
                 "reason": "no trades in the first %dh, features unavailable" % f["hours"]}
     rows = rows if rows is not None else load_history(window)
     good = [r for r in rows if r["rec"]["pool_address"] != pool_address]
-    if len(good) < min_good:
+    if len(good) < max(min_good, MIN_DATASET_POOLS):
         return {"pool": pool_address, "verdict": "not enough evidence",
-                "reason": "only %d comparable historical pools" % len(good)}
+                "reason": "dataset still too small: %d comparable historical pools, need %d" % (len(good), max(min_good, MIN_DATASET_POOLS))}
     mu, sd = standardiser(good)
     near = neighbours(vec, good, k, mu, sd)
     if len(near) < min_good:
