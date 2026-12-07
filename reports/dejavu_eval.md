@@ -14,7 +14,7 @@ Method: seeded 80/20 split; each held-out pool is predicted by the share of its 
 | Brier, neighbours | 0.0000 |
 | improvement (base − model) | 0.0000, 95% CI 0.0000 to 0.0000 |
 
-**The matcher does not clearly beat the base rate** (the interval includes zero or is below it). The base rate is the honest forecast here.
+**Degenerate target: only 0 of 375 pools were alive at 7 days under the fixed rule.** With almost no positives a hold-out score cannot tell a good matcher from the base rate, so no claim is made either way. This is a finding about the target, not about the matcher: most new Solana pools stop trading within days.
 
 Calibration (predicted share alive vs what happened):
 
@@ -36,7 +36,7 @@ Calibration (predicted share alive vs what happened):
 | Brier, neighbours | 0.0000 |
 | improvement (base − model) | 0.0000, 95% CI 0.0000 to 0.0000 |
 
-**The matcher does not clearly beat the base rate** (the interval includes zero or is below it). The base rate is the honest forecast here.
+**Degenerate target: only 0 of 374 pools were alive at 7 days under the fixed rule.** With almost no positives a hold-out score cannot tell a good matcher from the base rate, so no claim is made either way. This is a finding about the target, not about the matcher: most new Solana pools stop trading within days.
 
 Calibration (predicted share alive vs what happened):
 

@@ -60,7 +60,9 @@ def evaluate(window):
         sel = [(p, y) for p, y in zip(ps, ys) if a <= p < b]
         bins.append((a, min(b, 1.0), len(sel), statistics.fmean(p for p, _ in sel) if sel else None,
                      statistics.fmean(y for _, y in sel) if sel else None))
-    return {"window": window, "n": n, "n_train": len(train), "n_test": len(test), "base_rate": base,
+    n_alive = sum(1 for r in rows if r["out"]["alive"])
+    return {"window": window, "n": n, "n_alive_total": n_alive, "degenerate": n_alive < 10,
+            "n_train": len(train), "n_test": len(test), "base_rate": base,
             "brier_model": b_model, "brier_base": b_base, "improvement": b_base - b_model,
             "ci95": [lo, hi], "beats": lo > 0, "bins": bins, "test_alive_rate": statistics.fmean(ys)}
 
@@ -102,8 +104,14 @@ def main():
         if "note" in r:
             L += ["", "Not evaluated: %s (n = %d)." % (r["note"], r["n"]), ""]
             continue
-        verdict = ("**The matcher beats the base rate** (the interval is above zero)." if r["beats"] else
-                   "**The matcher does not clearly beat the base rate** (the interval includes zero or is below it). The base rate is the honest forecast here.")
+        if r["degenerate"]:
+            verdict = ("**Degenerate target: only %d of %d pools were alive at 7 days under the fixed rule.** "
+                       "With almost no positives a hold-out score cannot tell a good matcher from the base rate, "
+                       "so no claim is made either way. This is a finding about the target, not about the matcher: "
+                       "most new Solana pools stop trading within days." % (r["n_alive_total"], r["n"]))
+        else:
+            verdict = ("**The matcher beats the base rate** (the interval is above zero)." if r["beats"] else
+                       "**The matcher does not clearly beat the base rate** (the interval includes zero or is below it). The base rate is the honest forecast here.")
         L += ["", "| | |", "|---|---|", "| pools with outcome | %d (train %d, test %d) |" % (r["n"], r["n_train"], r["n_test"]),
               "| base rate alive at 7d (train) | %s |" % fmt(r["base_rate"], 3),
               "| Brier, base rate | %s |" % fmt(r["brier_base"]),

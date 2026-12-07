@@ -195,7 +195,8 @@ fetch("data.json").then(r => r.json()).then(d => {
   let cards = card("Cohort pools sampled", (c.pools_sampled || 0).toLocaleString(), `of ${(c.pools_listed_in_windows || 0).toLocaleString()} listed in the sampled windows`) +
     card("Outcomes collected", got.toLocaleString(), `pools that reached 7 days; ${v.min_pools_to_evaluate} needed to evaluate, ${v.min_pools_to_answer} to answer`);
   const e = ev.find(x => x.window === "features_72h") || {};
-  if (e.brier_model != null) cards += card("Brier: neighbours vs base rate", `${e.brier_model.toFixed(3)} vs ${e.brier_base.toFixed(3)}`,
+  if (e.degenerate) cards += card("Evaluation", "degenerate target", `only ${e.n_alive_total} of ${e.n} matured pools were alive at 7 days under the fixed rule, so no score can separate the matcher from the base rate`);
+  else if (e.brier_model != null) cards += card("Brier: neighbours vs base rate", `${e.brier_model.toFixed(3)} vs ${e.brier_base.toFixed(3)}`,
       `improvement ${e.improvement.toFixed(3)}, 95% interval ${e.ci95[0].toFixed(3)} to ${e.ci95[1].toFixed(3)}`, e.beats ? "pos" : "");
   else cards += card("Evaluation", "waiting", "not enough matured pools yet; the report is written whatever it shows");
   el("dvcards").innerHTML = cards;
