@@ -21,7 +21,7 @@ CAUTION_ALIVE_SHARE = 0.35  # low share of look-alikes still alive at 7d
 CAUTION_FLAGS = {"thin_liquidity", "very_new_pool", "already_up_a_lot_24h"}
 
 
-def stance(crowd, dv):
+def stance(crowd, dv, validated=()):
     """(stance, reasons) from the two results. Pure function."""
     reasons, caution, support = [], False, False
     cv = crowd.get("verdict")
@@ -40,13 +40,20 @@ def stance(crowd, dv):
         caution = True
         reasons.append("Live flags: " + ", ".join(flags))
     if dv.get("verdict") == "ok":
-        d7 = dv["day_7"]
-        share = d7["share_alive"]
-        reasons.append("Déjà Vu: %d look-alike pools, %.0f%% still alive at 7d, median 7d price change %s [dataset]"
-                       % (d7["n"], 100 * share,
-                          "n/a" if d7["median_change"] is None else "%+.0f%%" % (100 * d7["median_change"])))
-        if share < CAUTION_ALIVE_SHARE:
-            caution = True
+        for label, tg in dv["targets"].items():
+            if tg.get("verdict") != "ok":
+                reasons.append("Déjà Vu %s: not enough evidence (%s)" % (label, tg.get("reason")))
+                continue
+            line = ("Déjà Vu %s: %d look-alike pools, %.0f%% still alive (dataset base rate %.1f%%), median price change %s [dataset]"
+                    % (label, tg["n"], 100 * tg["share_alive"], 100 * tg["dataset_alive_rate"],
+                       "n/a" if tg["median_change"] is None else "%+.0f%%" % (100 * tg["median_change"])))
+            if label in (validated or ()):
+                if tg["share_alive"] < CAUTION_ALIVE_SHARE:
+                    caution = True
+                    line += " - validated on hold-out, below the caution level"
+            else:
+                line += " - shown for information: not validated, it has not beaten the base rate on hold-out"
+            reasons.append(line)
     else:
         reasons.append("Déjà Vu: not enough evidence (%s)" % dv.get("reason", "unknown"))
     if caution:
@@ -55,6 +62,18 @@ def stance(crowd, dv):
         return "NO_RED_FLAGS", reasons
     have = cv in ("NEUTRAL", "MOMENTUM_OK") or dv.get("verdict") == "ok"
     return ("NO_RED_FLAGS" if have and not caution else "NO_EVIDENCE"), reasons
+
+
+def validated_targets():
+    """Targets whose hold-out evaluation beat the base rate (docs/dejavu.json).
+    Only these may push the stance towards CAUTION."""
+    import json
+    f = HERE.parent / "docs" / "dejavu.json"
+    if not f.exists():
+        return set()
+    ev = json.loads(f.read_text()).get("evaluation", [])
+    return {"%sd" % e["target"] if str(e["target"]).isdigit() else e["target"]
+            for e in ev if e.get("beats") and not e.get("degenerate")}
 
 
 def check_before_chase(address, client=None, dv_client=None):
@@ -70,7 +89,7 @@ def check_before_chase(address, client=None, dv_client=None):
             dv = {"verdict": "not enough evidence", "reason": "historical dataset not built yet"}
         except Exception as e:  # reported, not hidden
             dv = {"verdict": "not enough evidence", "reason": "Déjà Vu failed: %s" % e}
-    s, reasons = stance(crowd, dv)
+    s, reasons = stance(crowd, dv, validated_targets())
     return {"address": address, "stance": s, "reasons": reasons,
             "crowd_tax": crowd, "deja_vu": dv,
             "note": "Evidence summary, not advice. Prices ignore fees and slippage; "

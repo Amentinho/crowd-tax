@@ -7,6 +7,7 @@ Run:  python dejavu/collect.py     (needs COINGECKO_PRO_API_KEY)
 """
 import gzip
 import json
+import math
 import sys
 import time
 from datetime import datetime, timezone
@@ -47,6 +48,7 @@ def fetch_candles(client, pool, created_ts, now_ts, max_day):
 def main():
     cfg = config.load()
     days = [int(d) for d in cfg["outcome_days"]]
+    short_h = [int(h) for h in cfg["short_target_hours"]]
     now = int(time.time())
     cohort = read_jsonl(DATA / "cohort.jsonl.gz")
     old = {r["pool_address"]: r for r in read_jsonl(DATA / "pools.jsonl.gz")}
@@ -57,15 +59,18 @@ def main():
         addr = p["pool_address"]
         created = parse(p["created_at"])
         mature = [d for d in days if now >= created - created % HOUR + d * 24 * HOUR + 2 * HOUR]
-        if not mature:
+        mature_s = [h for h in short_h if now >= created - created % HOUR + h * HOUR + 2 * HOUR]
+        if not mature and not mature_s:
             continue
         prev = old.get(addr)
         have = {o["day"] for o in (prev or {}).get("outcomes", []) if o.get("matured")}
-        if prev and set(mature) <= have:
+        have_s = {o["hours"] for o in (prev or {}).get("short_outcomes", []) if o.get("matured")}
+        if prev and set(mature) <= have and set(mature_s) <= have_s:
             out[addr] = prev
             continue
         todo += 1
-        candles = fetch_candles(client, addr, created, now, max(mature))
+        max_day = max(mature + [math.ceil(h / 24) for h in mature_s])
+        candles = fetch_candles(client, addr, created, now, max_day)
         if candles is None:
             failed += 1
             if prev:
@@ -78,6 +83,7 @@ def main():
         rec["features_24h"] = features.window_features(candles, created, 24, now)
         rec["features_72h"] = features.window_features(candles, created, 72, now)
         rec["outcomes"] = [features.outcome(candles, created, d, cfg, now) for d in days]
+        rec["short_outcomes"] = [features.short_outcome(candles, created, h, cfg, now) for h in short_h]
         out[addr] = rec
         if todo % 200 == 0:
             print("fetched %d pools, %d live calls" % (todo, client.live_calls), flush=True)
@@ -90,6 +96,10 @@ def main():
         "cohort_pools": len(cohort), "pools_written": len(out), "fetch_failed": failed,
         "pools_with_7d_outcome": sum(1 for r in out.values() for o in r["outcomes"]
                                      if o["day"] == 7 and o["matured"]),
+        "pools_with_48h_outcome": sum(1 for r in out.values() for o in r.get("short_outcomes", [])
+                                      if o["hours"] == 48 and o["matured"]),
+        "pools_with_72h_outcome": sum(1 for r in out.values() for o in r.get("short_outcomes", [])
+                                      if o["hours"] == 72 and o["matured"]),
         "pools_with_30d_outcome": sum(1 for r in out.values() for o in r["outcomes"]
                                       if o["day"] == 30 and o["matured"]),
         "live_calls": client.live_calls, "cached_hits": client.cached_hits, "errors": client.errors,

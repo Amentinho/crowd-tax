@@ -50,15 +50,19 @@ class CheckStanceTest(unittest.TestCase):
                                  {"verdict": "not enough evidence", "reason": "young"})
         self.assertEqual(s, "NO_EVIDENCE")
 
-    def test_low_alive_share_is_caution(self):
-        dv = {"verdict": "ok", "day_7": {"n": 30, "share_alive": 0.1, "median_change": -0.8}}
-        s, r = self.check.stance({"verdict": "NEUTRAL", "summary": "x"}, dv)
+    def _dv(self, share):
+        return {"verdict": "ok", "targets": {"48h": {"verdict": "ok", "n": 30, "share_alive": share,
+                                                     "dataset_alive_rate": 0.2, "median_change": -0.8}}}
+
+    def test_low_alive_share_is_caution_only_when_validated(self):
+        s, r = self.check.stance({"verdict": "NEUTRAL", "summary": "x"}, self._dv(0.1), validated={"48h"})
         self.assertEqual(s, "CAUTION")
-        self.assertTrue(any("10%" in x for x in r))
+        s2, r2 = self.check.stance({"verdict": "NEUTRAL", "summary": "x"}, self._dv(0.1))
+        self.assertNotEqual(s2, "CAUTION")
+        self.assertTrue(any("not validated" in x for x in r2))
 
     def test_avoid_wins_over_good_look_alikes(self):
-        dv = {"verdict": "ok", "day_7": {"n": 30, "share_alive": 0.9, "median_change": 0.2}}
-        s, _ = self.check.stance({"verdict": "AVOID", "summary": "x"}, dv)
+        s, _ = self.check.stance({"verdict": "AVOID", "summary": "x"}, self._dv(0.9), validated={"48h"})
         self.assertEqual(s, "CAUTION")
 
     def test_flag_is_caution(self):

@@ -32,12 +32,12 @@ def bootstrap_ci(diffs, seed=7, n=2000):
     return means[int(0.025 * n)], means[int(0.975 * n)]
 
 
-def evaluate(window):
+def evaluate(window, target=7):
     cfg = config.load()
-    rows = match.load_history(window, 7)
+    rows = match.load_history(window, target)
     n = len(rows)
     if n < 100:
-        return {"window": window, "n": n, "note": "too few matured pools to evaluate"}
+        return {"window": window, "target": str(target), "n": n, "note": "too few matured pools to evaluate"}
     rng = random.Random(int(cfg["sample_seed"]))
     idx = list(range(n))
     rng.shuffle(idx)
@@ -61,7 +61,7 @@ def evaluate(window):
         bins.append((a, min(b, 1.0), len(sel), statistics.fmean(p for p, _ in sel) if sel else None,
                      statistics.fmean(y for _, y in sel) if sel else None))
     n_alive = sum(1 for r in rows if r["out"]["alive"])
-    return {"window": window, "n": n, "n_alive_total": n_alive, "degenerate": n_alive < 10,
+    return {"window": window, "target": str(target), "n": n, "n_alive_total": n_alive, "degenerate": n_alive < 10,
             "n_train": len(train), "n_test": len(test), "base_rate": base,
             "brier_model": b_model, "brier_base": b_base, "improvement": b_base - b_model,
             "ci95": [lo, hi], "beats": lo > 0, "bins": bins, "test_alive_rate": statistics.fmean(ys)}
@@ -91,29 +91,37 @@ def fmt(x, d=4):
     return "n/a" if x is None else ("%.*f" % (d, x))
 
 
+RUNS = [("features_24h", "48h", "alive in hours 24-48 (added 7 Dec, after the 7d result)"),
+        ("features_24h", "72h", "alive in hours 48-72 (added 7 Dec, after the 7d result)"),
+        ("features_72h", 7, "alive at day 7 (pre-registered 6 Dec)")]
+
+
 def main():
-    res = [evaluate("features_72h"), evaluate("features_24h")]
+    res = [evaluate(w, t) for w, t, _ in RUNS]
     L = ["# Déjà Vu: hold-out evaluation", "",
-         "Generated %s. Target: pool still **alive at 7 days** (alive rule in `config/dejavu.yaml`, fixed before any outcome was collected). "
-         "30-day outcomes are not available yet, so 30d is not evaluated." % datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+         "Generated %s. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. "
+         "The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were "
+         "added on 7 December **after** seeing that result (declared in the config), and all three are reported. "
+         "30-day outcomes cannot mature before the deadline." % datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
          "", "Method: seeded 80/20 split; each held-out pool is predicted by the share of its 30 nearest training neighbours "
          "that were alive (features standardised, volume log-transformed). Score: Brier score, lower is better, against always predicting the training base rate. "
          "The interval is a 95% bootstrap of the per-pool Brier difference.", ""]
-    for r in res:
-        L.append("## Features from the first %s" % ("72h" if r["window"] == "features_72h" else "24h"))
+    for r, (_, _, desc) in zip(res, RUNS):
+        L.append("## Features from the first %s, target %s" % ("72h" if r["window"] == "features_72h" else "24h", desc))
         if "note" in r:
             L += ["", "Not evaluated: %s (n = %d)." % (r["note"], r["n"]), ""]
             continue
         if r["degenerate"]:
-            verdict = ("**Degenerate target: only %d of %d pools were alive at 7 days under the fixed rule.** "
+            verdict = ("**Degenerate target: only %d of %d pools were alive under the fixed rule.** "
                        "With almost no positives a hold-out score cannot tell a good matcher from the base rate, "
                        "so no claim is made either way. This is a finding about the target, not about the matcher: "
                        "most new Solana pools stop trading within days." % (r["n_alive_total"], r["n"]))
         else:
             verdict = ("**The matcher beats the base rate** (the interval is above zero)." if r["beats"] else
                        "**The matcher does not clearly beat the base rate** (the interval includes zero or is below it). The base rate is the honest forecast here.")
-        L += ["", "| | |", "|---|---|", "| pools with outcome | %d (train %d, test %d) |" % (r["n"], r["n_train"], r["n_test"]),
-              "| base rate alive at 7d (train) | %s |" % fmt(r["base_rate"], 3),
+        L += ["", "| | |", "|---|---|", "| pools with outcome | %d (train %d, test %d), %d alive |"
+              % (r["n"], r["n_train"], r["n_test"], r["n_alive_total"]),
+              "| base rate alive (train) | %s |" % fmt(r["base_rate"], 3),
               "| Brier, base rate | %s |" % fmt(r["brier_base"]),
               "| Brier, neighbours | %s |" % fmt(r["brier_model"]),
               "| improvement (base − model) | %s, 95%% CI %s to %s |" % (fmt(r["improvement"]), fmt(r["ci95"][0]), fmt(r["ci95"][1])),
@@ -126,6 +134,7 @@ def main():
           "- One cohort (pools created 29 Nov–6 Dec 2026), one market regime; no out-of-time test is possible yet.",
           "- No historical liquidity or holder data, so the features are price and volume only.",
           "- Pools with no trades in the feature window have no features and are excluded, so the result applies to pools that traded at least once early on.",
+          "- The 48h/72h targets were chosen after the 7d result; they are not pre-registered predictions.",
           "- Data provided by CoinGecko / GeckoTerminal.", ""]
     REPORT.parent.mkdir(exist_ok=True)
     REPORT.write_text("\n".join(L))

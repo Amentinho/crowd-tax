@@ -94,6 +94,28 @@ def outcome(candles, created_ts, day, cfg, now_ts):
     return res
 
 
+def short_outcome(candles, created_ts, end_hours, cfg, now_ts):
+    """Alive in the 24 hours ending `end_hours` after creation (hours 24-48 for
+    48, 48-72 for 72). Same thresholds as the 7-day rule; the early reference
+    volume is the first 24 hours. Features for these targets come from the
+    first 24 hours only, so the target window never overlaps them."""
+    start = _hour_floor(created_ts)
+    end = start + end_hours * HOUR
+    res = {"hours": end_hours, "matured": now_ts is not None and now_ts >= end}
+    if not res["matured"]:
+        res.update(alive=None, volume_usd_window=None, price_usd=None, change_from_24h=None)
+        return res
+    vol = sum(c[5] for c in window(candles, end - 24 * HOUR, 24))
+    early = window_features(candles, created_ts, 24, now_ts)["volume_usd"]
+    alive = vol >= cfg["alive_min_volume_usd"] and (
+        early is None or vol >= cfg["alive_min_share_of_early_daily_volume"] * early)
+    price, _ = last_close(candles, end)
+    base, _ = last_close(candles, start + 24 * HOUR)
+    res.update(alive=bool(alive), volume_usd_window=vol, price_usd=price,
+               change_from_24h=(price / base - 1) if (price and base) else None)
+    return res
+
+
 def log_volume(v):
     """log10(1 + volume), the transform used before standardising."""
     return None if v is None else math.log10(1 + max(v, 0.0))
