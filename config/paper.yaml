@@ -1,0 +1,27 @@
+# Paper-trading agent policy v1, committed BEFORE the agent made any decision.
+# Paper money only: no wallet, no swap, no real order is ever placed.
+# Fixed in advance and never tuned; a policy change would be a new version
+# with its own start time, and the old decisions would stay as they are.
+#
+# Universe: every pool that newly appears (first time in 24h) on the Solana
+# trending list, as in the sentinel. At each hourly snapshot the agent decides
+# ENTER or SKIP for each of them using only what was known at that moment.
+policy_version: 1
+
+# SKIP rules, applied in this order (first match wins; the reason is logged):
+min_reserve_usd: 50000            # thin_liquidity: pool liquidity below this
+min_age_hours: 24                 # very_new: pool younger than this
+max_h24_change_pct: 100           # already_pumped: up more than this in 24h
+skip_if_sentinel: AVOID           # the sentinel's own decision for this pool
+# Dejavu: skip if, among the 30 look-alike pools, at least this share traded
+# nothing at all in hours 24-48 (the exploratory day-2 volume forecast).
+# No look-alike evidence available = no filter, logged as such.
+dejavu_max_zero_volume_share: 0.5
+
+# Paper accounting: equal-size positions, one exit at a fixed horizon, a flat
+# round-trip cost standing in for fees and slippage (a stated assumption,
+# not a measurement). Positions that cannot be exited (no trade after entry)
+# are counted separately as stuck, never dropped.
+position_usd: 100
+cost_round_trip: 0.01
+exit_horizon_hours: 24
