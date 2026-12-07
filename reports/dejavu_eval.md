@@ -1,6 +1,6 @@
 # Déjà Vu: hold-out evaluation
 
-Generated 2026-12-06 23:06 UTC. Target: pool still **alive at 7 days** (alive rule in `config/dejavu.yaml`, fixed before any outcome was collected). 30-day outcomes are not available yet, so 30d is not evaluated.
+Generated 2026-12-07 10:44 UTC. Target: pool still **alive at 7 days** (alive rule in `config/dejavu.yaml`, fixed before any outcome was collected). 30-day outcomes are not available yet, so 30d is not evaluated.
 
 Method: seeded 80/20 split; each held-out pool is predicted by the share of its 30 nearest training neighbours that were alive (features standardised, volume log-transformed). Score: Brier score, lower is better, against always predicting the training base rate. The interval is a 95% bootstrap of the per-pool Brier difference.
 
@@ -8,7 +8,7 @@ Method: seeded 80/20 split; each held-out pool is predicted by the share of its 
 
 | | |
 |---|---|
-| pools with outcome | 100 (train 80, test 20) |
+| pools with outcome | 375 (train 300, test 75) |
 | base rate alive at 7d (train) | 0.000 |
 | Brier, base rate | 0.0000 |
 | Brier, neighbours | 0.0000 |
@@ -20,7 +20,7 @@ Calibration (predicted share alive vs what happened):
 
 | predicted | pools | mean predicted | actually alive |
 |---|---|---|---|
-| 0.0–0.2 | 20 | 0.000 | 0.000 |
+| 0.0–0.2 | 75 | 0.000 | 0.000 |
 | 0.2–0.4 | 0 | n/a | n/a |
 | 0.4–0.6 | 0 | n/a | n/a |
 | 0.6–0.8 | 0 | n/a | n/a |
@@ -30,7 +30,7 @@ Calibration (predicted share alive vs what happened):
 
 | | |
 |---|---|
-| pools with outcome | 100 (train 80, test 20) |
+| pools with outcome | 374 (train 300, test 74) |
 | base rate alive at 7d (train) | 0.000 |
 | Brier, base rate | 0.0000 |
 | Brier, neighbours | 0.0000 |
@@ -42,7 +42,7 @@ Calibration (predicted share alive vs what happened):
 
 | predicted | pools | mean predicted | actually alive |
 |---|---|---|---|
-| 0.0–0.2 | 20 | 0.000 | 0.000 |
+| 0.0–0.2 | 74 | 0.000 | 0.000 |
 | 0.2–0.4 | 0 | n/a | n/a |
 | 0.4–0.6 | 0 | n/a | n/a |
 | 0.6–0.8 | 0 | n/a | n/a |

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T23:06:42Z",
+ "generated_at": "2026-12-07T10:44:05Z",
  "cohort": {
   "pools_sampled": 4200,
   "t0": "2026-12-06T18:13:40Z",
@@ -7,8 +7,8 @@
   "rule": "for each creation hour in the 168 hours before t0, one random 15-minute window; all pools in it listed; 25 sampled uniformly"
  },
  "collected": {
-  "pools_with_7d_outcome": 100,
-  "build_date": "2026-12-06T23:06:34+00:00"
+  "pools_with_7d_outcome": 375,
+  "build_date": "2026-12-07T10:42:40+00:00"
  },
  "min_pools_to_answer": 300,
  "min_pools_to_evaluate": 100,
@@ -19,9 +19,9 @@
  "evaluation": [
   {
    "window": "features_72h",
-   "n": 100,
-   "n_train": 80,
-   "n_test": 20,
+   "n": 375,
+   "n_train": 300,
+   "n_test": 75,
    "base_rate": 0.0,
    "brier_model": 0.0,
    "brier_base": 0.0,
@@ -35,7 +35,7 @@
     [
      0,
      0.2,
-     20,
+     75,
      0.0,
      0.0
     ],
@@ -72,9 +72,9 @@
   },
   {
    "window": "features_24h",
-   "n": 100,
-   "n_train": 80,
-   "n_test": 20,
+   "n": 374,
+   "n_train": 300,
+   "n_test": 74,
    "base_rate": 0.0,
    "brier_model": 0.0,
    "brier_base": 0.0,
@@ -88,7 +88,7 @@
     [
      0,
      0.2,
-     20,
+     74,
      0.0,
      0.0
     ],
