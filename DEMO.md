@@ -1,24 +1,41 @@
 # 3-minute demo script
 
-Record with Loom or QuickTime; upload to YouTube, Loom or X ("anyone with the link"). Keep the key off screen.
+Record with Loom or QuickTime; upload to YouTube, Loom or X ("anyone with the link"). Keep keys off screen: never show `.env`, `~/.config/crowd-tax/` or a terminal where a key was typed.
 
-**Before recording (5 minutes).**
-- Add the MCP server to Claude Code: `claude mcp add crowd-tax -e COINGECKO_API_KEY=... -e COINGECKO_PLAN=pro -- python agent/mcp_server.py` (type the key in your own terminal, off screen; `pip install requests` first).
-- Open the scoreboard and read the Déjà Vu panel. Say only what it shows: if it still says "waiting", the dataset is still maturing, and you say that instead of a result.
-- Pick a pool that is trending right now (rank 1–20 on the scoreboard's latest snapshot or GeckoTerminal), a token that is **not** trending, and a pool younger than 24 hours. Test all three questions once before you hit record.
+**The one line:** "Before an agent buys a trending Solana pool, it should know whether it can get out again. We measure that, we act on it on paper, and you can check our record on chain."
 
-**0:00 – 0:25 The question.** "When a Solana token lands on CoinGecko's trending list, every bot sees it. Before an agent chases it, what does the data say?" Show the scoreboard header and the one-line definition of the crowd tax.
+## Before recording (10 minutes)
 
-**0:25 – 1:00 Two kinds of evidence, one tool.** Say it in one breath: "Crowd Tax measures what happened to earlier trending pools compared with matched control pools. Déjà Vu looks at past Solana pools whose first days looked like this one, and reports how many were still alive a week later. The agent gets both through one tool, `check_before_chase`." Open `data/` (hourly snapshots since 4 December, committed by GitHub Actions) and `data/dejavu/` (the fixed random cohort of 4,200 pools). Say what is *not* done: no values are invented, failed calls are recorded, and the alive rule was committed on 6 December before any outcome existed.
+- Open the scoreboard: https://amentinho.github.io/crowd-tax/
+- **Read the numbers first and say only what they show.** In particular, under "Exit risk for the pools trending now", the note says whether the fresh-pool test has held, failed, or is still waiting. Use the matching sentence in step 2 below.
+- Press one "Verify" button and wait for "✓ match". If devnet does not answer, try another batch.
+- Pick a pool from the exit-risk table with a high count and one with a low count.
+- Add the MCP server to Claude Code, in your own terminal: `pip install requests`, then `claude mcp add crowd-tax -e COINGECKO_API_KEY=... -e COINGECKO_PLAN=pro -- python agent/mcp_server.py`. Ask your questions once before you hit record.
 
-**1:00 – 1:40 The numbers, honestly.** Scoreboard: the crowd tax headline, sample size and interval, not just the median. If the interval includes zero, say "no clear difference yet". Then the Déjà Vu panel: pools collected, the Brier score against the base rate, and the calibration table. Whether it beats the base rate or not, read it out as it is. If it does not beat it, say "so the honest forecast is the base rate, and the tool tells the agent so". Skip the earlier-snapshots block unless asked.
+## Script
 
-**1:40 – 2:40 The agent.** In Claude Code, ask three questions:
-1. "Should I buy `<currently trending pool address>`?" Show it calling `check_before_chase`. Read the stance (`CAUTION`, `NO_RED_FLAGS` or `NO_EVIDENCE`), then the reasons: the live rank and flags, the Crowd Tax sample size, the look-alike count and share still alive, the source tag on each figure. Point out that any caution signal wins and that the tool never says "buy".
-2. "What about `<a token that is not trending>`?" The Crowd Tax half says its evidence doesn't apply; the Déjà Vu half still answers from look-alikes if the pool is old enough.
-3. "And `<a pool under 24 hours old>`?" It answers **not enough evidence** and says why. This is the proof it does not guess. If the dataset is still under 300 matured pools, the same answer appears for every pool: say that is the guard working.
-Finish with `sentinel_log` for 10 seconds: the autonomous decisions, abstentions and accuracy so far.
+**0:00 – 0:20 The problem.** "Every bot sees CoinGecko's trending list. Most new Solana pools stop trading within a day or two. The real risk isn't the price, it's buying something you can't sell." Show the scoreboard header.
 
-**2:40 – 3:00 Close.** CoinGecko endpoints used (trending pools, megafilter, OHLCV hourly and minute, gainers/losers), Solana data throughout, attribution, repo link. One honest limitation: no holder or historical liquidity data, and one week's cohort.
+**0:20 – 1:05 Exit risk (the product).** Scroll to "Exit risk for the pools trending now". "For each pool we find the 30 pools whose first day looked most like it, out of a fixed random sample, and count how many had no trades at all on day 2." Compare your high pool with your low pool. Compare trending pools with each other: the all-pools figure (about 91%) includes tiny pools that never took off, so a trending pool is normally far below it.
 
-**If something is empty on the day.** Say so on camera ("this is collecting, here is the schedule") rather than cutting around it. The README and the scoreboard both state their limits, and a clear "not enough evidence" is the product working, not failing.
+Then say **the one sentence that is true on the day**:
+- If it held: "We tested this on fresh pools created after the training data, with the rule written down before we sampled them, and it held."
+- If it failed: "We tested this on fresh pools and it did not hold, so the tool shows it as information only and never raises a warning from it."
+- If still waiting: "The test on fresh pools was declared before sampling and is still maturing."
+
+**1:05 – 1:50 The agent acts.** "A paper-trading agent decides ENTER or SKIP for every pool that newly trends, with a policy committed before its first decision." Show the decisions table with the skip reasons. Show ENTER against ALL and **read the sample size**. Then the "Devnet wallet" section: "Each ENTER is a real devnet transaction, settled an hour later with the pool's real return." Say the balance, gain or loss. Say plainly: "The prices are real, the counterparty is our own vault. It is not a market and not proof of profit."
+
+**1:50 – 2:20 Verify it yourself.** "You don't have to trust us." Press Verify. "Your browser recomputes the hash of the decisions and reads the record straight from Solana. The block time shows the decision was on chain before the outcome could be known. Our losses are in there too."
+
+**2:20 – 2:45 Any agent can ask.** In Claude Code: "Should I buy `<pool address>`?" Show `check_before_chase`: the stance, the exit-risk line, the Crowd Tax sample size, the source tags. If time allows, ask about a pool under 24 hours old and show **not enough evidence**.
+
+**2:45 – 3:00 Close.** CoinGecko for the data (trending pools, megafilter, OHLCV, gainers and losers), Solana for the pools and for the record. Repo link. One limitation: one week of data and no holder or historical liquidity information.
+
+## If asked
+
+- **Does the agent make money?** Say the current figure. "We don't claim it does."
+- **What about the trending 'crowd tax'?** Read the 24h number and interval. If the interval includes zero: "No clear difference yet."
+- **What did not work?** "Predicting which pools are still alive after a week: almost none are, so that target could not be scored. We report it, and the shorter targets we added afterwards are labelled as added afterwards."
+- **Gaps in the data?** Four hourly snapshots on 6 December and one run on 7 December were lost to bugs; both are fixed and a watchdog now raises an alert.
+
+**If something is empty on the day**, say so on camera instead of cutting around it.
