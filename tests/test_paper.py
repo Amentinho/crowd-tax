@@ -90,3 +90,13 @@ class AnchorHashTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SentinelIsolationTest(unittest.TestCase):
+    def test_sentinel_ignores_paper_decision_files(self):
+        import sentinel
+        names = [p.name for p in (ROOT / "decisions").glob("2*.jsonl")]
+        self.assertTrue(all(not n.startswith("paper-") for n in names))
+        import inspect
+        src = inspect.getsource(sentinel)
+        self.assertNotIn('glob("*.jsonl")', src)

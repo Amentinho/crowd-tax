@@ -54,7 +54,7 @@ def decisions_path(day):
 
 def existing_snapshots():
     seen = set()
-    for p in (ROOT / "decisions").glob("*.jsonl"):
+    for p in (ROOT / "decisions").glob("2*.jsonl"):
         for line in p.read_text().splitlines():
             seen.add(json.loads(line)["snapshot"])
     return seen
@@ -145,7 +145,7 @@ def score(decisions, grades):
 
 def load_decisions():
     out = []
-    for p in sorted((ROOT / "decisions").glob("*.jsonl")):
+    for p in sorted((ROOT / "decisions").glob("2*.jsonl")):
         out += [json.loads(l) for l in p.read_text().splitlines() if l]
     return out
 
