@@ -60,7 +60,7 @@ def paper_section(grades):
         return None
     if not decisions:
         return None
-    out = paper_ledger.ledger(decisions, grades, policy)
+    out = paper_ledger.ledger(decisions, grades, policy, exit_hours=1)  # headline: hourly feedback
     recent = sorted(decisions, key=lambda d: d["decided_for"], reverse=True)[:15]
     out["recent"] = [{k: d.get(k) for k in ("decided_for", "pool_name", "pool_address", "rank", "action",
                                               "reason", "live")} for d in recent]

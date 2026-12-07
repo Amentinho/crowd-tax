@@ -61,7 +61,7 @@ def summarise(rows, horizon, policy):
     return out
 
 
-def ledger(decisions, grades, policy):
+def ledger(decisions, grades, policy, exit_hours=None):
     idx = outcome_index(grades)
     rows = []
     for d in decisions:
@@ -74,7 +74,7 @@ def ledger(decisions, grades, policy):
     reasons = {}
     for r in rows:
         reasons[r["d"]["reason"]] = reasons.get(r["d"]["reason"], 0) + 1
-    exit_h = "%dh" % int(policy["exit_horizon_hours"])
+    exit_h = "%dh" % int(exit_hours or policy["exit_horizon_hours"])
     curve = {"ENTER": [], "ALL": []}
     for name in curve:
         total = 0.0
