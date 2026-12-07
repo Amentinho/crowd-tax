@@ -79,16 +79,27 @@ def batch_hash(decisions):
     return hashlib.sha256("\n".join(lines).encode()).hexdigest()
 
 
-def send_memo(kp, text):
-    from solders.hash import Hash
+def assert_devnet():
+    """Every signing path calls this: devnet only, never any other cluster."""
+    if "devnet" not in RPC_URL or "mainnet" in RPC_URL:
+        raise RuntimeError("refusing to sign: SOLANA_RPC_URL must be a devnet endpoint")
+
+
+def memo_instruction(kp, text):
     from solders.instruction import AccountMeta, Instruction
-    from solders.message import Message
     from solders.pubkey import Pubkey
+    return Instruction(Pubkey.from_string(MEMO_PROGRAM), text.encode(),
+                       [AccountMeta(kp.pubkey(), True, False)])
+
+
+def send_ixs(kp, ixs):
+    """Sign with kp (also the fee payer), send, wait for confirmation. Returns (signature, slot)."""
+    from solders.hash import Hash
+    from solders.message import Message
     from solders.transaction import Transaction
+    assert_devnet()
     bh = rpc("getLatestBlockhash", [{"commitment": "finalized"}])["value"]["blockhash"]
-    ix = Instruction(Pubkey.from_string(MEMO_PROGRAM), text.encode(),
-                     [AccountMeta(kp.pubkey(), True, False)])
-    msg = Message.new_with_blockhash([ix], kp.pubkey(), Hash.from_string(bh))
+    msg = Message.new_with_blockhash(ixs, kp.pubkey(), Hash.from_string(bh))
     tx = Transaction([kp], msg, Hash.from_string(bh))
     sig = rpc("sendTransaction", [base64.b64encode(bytes(tx)).decode(),
                                   {"encoding": "base64", "preflightCommitment": "confirmed"}])
@@ -100,6 +111,10 @@ def send_memo(kp, text):
             return sig, st.get("slot")
         time.sleep(1.5)
     raise RuntimeError("transaction not confirmed in time: %s" % sig)
+
+
+def send_memo(kp, text):
+    return send_ixs(kp, [memo_instruction(kp, text)])
 
 
 def load_anchors():

@@ -75,6 +75,11 @@
   <div class="scroll" style="margin-top:12px"><table id="papertable"></table></div>
   <div class="scroll" style="margin-top:12px"><table id="paperrecent"></table></div>
 
+  <h2>Devnet wallet: the paper trades, settled on Solana</h2>
+  <p class="note" id="walletnote"></p>
+  <div class="cards" id="walletcards"></div>
+  <div class="scroll" style="margin-top:12px"><table id="wallettable"></table></div>
+
   <h2>Decisions anchored on Solana devnet</h2>
   <p class="note" id="anchornote"></p>
   <div class="scroll"><table id="anchortable"></table></div>
@@ -216,6 +221,24 @@ fetch("data.json").then(r => r.json()).then(d => {
       : "No decision has been anchored on chain yet (the signing key is not configured, or no live decision has been made).";
     el("anchortable").innerHTML = A.count ? `<tr><th>Kind</th><th>Decided for</th><th>Decisions</th><th>Hash</th><th>Transaction</th></tr>` +
       A.latest.map(x => `<tr><td>${x.kind}</td><td>${x.decided_for ? x.decided_for.replace("T", " ").slice(0, 16) : "policy"}</td><td>${x.n}</td><td><code>${x.sha256.slice(0, 12)}…</code></td><td><a href="https://explorer.solana.com/tx/${x.signature}?cluster=devnet">${x.signature.slice(0, 10)}…</a></td></tr>`).join("") : "";
+  }
+
+  // devnet wallet settlement
+  const W2 = d.settlement;
+  const explorer = a => `https://explorer.solana.com/address/${a}?cluster=devnet`;
+  if (!W2) {
+    el("walletnote").textContent = "Devnet settlement has not started yet.";
+  } else {
+    el("walletnote").innerHTML =
+      `Every ENTER of the paper agent is a real transaction on Solana devnet: the <a href="${explorer(W2.agent_address)}">agent wallet</a> sends ${W2.position_sol} SOL to a <a href="${explorer(W2.vault_address)}">vault wallet</a>, and after ${W2.hold_hours}h the vault sends back ${W2.position_sol} SOL x (1 + the pool's real return - ${(W2.cost_round_trip * 100).toFixed(0)}% cost); a pool with no trade to exit is written off. The prices are real mainnet pool prices, but the counterparty is our own vault, so this is not a market: the wallet balance is an on-chain view of the paper ledger, in test SOL, not proof the strategy would make money.`;
+    const sol = x => x == null ? "n/a" : (x >= 0 ? "+" : "") + x.toFixed(4) + " SOL";
+    el("walletcards").innerHTML =
+      card("Agent wallet balance", W2.balance_now_sol == null ? "n/a" : W2.balance_now_sol.toFixed(4) + " SOL", `started at ${W2.start_agent_sol.toFixed(4)} SOL; open positions are out of the wallet until they settle`) +
+      card("Settled profit or loss", sol(W2.settled_pnl_sol), W2.settled_pnl_pct == null ? "no position settled yet" : `${pct(W2.settled_pnl_pct)} of the SOL committed, after fees assumed`, W2.settled_pnl_sol == null ? "" : cls(W2.settled_pnl_sol)) +
+      card("Positions", `${W2.closed + W2.stuck} settled`, `${W2.open} open, ${W2.stuck} written off (no trade to exit)`) +
+      card("Solana transactions", W2.transactions, "entries and settlements, each on chain");
+    el("wallettable").innerHTML = `<tr><th>When</th><th>Event</th><th>Pool</th><th>Return</th><th>SOL</th><th>Transaction</th></tr>` +
+      W2.recent.map(r => `<tr><td>${r.at.replace("T", " ").slice(0, 16)}</td><td>${r.event === "enter" ? "entry" : (r.written_off ? "write-off" : "settlement")}</td><td>${r.pool_name || ""}</td><td>${r.gross_return == null ? "" : pct(r.gross_return)}</td><td>${r.sol.toFixed(4)}</td><td><a href="https://explorer.solana.com/tx/${r.signature}?cluster=devnet">${r.signature.slice(0, 10)}…</a></td></tr>`).join("");
   }
 
   // legacy

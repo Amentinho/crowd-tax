@@ -76,6 +76,12 @@ Each ENTER is a $100 paper position, scored at 1h, 6h and 24h exits (the scorebo
 
 **Anchored on Solana devnet.** Every hourly batch of paper decisions is hashed (SHA-256 of the canonical decision lines) and written to Solana devnet in one Memo transaction (`agent/onchain.py`), signed by the project's devnet key. The transaction's block time proves the decisions existed before their outcomes. `python agent/onchain.py verify` recomputes each hash from `decisions/` and compares it with the memo stored on chain. The policy file is anchored first. A batch that is more than 3 hours old when the key is available is skipped, never backdated. The only thing the key can move is devnet test SOL for transaction fees (5,000 lamports each). The key is read from the secret `SOLANA_DEVNET_KEY` and is never printed or written to a file.
 
+### Devnet settlement: a wallet balance you can check
+
+To make the paper agent visible on Solana, every ENTER is also a real **Solana devnet** transaction (`agent/settle.py`, rules in `config/settlement.yaml`, committed before the first settled trade): the agent wallet sends 0.05 SOL to a vault wallet with a Memo naming the decision, pool and entry price. One hour later, once the pool's return has been graded, the vault sends back 0.05 SOL x (1 + return - 1% cost), never below zero, with a Memo naming the return. A pool with no trade after entry cannot be exited and is written off (nothing returned). The agent wallet balance on the Solana explorer is therefore its start balance plus the strategy's paper profit or loss, in test SOL.
+
+What this is not: a market. The prices are real mainnet pool prices from the graded dataset, but the counterparty is our own vault, so a gain here does not prove the strategy would have made money, and it ignores real slippage. Devnet SOL has no value, and the code refuses to sign on any other cluster. Before a transaction is sent it checks the chain for the same memo, so a failed run cannot pay twice.
+
 ## How CoinGecko API is used
 
 The whole product is CoinGecko data. Plan: Analyst (hackathon access); a Demo key also works with fewer features.

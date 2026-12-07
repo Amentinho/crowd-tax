@@ -70,6 +70,15 @@ jobs:
           SOLANA_DEVNET_KEY: ${{ secrets.SOLANA_DEVNET_KEY }}
         run: python agent/onchain.py
 
+      - name: Settle paper trades on Solana devnet
+        # Enters and settles devnet positions for the paper agent's ENTER
+        # decisions. Skips quietly without the two key secrets; devnet only.
+        continue-on-error: true
+        env:
+          SOLANA_DEVNET_KEY: ${{ secrets.SOLANA_DEVNET_KEY }}
+          SOLANA_VAULT_KEY: ${{ secrets.SOLANA_VAULT_KEY }}
+        run: python agent/settle.py
+
       - name: Build scoreboard data
         continue-on-error: true
         run: python scoreboard/build.py
@@ -82,6 +91,7 @@ jobs:
           [ -d grades ] && git add grades/
           [ -d decisions ] && git add decisions/
           [ -d anchors ] && git add anchors/
+          [ -d settlement ] && git add settlement/
           [ -d docs ] && git add docs/
           if git diff --cached --quiet; then
             echo "No new data file."

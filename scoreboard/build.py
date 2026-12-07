@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "agent"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "dejavu"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "grader"))
 import evidence  # noqa: E402
 import paper  # noqa: E402
@@ -74,6 +75,51 @@ def paper_section(grades):
     return out
 
 
+def settlement_section():
+    """Devnet settlement summary (live balances from the RPC), or None before it starts."""
+    start_f = ROOT / "settlement" / "start.json"
+    if not start_f.exists():
+        return None
+    import settle
+    cfg = settle.load_config()
+    start = json.loads(start_f.read_text())
+    pos = settle.positions(settle.load_events())
+    size = settle.lamports(cfg["position_sol"])
+    closed = [p for p in pos.values() if p["status"] == "closed"]
+    stuck = [p for p in pos.values() if p["status"] == "stuck"]
+    open_ = [p for p in pos.values() if p["status"] == "open"]
+    settled_pnl = sum(p["payout_lamports"] - size for p in closed + stuck)
+    live = {}
+    try:
+        import requests
+        for name, addr in (("agent", cfg["agent_address"]), ("vault", cfg["vault_address"])):
+            r = requests.post("https://api.devnet.solana.com", timeout=10, json={
+                "jsonrpc": "2.0", "id": 1, "method": "getBalance", "params": [addr]})
+            live[name] = r.json()["result"]["value"] / 1e9
+    except Exception:
+        live = {}
+    events = settle.load_events()
+    recent = []
+    for ev in sorted(events, key=lambda e: e["at"], reverse=True):
+        p = pos.get(ev["pid"], {})
+        recent.append({"event": ev["event"], "at": ev["at"], "pool_name": p.get("pool_name"),
+                       "signature": ev["signature"], "gross_return": ev.get("gross_return"),
+                       "written_off": ev.get("written_off"),
+                       "sol": (ev.get("size_lamports") if ev["event"] == "enter" else ev.get("payout_lamports")) / 1e9})
+        if len(recent) >= 14:
+            break
+    return {"started_at": start["started_at"], "agent_address": cfg["agent_address"],
+            "vault_address": cfg["vault_address"], "hold_hours": cfg["hold_hours"],
+            "position_sol": cfg["position_sol"], "cost_round_trip": cfg["cost_round_trip"],
+            "start_agent_sol": start["agent_balance_lamports"] / 1e9,
+            "balance_now_sol": live.get("agent"), "vault_now_sol": live.get("vault"),
+            "settled_pnl_sol": settled_pnl / 1e9,
+            "settled_pnl_pct": (settled_pnl / (size * (len(closed) + len(stuck)))) if (closed or stuck) else None,
+            "open": len(open_), "closed": len(closed), "stuck": len(stuck),
+            "transactions": len(events), "recent": recent,
+            "note": "Devnet test SOL. Real mainnet pool prices, our own vault as counterparty: not a market."}
+
+
 def main():
     grades = evidence.load_grades()
     horizons = {}
@@ -108,6 +154,7 @@ def main():
         # many were quiet; shown for transparency, not as the headline
         "legacy_control_rule_1": legacy,
         "paper": paper_section(grades),
+        "settlement": settlement_section(),
         "sentinel": {"scorecard": sentinel.score(decisions, grades), "actions": actions,
                      "recent": real[:25], "threshold_pts": sentinel.THRESHOLD * 100,
                      "min_observations": evidence.MIN_OBSERVATIONS},

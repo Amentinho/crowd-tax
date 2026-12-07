@@ -100,3 +100,48 @@ class SentinelIsolationTest(unittest.TestCase):
         import inspect
         src = inspect.getsource(sentinel)
         self.assertNotIn('glob("*.jsonl")', src)
+
+
+class SettlementTest(unittest.TestCase):
+    def setUp(self):
+        import types
+        sys.modules.setdefault("requests", types.SimpleNamespace())
+        import settle
+        self.settle = settle
+
+    def test_payout_math(self):
+        s = self.settle
+        size = 50_000_000
+        self.assertEqual(s.payout_lamports(size, 0.10, 0.01), 54_500_000)   # +10% gross, 1% cost
+        self.assertEqual(s.payout_lamports(size, -0.30, 0.01), 34_500_000)
+        self.assertEqual(s.payout_lamports(size, -1.0, 0.01), 0)            # never below zero
+        self.assertEqual(s.payout_lamports(size, 0.0, 0.0), size)
+
+    def test_positions_from_events(self):
+        s = self.settle
+        events = [
+            {"event": "enter", "pid": "a", "pool_name": "A"}, {"event": "enter", "pid": "b", "pool_name": "B"},
+            {"event": "enter", "pid": "c", "pool_name": "C"},
+            {"event": "exit", "pid": "a", "written_off": False, "gross_return": 0.1, "payout_lamports": 5, "signature": "x", "at": "t"},
+            {"event": "exit", "pid": "b", "written_off": True, "payout_lamports": 0, "signature": "y", "at": "t"}]
+        pos = s.positions(events)
+        self.assertEqual([pos[k]["status"] for k in "abc"], ["closed", "stuck", "open"])
+
+    def test_memos_are_short_and_carry_the_decision_id(self):
+        s = self.settle
+        d = {"sha256": "ab" * 32, "pool_address": "P" * 44, "entry_price_usd": "0.000123456789012345"}
+        self.assertLess(len(s.enter_memo(d)), 200)
+        self.assertIn(s.pid_of(d), s.enter_memo(d))
+        self.assertLess(len(s.exit_memo(s.pid_of(d), 0.1234, 54_500_000)), 200)
+
+    def test_refuses_non_devnet(self):
+        import onchain
+        old = onchain.RPC_URL
+        try:
+            onchain.RPC_URL = "https://api.mainnet-beta.solana.com"
+            with self.assertRaises(RuntimeError):
+                onchain.assert_devnet()
+            onchain.RPC_URL = "https://api.devnet.solana.com"
+            onchain.assert_devnet()
+        finally:
+            onchain.RPC_URL = old
