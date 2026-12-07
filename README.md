@@ -149,6 +149,7 @@ A run makes about 100 calls and grading about 120 (more while clearing a backlog
 - The study is short: it started on 4 December and the hackathon ends before most horizons give large samples. Intervals are reported so a thin result looks thin.
 - Returns are mid-price changes and ignore costs, so a real buyer would do worse.
 - Pools that stop trading have no return and are counted, not hidden.
+- Four hourly snapshots (about 19:00-22:00 UTC on 6 December) were lost when a build error stopped the recorder from pushing; trending lists cannot be recorded after the fact, so the gap is permanent and shows on the scoreboard as 63 of 67 hours covered. A watchdog now raises an alert if recording stalls.
 - CoinGecko's trending ranking is its own, and a pool that is on it may already be moving.
 
 ## What was built when
