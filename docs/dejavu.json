@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-07T10:44:50Z",
+ "generated_at": "2026-12-07T11:05:10Z",
  "cohort": {
   "pools_sampled": 4200,
   "t0": "2026-12-06T18:13:40Z",
@@ -7,8 +7,8 @@
   "rule": "for each creation hour in the 168 hours before t0, one random 15-minute window; all pools in it listed; 25 sampled uniformly"
  },
  "collected": {
-  "pools_with_7d_outcome": 375,
-  "build_date": "2026-12-07T10:42:40+00:00"
+  "pools_with_7d_outcome": 403,
+  "build_date": "2026-12-07T10:47:45+00:00"
  },
  "min_pools_to_answer": 300,
  "min_pools_to_evaluate": 100,
@@ -18,27 +18,28 @@
  },
  "evaluation": [
   {
-   "window": "features_72h",
-   "n": 375,
-   "n_alive_total": 0,
+   "window": "features_24h",
+   "target": "48h",
+   "n": 3373,
+   "n_alive_total": 6,
    "degenerate": true,
-   "n_train": 300,
-   "n_test": 75,
-   "base_rate": 0.0,
-   "brier_model": 0.0,
-   "brier_base": 0.0,
-   "improvement": 0.0,
+   "n_train": 2699,
+   "n_test": 674,
+   "base_rate": 0.002223045572434235,
+   "brier_model": 0.00016155621496867788,
+   "brier_base": 4.941931617119455e-06,
+   "improvement": -0.00015661428335155843,
    "ci95": [
-    0.0,
-    0.0
+    -0.00024398652205910872,
+    -8.902443831364217e-05
    ],
    "beats": false,
    "bins": [
     [
      0,
      0.2,
-     75,
-     0.0,
+     674,
+     0.0024727992087042534,
      0.0
     ],
     [
@@ -74,11 +75,68 @@
   },
   {
    "window": "features_24h",
-   "n": 374,
+   "target": "72h",
+   "n": 2823,
+   "n_alive_total": 2,
+   "degenerate": true,
+   "n_train": 2259,
+   "n_test": 564,
+   "base_rate": 0.0004426737494466578,
+   "brier_model": 0.0017809298660362491,
+   "brier_base": 0.0017716758403695603,
+   "improvement": -9.254025666688816e-06,
+   "ci95": [
+    -1.9104301474411264e-05,
+    -1.7740951130953611e-06
+   ],
+   "beats": false,
+   "bins": [
+    [
+     0,
+     0.2,
+     564,
+     0.00023640661938534278,
+     0.0017730496453900709
+    ],
+    [
+     0.2,
+     0.4,
+     0,
+     null,
+     null
+    ],
+    [
+     0.4,
+     0.6,
+     0,
+     null,
+     null
+    ],
+    [
+     0.6,
+     0.8,
+     0,
+     null,
+     null
+    ],
+    [
+     0.8,
+     1.0,
+     0,
+     null,
+     null
+    ]
+   ],
+   "test_alive_rate": 0.0017730496453900709
+  },
+  {
+   "window": "features_72h",
+   "target": "7",
+   "n": 403,
    "n_alive_total": 0,
    "degenerate": true,
-   "n_train": 300,
-   "n_test": 74,
+   "n_train": 323,
+   "n_test": 80,
    "base_rate": 0.0,
    "brier_model": 0.0,
    "brier_base": 0.0,
@@ -92,7 +150,7 @@
     [
      0,
      0.2,
-     74,
+     80,
      0.0,
      0.0
     ],
