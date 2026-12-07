@@ -49,6 +49,27 @@ jobs:
         continue-on-error: true
         run: python agent/sentinel.py
 
+      - name: Paper agent decisions
+        # Isolated: a failure here never loses the snapshot.
+        continue-on-error: true
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          COINGECKO_PLAN: ${{ vars.COINGECKO_PLAN || 'demo' }}
+          DEJAVU_MAX_CALLS: "120"
+        run: python agent/paper.py
+
+      - name: Install Solana library
+        continue-on-error: true
+        run: pip install --quiet solders
+
+      - name: Anchor decisions on Solana devnet
+        # Writes one Memo transaction per batch of paper decisions. Skips
+        # quietly when the key secret is not set.
+        continue-on-error: true
+        env:
+          SOLANA_DEVNET_KEY: ${{ secrets.SOLANA_DEVNET_KEY }}
+        run: python agent/onchain.py
+
       - name: Build scoreboard data
         continue-on-error: true
         run: python scoreboard/build.py
@@ -60,6 +81,7 @@ jobs:
           git add data/
           [ -d grades ] && git add grades/
           [ -d decisions ] && git add decisions/
+          [ -d anchors ] && git add anchors/
           [ -d docs ] && git add docs/
           if git diff --cached --quiet; then
             echo "No new data file."

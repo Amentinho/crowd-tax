@@ -11,6 +11,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "agent"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "grader"))
 import evidence  # noqa: E402
+import paper  # noqa: E402
+import paper_ledger  # noqa: E402
 import sentinel  # noqa: E402
 
 ROOT = evidence.ROOT
@@ -49,6 +51,29 @@ def collection_stats():
             "first": first, "last": last, "hours_covered": len(hours), "hours_in_span": span}
 
 
+def paper_section(grades):
+    """Paper agent ledger and Solana anchors, or None if there are no decisions yet."""
+    try:
+        policy = paper.load_policy()
+        decisions = paper.load_paper_decisions()
+    except Exception:
+        return None
+    if not decisions:
+        return None
+    out = paper_ledger.ledger(decisions, grades, policy)
+    recent = sorted(decisions, key=lambda d: d["decided_for"], reverse=True)[:15]
+    out["recent"] = [{k: d.get(k) for k in ("decided_for", "pool_name", "pool_address", "rank", "action",
+                                              "reason", "live")} for d in recent]
+    anchors_file = ROOT / "anchors" / "anchors.jsonl"
+    anchors = [json.loads(l) for l in anchors_file.read_text().splitlines() if l] if anchors_file.exists() else []
+    out["anchors"] = {"count": len(anchors), "cluster": "devnet",
+                      "signer": anchors[-1]["signer"] if anchors else None,
+                      "policy_sha256": paper.policy_hash(),
+                      "latest": [{k: a[k] for k in ("kind", "decided_for", "n", "sha256", "signature", "anchored_at")}
+                                 for a in anchors[-8:]][::-1]}
+    return out
+
+
 def main():
     grades = evidence.load_grades()
     horizons = {}
@@ -82,6 +107,7 @@ def main():
         # earlier snapshots: control pools only had to trade once in 24h, so
         # many were quiet; shown for transparency, not as the headline
         "legacy_control_rule_1": legacy,
+        "paper": paper_section(grades),
         "sentinel": {"scorecard": sentinel.score(decisions, grades), "actions": actions,
                      "recent": real[:25], "threshold_pts": sentinel.THRESHOLD * 100,
                      "min_observations": evidence.MIN_OBSERVATIONS},

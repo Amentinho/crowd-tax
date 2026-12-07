@@ -69,6 +69,16 @@
   <div class="cards" id="sentinelcards"></div>
   <div class="scroll" style="margin-top:12px"><table id="decisions"></table></div>
 
+  <h2>Paper-trading agent</h2>
+  <p class="note" id="papernote"></p>
+  <div class="cards" id="papercards"></div>
+  <div class="scroll" style="margin-top:12px"><table id="papertable"></table></div>
+  <div class="scroll" style="margin-top:12px"><table id="paperrecent"></table></div>
+
+  <h2>Decisions anchored on Solana devnet</h2>
+  <p class="note" id="anchornote"></p>
+  <div class="scroll"><table id="anchortable"></table></div>
+
   <h2>Déjà Vu: do look-alike pools predict what happens next?</h2>
   <p class="note" id="dvnote"></p>
   <div class="cards" id="dvcards"></div>
@@ -174,6 +184,39 @@ fetch("data.json").then(r => r.json()).then(d => {
   el("decisions").innerHTML = `<tr><th>Decided for</th><th>Pool</th><th>Rank</th><th>Action</th><th>Why</th></tr>` +
     (S.recent.slice(0, 12).map(r => `<tr><td>${r.decided_for.replace("T", " ").slice(0, 16)}</td><td>${r.pool_name || r.pool_address.slice(0, 8)}</td><td>${r.rank}</td><td><span class="tag ${r.action}">${r.action}</span></td><td style="text-align:left">${r.reason}${r.backfilled ? " (backfilled)" : ""}</td></tr>`).join("") ||
      `<tr><td colspan="5">no decisions yet</td></tr>`);
+
+  // paper agent
+  const P = d.paper;
+  if (!P) {
+    el("papernote").textContent = "The paper agent has not made a decision yet. It starts with the next hourly snapshot.";
+    el("anchornote").textContent = "Nothing anchored yet.";
+  } else {
+    const ex = P.exit_horizon, T = P.table;
+    el("papernote").textContent =
+      `Paper money only: no wallet, no swap, no real order. For every pool that newly trends the agent decides ENTER or SKIP with a fixed policy (liquidity, age, already pumped, the sentinel, look-alike survival) committed before its first decision. Each ENTER is a $${P.position_usd} position held ${ex}, net of an assumed ${(P.cost_round_trip * 100).toFixed(1)}% round-trip cost. The agent is only useful if ENTER does better than buying every newly trending pool (ALL). Samples are small: read the counts.`;
+    const e = T.ENTER[ex], a = T.ALL[ex], s1 = T.ENTER["1h"], a1 = T.ALL["1h"];
+    const fmt = x => x == null ? "n/a" : pct(x);
+    el("papercards").innerHTML =
+      card("Decisions", P.decisions.toLocaleString(), `${T.ENTER["1h"].decided} ENTER, ${T.SKIP["1h"].decided} SKIP`) +
+      card(`ENTER vs ALL, ${ex}`, e.graded ? `${fmt(e.median_net)} vs ${fmt(a.median_net)}` : "waiting",
+           e.graded ? `median net return, n = ${e.graded} vs ${a.graded}` : `no ${ex} outcomes yet`) +
+      card("ENTER vs ALL, 1h", s1.graded ? `${fmt(s1.median_net)} vs ${fmt(a1.median_net)}` : "waiting",
+           s1.graded ? `median net return, n = ${s1.graded} vs ${a1.graded}` : "no 1h outcomes yet") +
+      card("Stuck positions", `${T.ENTER[ex].stuck}`, "entered, then no trade to exit: counted, not dropped");
+    const rows = ["ALL", "ENTER", "SKIP"].map(g => ["1h", "6h", "24h"].map(h => {
+      const x = T[g][h];
+      return `<tr><td>${g}</td><td>${h}</td><td>${x.decided}</td><td>${x.graded}</td><td>${x.stuck}</td><td>${fmt(x.median_net)}</td><td>${fmt(x.mean_net)}</td><td>${x.pnl_usd == null ? "n/a" : (x.pnl_usd >= 0 ? "+" : "") + "$" + x.pnl_usd.toFixed(0)}</td></tr>`;
+    }).join("")).join("");
+    el("papertable").innerHTML = `<tr><th>Group</th><th>Horizon</th><th>Decided</th><th>Graded</th><th>Stuck</th><th>Median net</th><th>Mean net</th><th>Paper PnL</th></tr>` + rows;
+    el("paperrecent").innerHTML = `<tr><th>Decided for</th><th>Pool</th><th>Rank</th><th>Action</th><th>Reason</th></tr>` +
+      P.recent.map(r => `<tr><td>${r.decided_for.replace("T", " ").slice(0, 16)}</td><td>${r.pool_name || r.pool_address.slice(0, 8)}</td><td>${r.rank}</td><td><span class="tag ${r.action === "ENTER" ? "MOMENTUM_OK" : "ABSTAIN"}">${r.action}</span></td><td style="text-align:left">${r.reason}${r.live ? "" : " (not live)"}</td></tr>`).join("");
+    const A = P.anchors;
+    el("anchornote").innerHTML = A.count
+      ? `Every hourly batch of paper decisions is hashed (SHA-256) and written to Solana devnet with the Memo program, from <a href="https://explorer.solana.com/address/${A.signer}?cluster=devnet">${A.signer.slice(0, 6)}…${A.signer.slice(-4)}</a>, so the decision is timestamped on chain before its outcome exists. Anyone can recompute the hash from <code>decisions/</code> and compare (<code>python agent/onchain.py verify</code>). The policy file (SHA-256 <code>${A.policy_sha256.slice(0, 12)}…</code>) was anchored first. ${A.count} anchors so far.`
+      : "No decision has been anchored on chain yet (the signing key is not configured, or no live decision has been made).";
+    el("anchortable").innerHTML = A.count ? `<tr><th>Kind</th><th>Decided for</th><th>Decisions</th><th>Hash</th><th>Transaction</th></tr>` +
+      A.latest.map(x => `<tr><td>${x.kind}</td><td>${x.decided_for ? x.decided_for.replace("T", " ").slice(0, 16) : "policy"}</td><td>${x.n}</td><td><code>${x.sha256.slice(0, 12)}…</code></td><td><a href="https://explorer.solana.com/tx/${x.signature}?cluster=devnet">${x.signature.slice(0, 10)}…</a></td></tr>`).join("") : "";
+  }
 
   // legacy
   const lr = [];
