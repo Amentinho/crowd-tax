@@ -84,6 +84,14 @@
   <p class="note" id="anchornote"></p>
   <div class="scroll"><table id="anchortable"></table></div>
 
+  <h2>Verify it yourself</h2>
+  <p class="note">Press a button: your browser recomputes the SHA-256 of the published decisions, reads the Memo transaction straight from Solana devnet, and compares the two. Nothing on this server is trusted for the comparison. The block time shows when the decisions were on chain, before their outcomes could be known.</p>
+  <div class="scroll"><table id="verifytable"></table></div>
+
+  <h2>Exit risk for the pools trending now</h2>
+  <p class="note" id="risknote"></p>
+  <div class="scroll"><table id="risktable"></table></div>
+
   <h2>Déjà Vu: do look-alike pools predict what happens next?</h2>
   <p class="note" id="dvnote"></p>
   <div class="cards" id="dvcards"></div>
@@ -277,6 +285,40 @@ fetch("data.json").then(r => r.json()).then(d => {
     : `<tr><td>Results appear once enough pools have matured.</td></tr>`;
 }).catch(() => { el("dvnote").textContent = "Déjà Vu data not available yet."; }))
 .catch(e => { document.querySelector("main").insertAdjacentHTML("afterbegin", "<p>Could not load data.json: " + e + "</p>"); });
+
+// verify it yourself
+fetch("verify.json").then(r => r.json()).then(v => {
+  if (!v.batches.length) throw new Error("empty");
+  el("verifytable").innerHTML = `<tr><th>Decided for</th><th>Decisions</th><th>Check</th><th>Result</th></tr>` +
+    v.batches.map((b, i) => `<tr><td>${b.decided_for.replace("T", " ").slice(0, 16)}</td><td style="text-align:left">${b.pools.join(", ")}</td><td><button data-i="${i}">Verify</button></td><td id="vr${i}" style="text-align:left"></td></tr>`).join("");
+  el("verifytable").addEventListener("click", async ev => {
+    const i = ev.target.dataset.i; if (i === undefined) return;
+    const b = v.batches[i], out = el("vr" + i);
+    out.textContent = "checking…";
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(b.lines.join("\n")));
+      const hex = [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, "0")).join("");
+      const res = await fetch("https://api.devnet.solana.com", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransaction", params: [b.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }] }) }).then(r => r.json());
+      const tx = res.result;
+      if (!tx) { out.textContent = "devnet did not return the transaction (it may have pruned it)"; return; }
+      const memo = tx.transaction.message.instructions.find(x => x.program === "spl-memo").parsed;
+      const ok = memo.endsWith("sha256=" + hex);
+      out.innerHTML = `${ok ? "✓ match" : "✗ MISMATCH"}: on chain ${new Date(tx.blockTime * 1000).toISOString().replace("T", " ").slice(0, 16)} UTC, hash ${hex.slice(0, 12)}… <a href="https://explorer.solana.com/tx/${b.signature}?cluster=devnet">transaction</a>`;
+    } catch (e) { out.textContent = "could not check: " + e; }
+  });
+}).catch(() => { el("verifytable").innerHTML = "<tr><td>No decision batch has been anchored yet.</td></tr>"; });
+
+// exit risk for trending pools
+Promise.all([fetch("exit_risk.json").then(r => r.json()), fetch("dejavu.json").then(r => r.json()).catch(() => ({}))]).then(([x, v]) => {
+  const t = (v.out_of_time || {});
+  const status = t.exit_risk ? (t.exit_risk.holds ? `It held on ${t.n_test} fresh pools created after the training data.` : `It did NOT hold on ${t.n_test} fresh pools, so treat it as unproven.`)
+    : "It has not yet been tested on pools created after the training data; the first result is due around 9 December.";
+  el("risknote").textContent = `Of the 30 pools from the 6 December sample whose first day looked most like this one, how many had no trades at all on day 2? ${status} Updated ${x.generated_at.replace("T", " ").slice(0, 16)} UTC.`;
+  el("risktable").innerHTML = `<tr><th>Rank</th><th>Pool</th><th>Look-alikes with no trades on day 2</th><th>All pools</th></tr>` +
+    x.rows.map(r => `<tr><td>${r.rank}</td><td><a href="https://www.geckoterminal.com/solana/pools/${r.pool_address}">${r.pool_name}</a></td>` +
+      (r.status === "ok" ? `<td>${r.dead} of ${r.n}</td><td>${(r.base_rate * 100).toFixed(0)}%</td>` : `<td colspan="2">${r.status}</td>`) + `</tr>`).join("");
+}).catch(() => { el("risknote").textContent = "Exit risk appears after the next hourly run."; });
 </script>
 </body>
 </html>

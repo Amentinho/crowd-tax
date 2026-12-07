@@ -30,9 +30,10 @@ jobs:
       - name: Collect and evaluate
         env:
           COINGECKO_PRO_API_KEY: ${{ secrets.COINGECKO_PRO_API_KEY || secrets.COINGECKO_API_KEY }}
-          DEJAVU_MAX_CALLS: "6000"
+          DEJAVU_MAX_CALLS: "7000"
         run: |
           python dejavu/collect.py
+          python dejavu/fresh.py
           python dejavu/evaluate.py > /dev/null
       - name: Commit
         if: always()

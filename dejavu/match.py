@@ -112,6 +112,20 @@ def _answer(target, window, hours, f, pool_address, rows_by, cfg, k, min_good):
     return s
 
 
+def exit_risk(vec, train, k, pool_address=None):
+    """Of the k nearest training pools, how many traded nothing in hours 24-48,
+    next to the same share over all training pools. None if the data is too thin."""
+    good = [r for r in train
+            if r["rec"]["pool_address"] != pool_address and r["out"].get("volume_usd_window") is not None]
+    if len(good) < MIN_DATASET_POOLS:
+        return None
+    mu, sd = standardiser(good)
+    near = neighbours(vec, good, k, mu, sd)
+    dead = sum(1 for _, r in near if r["out"]["volume_usd_window"] == 0)
+    return {"dead": dead, "n": len(near), "share": dead / len(near),
+            "base_rate": sum(1 for r in good if r["out"]["volume_usd_window"] == 0) / len(good)}
+
+
 def dejavu(pool_address, client=None, cfg=None, rows=None, now=None, created_ts=None, candles=None):
     """Evidence for one pool, per target (alive in hours 24-48, 48-72, and at
     day 7). candles/created_ts/rows can be passed in (tests)."""
@@ -165,10 +179,17 @@ def dejavu(pool_address, client=None, cfg=None, rows=None, now=None, created_ts=
                            "note": "exploratory: forecast of USD volume in hours 24-48 from look-alikes"}
     except FileNotFoundError:
         pass
+    risk = None
+    try:
+        v24 = vector(features.window_features(candles, created_ts, 24, now))
+        if v24 is not None:
+            risk = exit_risk(v24, rows_by("features_24h", "48h"), k, pool_address)
+    except FileNotFoundError:
+        pass
     ok = any(t["verdict"] == "ok" for t in targets.values()) or exploratory is not None
     return {"pool": pool_address, "verdict": "ok" if ok else "not enough evidence",
             "reason": None if ok else "; ".join("%s: %s" % (l, t["reason"]) for l, t in targets.items()),
-            "age_hours": round(age_h, 1), "targets": targets, "exploratory_day2_volume": exploratory,
+            "age_hours": round(age_h, 1), "targets": targets, "exploratory_day2_volume": exploratory, "exit_risk": risk,
             "alive_rule": {"min_volume_usd_24h": cfg["alive_min_volume_usd"],
                            "min_share_of_early_daily_volume": cfg["alive_min_share_of_early_daily_volume"]},
             "source": "dataset: historical cohort pools; live: candles for this pool",

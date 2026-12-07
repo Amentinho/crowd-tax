@@ -120,7 +120,27 @@ def settlement_section():
             "note": "Devnet test SOL. Real mainnet pool prices, our own vault as counterparty: not a market."}
 
 
+def write_verify_bundle():
+    """docs/verify.json: the exact decision lines behind the latest anchors, so
+    the page can recompute each hash in the browser and compare it with Solana."""
+    anchors_file = ROOT / "anchors" / "anchors.jsonl"
+    if not anchors_file.exists():
+        return
+    by_snap = {}
+    for d in paper.load_paper_decisions():
+        by_snap.setdefault(d["snapshot"], []).append(d)
+    batches = []
+    for a in [json.loads(l) for l in anchors_file.read_text().splitlines() if l]:
+        if a["kind"] != "paper" or a["snapshot"] not in by_snap:
+            continue
+        lines = [paper.canonical(d) for d in sorted(by_snap[a["snapshot"]], key=lambda d: d["pool_address"])]
+        batches.append({"decided_for": a["decided_for"], "signature": a["signature"], "lines": lines,
+                        "pools": ["%s %s" % (d["action"], d.get("pool_name")) for d in by_snap[a["snapshot"]]]})
+    (ROOT / "docs" / "verify.json").write_text(json.dumps({"batches": batches[-12:][::-1]}) + "\n")
+
+
 def main():
+    write_verify_bundle()
     grades = evidence.load_grades()
     horizons = {}
     for h in evidence.HORIZON_SECONDS:

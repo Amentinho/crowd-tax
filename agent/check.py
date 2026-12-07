@@ -54,11 +54,17 @@ def stance(crowd, dv, validated=()):
             else:
                 line += " - shown for information: not validated, it has not beaten the base rate on hold-out"
             reasons.append(line)
-        ex = dv.get("exploratory_day2_volume")
-        if ex:
-            reasons.append("Déjà Vu (exploratory, from a hold-out with skill 0.29 against the mean): among %d look-alikes, "
-                           "%.0f%% traded nothing in hours 24-48 and the median volume was $%.0f [dataset]"
-                           % (ex["n"], 100 * ex["share_with_zero_volume"], ex["median_volume_usd"]))
+        er = dv.get("exit_risk")
+        if er:
+            line = ("Exit risk: %d of %d pools that started like this traded nothing on day 2 (all pools: %.0f%%) [dataset]"
+                    % (er["dead"], er["n"], 100 * er["base_rate"]))
+            if "exit_risk" in (validated or ()):
+                if er["share"] > er["base_rate"]:
+                    caution = True
+                    line += " - held on fresh pools, and worse than average"
+            else:
+                line += " - information only until the fresh-pool test holds"
+            reasons.append(line)
     else:
         reasons.append("Déjà Vu: not enough evidence (%s)" % dv.get("reason", "unknown"))
     if caution:
@@ -76,8 +82,10 @@ def validated_targets():
     f = HERE.parent / "docs" / "dejavu.json"
     if not f.exists():
         return set()
-    ev = json.loads(f.read_text()).get("evaluation", [])
-    return {"%sd" % e["target"] if str(e["target"]).isdigit() else e["target"]
+    doc = json.loads(f.read_text())
+    ev = doc.get("evaluation", [])
+    extra = {"exit_risk"} if ((doc.get("out_of_time") or {}).get("exit_risk") or {}).get("holds") else set()
+    return extra | {"%sd" % e["target"] if str(e["target"]).isdigit() else e["target"]
             for e in ev if e.get("beats") and not e.get("degenerate")}
 
 

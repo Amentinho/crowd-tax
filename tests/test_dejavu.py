@@ -108,3 +108,20 @@ class MatchTest(unittest.TestCase):
         res = match.dejavu("P", cfg=cfg, rows=rows, now=T0 + 30 * H, created_ts=T0, candles=candles)
         self.assertEqual(res["verdict"], "not enough evidence")
         self.assertIn("too rare", res["reason"])
+
+
+class ExitRiskTest(unittest.TestCase):
+    def rows(self, n, dead_every=1):
+        return [{"rec": {"pool_address": "x%d" % i}, "vec": [0.01 * (i % 7), -0.1, 2.0, 0.0],
+                 "out": {"volume_usd_window": 0 if i % dead_every == 0 else 100.0}} for i in range(n)]
+
+    def test_counts_dead_lookalikes_next_to_base_rate(self):
+        import match
+        res = match.exit_risk([0.0, -0.1, 2.0, 0.0], self.rows(400, dead_every=2), 30)
+        self.assertEqual(res["n"], 30)
+        self.assertEqual(res["base_rate"], 0.5)
+        self.assertEqual(res["share"], res["dead"] / 30)
+
+    def test_thin_dataset_gives_nothing(self):
+        import match
+        self.assertIsNone(match.exit_risk([0, 0, 1, 0], self.rows(50), 30))

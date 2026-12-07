@@ -145,6 +145,42 @@ def evaluate_continuous():
             "spearman_ci95": ci(rh), "shows_skill": ci(sk)[0] > 0}
 
 
+def evaluate_fresh():
+    """The declared out-of-time test: neighbours from the 6 December cohort,
+    scored on pools created after it."""
+    cfg = config.load()
+    fresh_file = ROOT / "data" / "dejavu" / "fresh_pools.jsonl.gz"
+    train = [r for r in match.load_history("features_24h", "48h") if r["out"].get("volume_usd_window") is not None]
+    test = [r for r in match.load_history("features_24h", "48h", path=fresh_file)
+            if r["out"].get("volume_usd_window") is not None] if fresh_file.exists() else []
+    if len(test) < 100:
+        return {"n_test": len(test), "note": "waiting: %d fresh pools have a day-2 outcome, 100 needed" % len(test)}
+    k = int(cfg["neighbours"])
+    mu, sd = match.standardiser(train)
+    base_dead = statistics.fmean(1.0 if r["out"]["volume_usd_window"] == 0 else 0.0 for r in train)
+    mean_vol = statistics.fmean(math.log10(1 + r["out"]["volume_usd_window"]) for r in train)
+    p_dead, y_dead, p_vol, y_vol = [], [], [], []
+    for r in test:
+        near = [x for _, x in match.neighbours(r["vec"], train, k, mu, sd)]
+        p_dead.append(sum(1 for x in near if x["out"]["volume_usd_window"] == 0) / len(near))
+        y_dead.append(1.0 if r["out"]["volume_usd_window"] == 0 else 0.0)
+        p_vol.append(statistics.fmean(math.log10(1 + x["out"]["volume_usd_window"]) for x in near))
+        y_vol.append(math.log10(1 + r["out"]["volume_usd_window"]))
+    gain = [(base_dead - y) ** 2 - (p - y) ** 2 for p, y in zip(p_dead, y_dead)]
+    lo, hi = bootstrap_ci(gain)
+    se_m = [(p - y) ** 2 for p, y in zip(p_vol, y_vol)]
+    se_b = [(mean_vol - y) ** 2 for y in y_vol]
+    rng = random.Random(7)
+    sk = sorted(1 - statistics.fmean(se_m[i] for i in ii) / statistics.fmean(se_b[i] for i in ii)
+                for ii in (rng.choices(range(len(test)), k=len(test)) for _ in range(2000)))
+    return {"n_train": len(train), "n_test": len(test),
+            "exit_risk": {"base_rate_train": base_dead, "share_dead_fresh": statistics.fmean(y_dead),
+                          "brier_base": brier([base_dead] * len(y_dead), y_dead), "brier_model": brier(p_dead, y_dead),
+                          "improvement": statistics.fmean(gain), "ci95": [lo, hi], "holds": lo > 0},
+            "volume": {"skill": 1 - statistics.fmean(se_m) / statistics.fmean(se_b),
+                       "ci95": [sk[50], sk[1949]], "holds": sk[50] > 0, "spearman": spearman(p_vol, y_vol)}}
+
+
 def write_summary(res, cfg):
     """docs/dejavu.json for the scoreboard panel."""
     def load(name):
@@ -162,6 +198,7 @@ def write_summary(res, cfg):
                           "min_share_of_early_daily_volume": cfg["alive_min_share_of_early_daily_volume"]},
            "evaluation": res,
            "continuous": CONT,
+           "out_of_time": FRESH,
            "attribution": "Data provided by CoinGecko / GeckoTerminal"}
     (ROOT / "docs" / "dejavu.json").write_text(json.dumps(out, indent=1) + "\n")
 
@@ -176,12 +213,14 @@ RUNS = [("features_24h", "48h", "alive in hours 24-48 (added 7 Dec, after the 7d
 
 
 CONT = None
+FRESH = None
 
 
 def main():
-    global CONT
+    global CONT, FRESH
     res = [evaluate(w, t) for w, t, _ in RUNS]
     CONT = evaluate_continuous()
+    FRESH = evaluate_fresh()
     L = ["# Déjà Vu: hold-out evaluation", "",
          "Generated %s. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. "
          "The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were "
@@ -235,6 +274,20 @@ def main():
         for name, d in c["diagnostic_not_declared"].items():
             L.append("| %s | %s | %s |" % (name, fmt(d["skill"], 3), fmt(d["spearman"], 3)))
         L.append("")
+    o = FRESH
+    L += ["## Out-of-time test: does it hold on pools created after the training cohort?", "",
+          "Declared in `config/dejavu.yaml` before any fresh pool was sampled.", ""]
+    if "note" in o:
+        L += [o["note"] + ".", ""]
+    else:
+        e, v = o["exit_risk"], o["volume"]
+        L += ["| | |", "|---|---|", "| fresh pools scored | %d (neighbours from %d training pools) |" % (o["n_test"], o["n_train"]),
+              "| fresh pools with no trade on day 2 | %s |" % fmt(e["share_dead_fresh"], 3),
+              "| exit risk: Brier, base rate vs look-alikes | %s vs %s |" % (fmt(e["brier_base"]), fmt(e["brier_model"])),
+              "| exit risk: improvement, 95%% CI | %s (%s to %s) |" % (fmt(e["improvement"]), fmt(e["ci95"][0]), fmt(e["ci95"][1])),
+              "| day-2 volume: skill, 95%% CI | %s (%s to %s) |" % (fmt(v["skill"]), fmt(v["ci95"][0]), fmt(v["ci95"][1])), "",
+              "Exit risk **%s** on fresh pools. Day-2 volume **%s** on fresh pools." % (
+                  "holds" if e["holds"] else "does not hold", "holds" if v["holds"] else "does not hold"), ""]
     L += ["## Caveats", "",
           "- One cohort (pools created 29 Nov–6 Dec 2026), one market regime; no out-of-time test is possible yet.",
           "- No historical liquidity or holder data, so the features are price and volume only.",

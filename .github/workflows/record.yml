@@ -79,6 +79,14 @@ jobs:
           SOLANA_VAULT_KEY: ${{ secrets.SOLANA_VAULT_KEY }}
         run: python agent/settle.py
 
+      - name: Exit risk for trending pools
+        continue-on-error: true
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          COINGECKO_PLAN: ${{ vars.COINGECKO_PLAN || 'demo' }}
+          DEJAVU_MAX_CALLS: "40"
+        run: python agent/exit_risk.py
+
       - name: Build scoreboard data
         continue-on-error: true
         run: python scoreboard/build.py

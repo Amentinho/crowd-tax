@@ -1,6 +1,6 @@
 # Déjà Vu: hold-out evaluation
 
-Generated 2026-12-07 17:34 UTC. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were added on 7 December **after** seeing that result (declared in the config), and all three are reported. 30-day outcomes cannot mature before the deadline.
+Generated 2026-12-07 18:13 UTC. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were added on 7 December **after** seeing that result (declared in the config), and all three are reported. 30-day outcomes cannot mature before the deadline.
 
 Method: seeded 80/20 split; each held-out pool is predicted by the share of its 30 nearest training neighbours that were alive (features standardised, volume log-transformed). Score: Brier score, lower is better, against always predicting the training base rate. The interval is a 95% bootstrap of the per-pool Brier difference.
 
@@ -90,6 +90,12 @@ Diagnostic, **not declared in advance** (added to check whether this is only vol
 | all four | 0.145 | 0.230 |
 | log volume only | -0.014 | 0.055 |
 | without volume (return, drawdown, volume trend) | 0.087 | 0.244 |
+
+## Out-of-time test: does it hold on pools created after the training cohort?
+
+Declared in `config/dejavu.yaml` before any fresh pool was sampled.
+
+waiting: 0 fresh pools have a day-2 outcome, 100 needed.
 
 ## Caveats
 

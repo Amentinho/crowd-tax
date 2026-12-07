@@ -45,13 +45,13 @@ def fetch_candles(client, pool, created_ts, now_ts, max_day):
     return (((body.get("data") or {}).get("attributes") or {}).get("ohlcv_list")) or []
 
 
-def main():
+def main(cohort_file="cohort.jsonl.gz", out_file="pools.jsonl.gz", manifest_file="pools_manifest.json"):
     cfg = config.load()
     days = [int(d) for d in cfg["outcome_days"]]
     short_h = [int(h) for h in cfg["short_target_hours"]]
     now = int(time.time())
-    cohort = read_jsonl(DATA / "cohort.jsonl.gz")
-    old = {r["pool_address"]: r for r in read_jsonl(DATA / "pools.jsonl.gz")}
+    cohort = read_jsonl(DATA / cohort_file)
+    old = {r["pool_address"]: r for r in read_jsonl(DATA / out_file)}
     client = cg.Client()
     client.check_budget()
     out, todo, failed = {}, 0, 0
@@ -88,7 +88,7 @@ def main():
         if todo % 200 == 0:
             print("fetched %d pools, %d live calls" % (todo, client.live_calls), flush=True)
     DATA.mkdir(parents=True, exist_ok=True)
-    with gzip.open(DATA / "pools.jsonl.gz", "wt") as f:
+    with gzip.open(DATA / out_file, "wt") as f:
         for rec in out.values():
             f.write(json.dumps(rec, separators=(",", ":")) + "\n")
     manifest = {
@@ -108,7 +108,7 @@ def main():
         "sample_seed": cfg["sample_seed"], "config": "config/dejavu.yaml",
         "attribution": "Data provided by CoinGecko / GeckoTerminal",
     }
-    (DATA / "pools_manifest.json").write_text(json.dumps(manifest, indent=1))
+    (DATA / manifest_file).write_text(json.dumps(manifest, indent=1))
     print(json.dumps(manifest))
 
 
