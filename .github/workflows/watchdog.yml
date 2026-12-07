@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: "17 */2 * * *"
   workflow_dispatch:
+    inputs:
+      simulate_problem:
+        description: "Test the alert: pretend something is wrong (opens a TEST issue)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,6 +33,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
+          SIMULATE: ${{ inputs.simulate_problem }}
         run: |
           set -u
           problems=""
@@ -47,6 +53,9 @@ jobs:
               *) problems="$problems- Latest $wf run did not succeed: $res\n";;
             esac
           done
+          if [ "${SIMULATE:-false}" = "true" ]; then
+            problems="$problems- TEST: simulated problem to check that the alert works.\n"
+          fi
           open=$(gh issue list --repo "$REPO" --label alert --state open --json number -q '.[0].number' || true)
           if [ -n "$problems" ]; then
             body=$(printf "The watchdog found a problem at $(date -u +%FT%TZ):\n\n$problems\nLook at the Actions tab, fix, and this issue closes itself on the next healthy check.")
