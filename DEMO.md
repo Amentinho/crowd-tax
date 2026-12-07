@@ -10,7 +10,8 @@ Record with Loom or QuickTime; upload to YouTube, Loom or X ("anyone with the li
 - **Read the numbers first and say only what they show.** In particular, under "Exit risk for the pools trending now", the note says whether the fresh-pool test has held, failed, or is still waiting. Use the matching sentence in step 2 below.
 - Press one "Verify" button and wait for "✓ match". If devnet does not answer, try another batch.
 - Pick a pool from the exit-risk table with a high count and one with a low count.
-- Add the MCP server to Claude Code, in your own terminal: `pip install requests`, then `claude mcp add crowd-tax -e COINGECKO_API_KEY=... -e COINGECKO_PLAN=pro -- python agent/mcp_server.py`. Ask your questions once before you hit record.
+- Run `git pull` so the server reads the latest data.
+- The `crowd-tax` MCP server is registered for this folder through `~/.config/crowd-tax/mcp.sh`, which reads the CoinGecko key from the macOS Keychain (item `coingecko-api-key`). Start a **new** Claude Code session in the repo, check that `crowd-tax` is connected, and ask your questions once before you hit record. Never put the key in a `claude mcp add -e` flag: that writes it to a config file.
 
 ## Script
 
