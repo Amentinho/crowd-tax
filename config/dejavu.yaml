@@ -38,3 +38,16 @@ neighbours: 30
 min_good_neighbours: 15
 min_age_hours: 24
 holdout_share: 0.20
+
+# ---- Added 2026-12-07 AFTER the 7-day result was seen (disclosed, not hidden) ----
+# The 7-day target turned out degenerate: of the first 375 matured pools none
+# was alive at day 7 (reports/dejavu_eval.md). So two shorter targets are
+# added. The 7-day target and its result stay in the report.
+# Features come from the first 24 hours only, so the targets must lie after
+# them: alive in hours 24-48 ("48h") and hours 48-72 ("72h"). A "24h" target
+# would be measured inside the feature window and predict itself.
+# Same thresholds as above (alive_min_volume_usd and
+# alive_min_share_of_early_daily_volume); the early daily volume reference is
+# the volume of the first 24 hours. Not to be tuned.
+short_feature_hours: 24
+short_target_hours: 48, 72
