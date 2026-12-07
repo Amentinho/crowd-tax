@@ -51,3 +51,19 @@ holdout_share: 0.20
 # the volume of the first 24 hours. Not to be tuned.
 short_feature_hours: 24
 short_target_hours: 48, 72
+
+# ---- Added 2026-12-07, third target, declared BEFORE it is computed ----
+# All binary targets are degenerate (reports/dejavu_eval.md). One last,
+# EXPLORATORY analysis, declared here before any number for it exists:
+#   target:   log10(1 + USD volume traded in hours 24-48 after creation),
+#             zeros included (field volume_usd_window of the 48h outcome)
+#   features: the same first-24h features as the 48h target
+#   forecast: mean target value of the 30 nearest training neighbours
+#   metrics:  (1) skill = 1 - MSE(neighbours) / MSE(training mean);
+#             (2) Spearman rank correlation of forecast and outcome.
+#             Both on the same seeded 20% hold-out, with a bootstrap 95% CI.
+#   verdict:  the matcher "shows skill" only if the 95% CI of skill is
+#             entirely above 0. Otherwise the report says it does not.
+# Nothing here is tuned afterwards; it is reported whatever it shows, and
+# labelled exploratory because it was chosen after the binary results.
+continuous_target_hours: 48
