@@ -194,15 +194,17 @@ fetch("data.json").then(r => r.json()).then(d => {
     `For a Solana pool, Déjà Vu finds the past pools whose first days looked most alike (price return, drawdown, volume, volume trend) and reports how many were still alive 7 days later. The cohort is a fixed random sample of pools created in the week before ${(c.t0 || "").slice(0, 10)}. "Alive" means the pool still trades at least $${v.alive_rule.min_volume_usd_24h.toLocaleString()} a day and at least ${v.alive_rule.min_share_of_early_daily_volume * 100}% of its early daily volume; the rule was fixed before any outcome was collected. Scored on a 20% hold-out against the base rate (Brier score).`;
   let cards = card("Cohort pools sampled", (c.pools_sampled || 0).toLocaleString(), `of ${(c.pools_listed_in_windows || 0).toLocaleString()} listed in the sampled windows`) +
     card("Outcomes collected", got.toLocaleString(), `pools that reached 7 days; ${v.min_pools_to_evaluate} needed to evaluate, ${v.min_pools_to_answer} to answer`);
-  const e = ev.find(x => x.window === "features_72h") || {};
-  if (e.degenerate) cards += card("Evaluation", "degenerate target", `only ${e.n_alive_total} of ${e.n} matured pools were alive at 7 days under the fixed rule, so no score can separate the matcher from the base rate`);
-  else if (e.brier_model != null) cards += card("Brier: neighbours vs base rate", `${e.brier_model.toFixed(3)} vs ${e.brier_base.toFixed(3)}`,
-      `improvement ${e.improvement.toFixed(3)}, 95% interval ${e.ci95[0].toFixed(3)} to ${e.ci95[1].toFixed(3)}`, e.beats ? "pos" : "");
-  else cards += card("Evaluation", "waiting", "not enough matured pools yet; the report is written whatever it shows");
+  const rowsT = ev.filter(x => x.n_alive_total != null).map(x => {
+    const name = x.target === "7" ? "alive at day 7 (pre-registered)" : `alive in hours ${x.target === "48h" ? "24-48" : "48-72"} (added later)`;
+    return `<tr><td>${name}</td><td>${x.n.toLocaleString()}</td><td>${x.n_alive_total}</td><td>${x.degenerate ? "degenerate: no score possible" : (x.beats ? "beats base rate" : "does not beat base rate")}</td></tr>`;
+  }).join("");
+  const worst = ev.filter(x => x.degenerate).length, tot = ev.filter(x => x.n_alive_total != null).length;
+  cards += tot ? card("Targets evaluated", `${tot - worst} of ${tot} usable`,
+      worst === tot ? "almost no new pool is still trading after a day: the finding is how fast they die" : "see the table") :
+    card("Evaluation", "waiting", "not enough matured pools yet; the report is written whatever it shows");
   el("dvcards").innerHTML = cards;
-  const rows = ev.filter(x => x.bins).map(x => x.bins.map(b => `<tr><td>${x.window === "features_72h" ? "72h" : "24h"}</td><td>${b[0].toFixed(1)}–${b[1].toFixed(1)}</td><td>${b[2]}</td><td>${b[3] == null ? "n/a" : b[3].toFixed(2)}</td><td>${b[4] == null ? "n/a" : b[4].toFixed(2)}</td></tr>`).join("")).join("");
-  el("dvtable").innerHTML = rows ? `<tr><th>Features</th><th>Predicted</th><th>Pools</th><th>Mean predicted</th><th>Actually alive</th></tr>` + rows
-    : `<tr><td>Calibration table appears once enough pools have matured.</td></tr>`;
+  el("dvtable").innerHTML = rowsT ? `<tr><th>Target</th><th>Matured pools</th><th>Alive</th><th>Verdict</th></tr>` + rowsT
+    : `<tr><td>Results appear once enough pools have matured.</td></tr>`;
 }).catch(() => { el("dvnote").textContent = "Déjà Vu data not available yet."; }))
 .catch(e => { document.querySelector("main").insertAdjacentHTML("afterbegin", "<p>Could not load data.json: " + e + "</p>"); });
 </script>
