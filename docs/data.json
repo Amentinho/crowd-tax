@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-07T14:40:42Z",
+ "generated_at": "2026-12-07T14:48:30Z",
  "control_rule": 2,
  "collection": {
-  "snapshots": 77,
+  "snapshots": 78,
   "runs_with_a_failed_endpoint": 1,
-  "api_calls_recorded": 3832,
+  "api_calls_recorded": 3923,
   "first": "2026-12-04T19:28:33Z",
   "last": "2026-12-07T14:01:06Z",
   "hours_covered": 64,
@@ -367,6 +367,25 @@
   }
  },
  "paper": null,
+ "settlement": {
+  "started_at": "2026-12-07T14:48:28Z",
+  "agent_address": "FugmkBVPRhYfnh8mx5WX9R5sjuCwciBaF6xJJhRG6kEn",
+  "vault_address": "DVfawytuCoVVXY4bvMvQUFXd2G9vTRyekx9FeHd6pKR9",
+  "hold_hours": 1,
+  "position_sol": 0.05,
+  "cost_round_trip": 0.01,
+  "start_agent_sol": 2.999985,
+  "balance_now_sol": 2.999985,
+  "vault_now_sol": 2.0,
+  "settled_pnl_sol": 0.0,
+  "settled_pnl_pct": null,
+  "open": 0,
+  "closed": 0,
+  "stuck": 0,
+  "transactions": 0,
+  "recent": [],
+  "note": "Devnet test SOL. Real mainnet pool prices, our own vault as counterparty: not a market."
+ },
  "sentinel": {
   "scorecard": {
    "backfilled": {
