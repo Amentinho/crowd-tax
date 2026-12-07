@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-07T14:02:35Z",
+ "generated_at": "2026-12-07T14:30:17Z",
  "control_rule": 2,
  "collection": {
-  "snapshots": 75,
+  "snapshots": 76,
   "runs_with_a_failed_endpoint": 1,
-  "api_calls_recorded": 3648,
+  "api_calls_recorded": 3742,
   "first": "2026-12-04T19:28:33Z",
   "last": "2026-12-07T14:01:06Z",
   "hours_covered": 64,
@@ -13,15 +13,15 @@
  "horizons": {
   "1h": {
    "all": {
-    "n": 913,
-    "median_trending_return": -0.0023554048096373625,
-    "median_control_return": 0.0001717353401289312,
-    "median_difference": -0.0016479623359636486,
+    "n": 963,
+    "median_trending_return": -0.0028125556281137776,
+    "median_control_return": -1.3176279386017953e-05,
+    "median_difference": -0.0021022664663564727,
     "difference_ci95": [
-     -0.004157953615909982,
-     0.00039566015041148095
+     -0.004648399277278448,
+     0.0001680693210179829
     ],
-    "share_trending_below_control": 0.5213581599123768
+    "share_trending_below_control": 0.5275181723779855
    },
    "first_appearances": {
     "n": 38,
@@ -66,31 +66,31 @@
     },
     {
      "bin": "-50 to -25",
-     "n": 29
+     "n": 31
     },
     {
      "bin": "-25 to -10",
-     "n": 62
+     "n": 65
     },
     {
      "bin": "-10 to -5",
-     "n": 77
+     "n": 83
     },
     {
      "bin": "-5 to -2",
-     "n": 100
+     "n": 111
     },
     {
      "bin": "-2 to 0",
-     "n": 197
+     "n": 207
     },
     {
      "bin": "0 to 2",
-     "n": 226
+     "n": 235
     },
     {
      "bin": "2 to 5",
-     "n": 71
+     "n": 75
     },
     {
      "bin": "5 to 10",
@@ -98,11 +98,11 @@
     },
     {
      "bin": "10 to 25",
-     "n": 54
+     "n": 56
     },
     {
      "bin": "25 to 50",
-     "n": 15
+     "n": 17
     },
     {
      "bin": "50 to 100",
@@ -110,21 +110,21 @@
     },
     {
      "bin": "\u2265 100",
-     "n": 0
+     "n": 1
     }
    ]
   },
   "6h": {
    "all": {
-    "n": 740,
-    "median_trending_return": -0.007982206573776185,
-    "median_control_return": -8.230602283182398e-05,
-    "median_difference": -0.007143814032454565,
+    "n": 799,
+    "median_trending_return": -0.009695225555378162,
+    "median_control_return": -0.00038660134069345986,
+    "median_difference": -0.006191636593604333,
     "difference_ci95": [
-     -0.012188807994140238,
-     -0.0028488834826542186
+     -0.011782964709049826,
+     -0.002739527072832759
     ],
-    "share_trending_below_control": 0.5540540540540541
+    "share_trending_below_control": 0.5519399249061326
    },
    "first_appearances": {
     "n": 41,
@@ -165,51 +165,51 @@
     },
     {
      "bin": "-100 to -50",
-     "n": 30
-    },
-    {
-     "bin": "-50 to -25",
      "n": 31
     },
     {
+     "bin": "-50 to -25",
+     "n": 35
+    },
+    {
      "bin": "-25 to -10",
-     "n": 77
+     "n": 82
     },
     {
      "bin": "-10 to -5",
-     "n": 71
+     "n": 75
     },
     {
      "bin": "-5 to -2",
-     "n": 88
+     "n": 93
     },
     {
      "bin": "-2 to 0",
-     "n": 103
+     "n": 115
     },
     {
      "bin": "0 to 2",
-     "n": 107
+     "n": 113
     },
     {
      "bin": "2 to 5",
-     "n": 79
+     "n": 89
     },
     {
      "bin": "5 to 10",
-     "n": 48
+     "n": 52
     },
     {
      "bin": "10 to 25",
-     "n": 43
+     "n": 47
     },
     {
      "bin": "25 to 50",
-     "n": 33
+     "n": 35
     },
     {
      "bin": "50 to 100",
-     "n": 15
+     "n": 17
     },
     {
      "bin": "\u2265 100",
@@ -343,15 +343,15 @@
   },
   "24h": {
    "all": {
-    "n": 682,
-    "median_trending_return": 0.013488212026315782,
-    "median_control_return": 0.0034085164450690097,
-    "median_difference": -0.0010638641789172953,
+    "n": 695,
+    "median_trending_return": 0.011670858280340646,
+    "median_control_return": 0.003257874548091788,
+    "median_difference": -0.004455439992048338,
     "difference_ci95": [
-     -0.015190317837358691,
-     0.01301004911977266
+     -0.017488952226338395,
+     0.010983063128579218
     ],
-    "share_trending_below_control": 0.5058651026392962
+    "share_trending_below_control": 0.5136690647482014
    },
    "first_appearances": {
     "n": 17,
@@ -366,6 +366,7 @@
    }
   }
  },
+ "paper": null,
  "sentinel": {
   "scorecard": {
    "backfilled": {
