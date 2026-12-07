@@ -1,6 +1,6 @@
 # Déjà Vu: hold-out evaluation
 
-Generated 2026-12-07 13:42 UTC. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were added on 7 December **after** seeing that result (declared in the config), and all three are reported. 30-day outcomes cannot mature before the deadline.
+Generated 2026-12-07 17:34 UTC. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were added on 7 December **after** seeing that result (declared in the config), and all three are reported. 30-day outcomes cannot mature before the deadline.
 
 Method: seeded 80/20 split; each held-out pool is predicted by the share of its 30 nearest training neighbours that were alive (features standardised, volume log-transformed). Score: Brier score, lower is better, against always predicting the training base rate. The interval is a 95% bootstrap of the per-pool Brier difference.
 
@@ -8,19 +8,19 @@ Method: seeded 80/20 split; each held-out pool is predicted by the share of its 
 
 | | |
 |---|---|
-| pools with outcome | 3373 (train 2699, test 674), 6 alive |
+| pools with outcome | 3548 (train 2839, test 709), 6 alive |
 | base rate alive (train) | 0.002 |
 | Brier, base rate | 0.0000 |
-| Brier, neighbours | 0.0002 |
-| improvement (base − model) | -0.0002, 95% CI -0.0002 to -0.0001 |
+| Brier, neighbours | 0.0000 |
+| improvement (base − model) | -0.0000, 95% CI -0.0001 to -0.0000 |
 
-**Degenerate target: only 6 of 3373 pools were alive under the fixed rule.** With almost no positives a hold-out score cannot tell a good matcher from the base rate, so no claim is made either way. This is a finding about the target, not about the matcher: most new Solana pools stop trading within days.
+**Degenerate target: only 6 of 3548 pools were alive under the fixed rule.** With almost no positives a hold-out score cannot tell a good matcher from the base rate, so no claim is made either way. This is a finding about the target, not about the matcher: most new Solana pools stop trading within days.
 
 Calibration (predicted share alive vs what happened):
 
 | predicted | pools | mean predicted | actually alive |
 |---|---|---|---|
-| 0.0–0.2 | 674 | 0.002 | 0.000 |
+| 0.0–0.2 | 709 | 0.001 | 0.000 |
 | 0.2–0.4 | 0 | n/a | n/a |
 | 0.4–0.6 | 0 | n/a | n/a |
 | 0.6–0.8 | 0 | n/a | n/a |
@@ -30,19 +30,19 @@ Calibration (predicted share alive vs what happened):
 
 | | |
 |---|---|
-| pools with outcome | 2823 (train 2259, test 564), 2 alive |
-| base rate alive (train) | 0.000 |
-| Brier, base rate | 0.0018 |
-| Brier, neighbours | 0.0018 |
-| improvement (base − model) | -0.0000, 95% CI -0.0000 to -0.0000 |
+| pools with outcome | 2948 (train 2359, test 589), 3 alive |
+| base rate alive (train) | 0.001 |
+| Brier, base rate | 0.0000 |
+| Brier, neighbours | 0.0000 |
+| improvement (base − model) | -0.0000, 95% CI -0.0001 to -0.0000 |
 
-**Degenerate target: only 2 of 2823 pools were alive under the fixed rule.** With almost no positives a hold-out score cannot tell a good matcher from the base rate, so no claim is made either way. This is a finding about the target, not about the matcher: most new Solana pools stop trading within days.
+**Degenerate target: only 3 of 2948 pools were alive under the fixed rule.** With almost no positives a hold-out score cannot tell a good matcher from the base rate, so no claim is made either way. This is a finding about the target, not about the matcher: most new Solana pools stop trading within days.
 
 Calibration (predicted share alive vs what happened):
 
 | predicted | pools | mean predicted | actually alive |
 |---|---|---|---|
-| 0.0–0.2 | 564 | 0.000 | 0.002 |
+| 0.0–0.2 | 589 | 0.001 | 0.000 |
 | 0.2–0.4 | 0 | n/a | n/a |
 | 0.4–0.6 | 0 | n/a | n/a |
 | 0.6–0.8 | 0 | n/a | n/a |
@@ -52,19 +52,19 @@ Calibration (predicted share alive vs what happened):
 
 | | |
 |---|---|
-| pools with outcome | 403 (train 323, test 80), 0 alive |
+| pools with outcome | 550 (train 440, test 110), 0 alive |
 | base rate alive (train) | 0.000 |
 | Brier, base rate | 0.0000 |
 | Brier, neighbours | 0.0000 |
 | improvement (base − model) | 0.0000, 95% CI 0.0000 to 0.0000 |
 
-**Degenerate target: only 0 of 403 pools were alive under the fixed rule.** With almost no positives a hold-out score cannot tell a good matcher from the base rate, so no claim is made either way. This is a finding about the target, not about the matcher: most new Solana pools stop trading within days.
+**Degenerate target: only 0 of 550 pools were alive under the fixed rule.** With almost no positives a hold-out score cannot tell a good matcher from the base rate, so no claim is made either way. This is a finding about the target, not about the matcher: most new Solana pools stop trading within days.
 
 Calibration (predicted share alive vs what happened):
 
 | predicted | pools | mean predicted | actually alive |
 |---|---|---|---|
-| 0.0–0.2 | 80 | 0.000 | 0.000 |
+| 0.0–0.2 | 110 | 0.000 | 0.000 |
 | 0.2–0.4 | 0 | n/a | n/a |
 | 0.4–0.6 | 0 | n/a | n/a |
 | 0.6–0.8 | 0 | n/a | n/a |
@@ -76,10 +76,10 @@ Declared in `config/dejavu.yaml` before it was computed, after the binary target
 
 | | |
 |---|---|
-| pools (train / test) | 3373 (2699 / 674) |
-| share with zero volume in hours 24-48 | 0.906 |
-| skill vs training mean | 0.2927, 95% CI 0.0679 to 0.4476 |
-| Spearman rank correlation | 0.2672, 95% CI 0.1941 to 0.3377 |
+| pools (train / test) | 3548 (2839 / 709) |
+| share with zero volume in hours 24-48 | 0.905 |
+| skill vs training mean | 0.1448, 95% CI 0.0041 to 0.2435 |
+| Spearman rank correlation | 0.2297, 95% CI 0.1595 to 0.3009 |
 
 **The matcher shows skill on this target** (interval entirely above zero).
 
@@ -87,9 +87,9 @@ Diagnostic, **not declared in advance** (added to check whether this is only vol
 
 | features used | skill | Spearman |
 |---|---|---|
-| all four | 0.293 | 0.267 |
-| log volume only | 0.031 | 0.213 |
-| without volume (return, drawdown, volume trend) | 0.205 | 0.281 |
+| all four | 0.145 | 0.230 |
+| log volume only | -0.014 | 0.055 |
+| without volume (return, drawdown, volume trend) | 0.087 | 0.244 |
 
 ## Caveats
 
