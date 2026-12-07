@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-07T11:05:10Z",
+ "generated_at": "2026-12-07T13:42:26Z",
  "cohort": {
   "pools_sampled": 4200,
   "t0": "2026-12-06T18:13:40Z",
@@ -186,5 +186,34 @@
    "test_alive_rate": 0.0
   }
  ],
+ "continuous": {
+  "diagnostic_not_declared": {
+   "log volume only": {
+    "skill": 0.03134465644765039,
+    "spearman": 0.21338162585868
+   },
+   "without volume (return, drawdown, volume trend)": {
+    "skill": 0.2054118206896942,
+    "spearman": 0.28101306201913834
+   }
+  },
+  "target": "log10(1+volume hours 24-48)",
+  "n": 3373,
+  "n_train": 2699,
+  "n_test": 674,
+  "share_zero_volume": 0.9060183812629706,
+  "mean_train": 0.07142517998507263,
+  "skill": 0.292676748915094,
+  "skill_ci95": [
+   0.06792383580790351,
+   0.4476063604002416
+  ],
+  "spearman": 0.26719458054122963,
+  "spearman_ci95": [
+   0.1941408151593942,
+   0.33772824087145226
+  ],
+  "shows_skill": true
+ },
  "attribution": "Data provided by CoinGecko / GeckoTerminal"
 }

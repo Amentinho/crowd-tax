@@ -54,6 +54,11 @@ def stance(crowd, dv, validated=()):
             else:
                 line += " - shown for information: not validated, it has not beaten the base rate on hold-out"
             reasons.append(line)
+        ex = dv.get("exploratory_day2_volume")
+        if ex:
+            reasons.append("Déjà Vu (exploratory, from a hold-out with skill 0.29 against the mean): among %d look-alikes, "
+                           "%.0f%% traded nothing in hours 24-48 and the median volume was $%.0f [dataset]"
+                           % (ex["n"], 100 * ex["share_with_zero_volume"], ex["median_volume_usd"]))
     else:
         reasons.append("Déjà Vu: not enough evidence (%s)" % dv.get("reason", "unknown"))
     if caution:

@@ -150,10 +150,25 @@ def dejavu(pool_address, client=None, cfg=None, rows=None, now=None, created_ts=
             targets[label] = _answer(target, window, hours, f, pool_address, rows_by, cfg, k, min_good)
         except FileNotFoundError:
             targets[label] = {"verdict": "not enough evidence", "reason": "historical dataset not built yet"}
-    ok = any(t["verdict"] == "ok" for t in targets.values())
+    exploratory = None
+    try:
+        f24 = features.window_features(candles, created_ts, 24, now)
+        vec24 = vector(f24)
+        good = [r for r in rows_by("features_24h", "48h")
+                if r["rec"]["pool_address"] != pool_address and r["out"].get("volume_usd_window") is not None]
+        if vec24 is not None and len(good) >= max(min_good, MIN_DATASET_POOLS):
+            mu, sd = standardiser(good)
+            vols = sorted(r["out"]["volume_usd_window"] for _, r in neighbours(vec24, good, k, mu, sd))
+            exploratory = {"n": len(vols), "median_volume_usd": statistics.median(vols),
+                           "share_with_zero_volume": sum(1 for v in vols if v == 0) / len(vols),
+                           "p75_volume_usd": vols[int(0.75 * (len(vols) - 1))],
+                           "note": "exploratory: forecast of USD volume in hours 24-48 from look-alikes"}
+    except FileNotFoundError:
+        pass
+    ok = any(t["verdict"] == "ok" for t in targets.values()) or exploratory is not None
     return {"pool": pool_address, "verdict": "ok" if ok else "not enough evidence",
             "reason": None if ok else "; ".join("%s: %s" % (l, t["reason"]) for l, t in targets.items()),
-            "age_hours": round(age_h, 1), "targets": targets,
+            "age_hours": round(age_h, 1), "targets": targets, "exploratory_day2_volume": exploratory,
             "alive_rule": {"min_volume_usd_24h": cfg["alive_min_volume_usd"],
                            "min_share_of_early_daily_volume": cfg["alive_min_share_of_early_daily_volume"]},
             "source": "dataset: historical cohort pools; live: candles for this pool",

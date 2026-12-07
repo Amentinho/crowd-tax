@@ -1,6 +1,6 @@
 # Déjà Vu: hold-out evaluation
 
-Generated 2026-12-07 11:05 UTC. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were added on 7 December **after** seeing that result (declared in the config), and all three are reported. 30-day outcomes cannot mature before the deadline.
+Generated 2026-12-07 13:42 UTC. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were added on 7 December **after** seeing that result (declared in the config), and all three are reported. 30-day outcomes cannot mature before the deadline.
 
 Method: seeded 80/20 split; each held-out pool is predicted by the share of its 30 nearest training neighbours that were alive (features standardised, volume log-transformed). Score: Brier score, lower is better, against always predicting the training base rate. The interval is a 95% bootstrap of the per-pool Brier difference.
 
@@ -69,6 +69,27 @@ Calibration (predicted share alive vs what happened):
 | 0.4–0.6 | 0 | n/a | n/a |
 | 0.6–0.8 | 0 | n/a | n/a |
 | 0.8–1.0 | 0 | n/a | n/a |
+
+## Exploratory: how much volume does the pool do on day 2?
+
+Declared in `config/dejavu.yaml` before it was computed, after the binary targets had failed, so it is exploratory. Target: log10(1 + USD volume in hours 24-48), zeros included. Forecast: mean of the 30 nearest training neighbours. Skill = 1 - MSE(neighbours) / MSE(training mean); verdict rule fixed in advance: skill only if its 95% interval is entirely above 0.
+
+| | |
+|---|---|
+| pools (train / test) | 3373 (2699 / 674) |
+| share with zero volume in hours 24-48 | 0.906 |
+| skill vs training mean | 0.2927, 95% CI 0.0679 to 0.4476 |
+| Spearman rank correlation | 0.2672, 95% CI 0.1941 to 0.3377 |
+
+**The matcher shows skill on this target** (interval entirely above zero).
+
+Diagnostic, **not declared in advance** (added to check whether this is only volume persistence), same split:
+
+| features used | skill | Spearman |
+|---|---|---|
+| all four | 0.293 | 0.267 |
+| log volume only | 0.031 | 0.213 |
+| without volume (return, drawdown, volume trend) | 0.205 | 0.281 |
 
 ## Caveats
 

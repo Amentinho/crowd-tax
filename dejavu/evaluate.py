@@ -7,6 +7,7 @@ rate (always predict the overall share alive). The report is written whatever
 the result; if the matcher does not beat the base rate, it says so.
 """
 import json
+import math
 import random
 import statistics
 import sys
@@ -67,6 +68,83 @@ def evaluate(window, target=7):
             "ci95": [lo, hi], "beats": lo > 0, "bins": bins, "test_alive_rate": statistics.fmean(ys)}
 
 
+def ranks(xs):
+    order = sorted(range(len(xs)), key=lambda i: xs[i])
+    out, i = [0.0] * len(xs), 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and xs[order[j + 1]] == xs[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            out[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    return out
+
+
+def pearson(a, b):
+    ma, mb = statistics.fmean(a), statistics.fmean(b)
+    num = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+    den = (sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b)) ** 0.5
+    return num / den if den else None
+
+
+def spearman(a, b):
+    return pearson(ranks(a), ranks(b))
+
+
+def evaluate_continuous():
+    """Exploratory target declared in config/dejavu.yaml before it was computed:
+    log10(1 + USD volume in hours 24-48), forecast = mean over 30 neighbours."""
+    cfg = config.load()
+    rows = match.load_history("features_24h", "48h")
+    n = len(rows)
+    if n < 100:
+        return {"n": n, "note": "too few matured pools to evaluate"}
+    for r in rows:
+        r["y"] = math.log10(1 + (r["out"].get("volume_usd_window") or 0.0))
+    rng = random.Random(int(cfg["sample_seed"]))
+    idx = list(range(n))
+    rng.shuffle(idx)
+    cut = int(n * cfg["holdout_share"])
+    test = [rows[i] for i in idx[:cut]]
+    train = [rows[i] for i in idx[cut:]]
+    mean_tr = statistics.fmean(r["y"] for r in train)
+    mu, sd = match.standardiser(train)
+    k = int(cfg["neighbours"])
+    pred, ys = [], []
+    for r in test:
+        near = match.neighbours(r["vec"], train, k, mu, sd)
+        pred.append(statistics.fmean(x["y"] for _, x in near))
+        ys.append(r["y"])
+    se_m = [(p - y) ** 2 for p, y in zip(pred, ys)]
+    se_b = [(mean_tr - y) ** 2 for y in ys]
+    skill = 1 - statistics.fmean(se_m) / statistics.fmean(se_b)
+    rho = spearman(pred, ys)
+    rng2 = random.Random(7)
+    sk, rh = [], []
+    for _ in range(2000):
+        ii = rng2.choices(range(len(ys)), k=len(ys))
+        sk.append(1 - statistics.fmean(se_m[i] for i in ii) / statistics.fmean(se_b[i] for i in ii))
+        v = spearman([pred[i] for i in ii], [ys[i] for i in ii])
+        if v is not None:
+            rh.append(v)
+    sk.sort()
+    rh.sort()
+    ci = lambda a: [a[int(0.025 * len(a))], a[int(0.975 * len(a))]]
+    diag = {}
+    for name, cols in (("log volume only", [2]), ("without volume (return, drawdown, volume trend)", [0, 1, 3])):
+        tr = [dict(r, vec=[r["vec"][c] for c in cols]) for r in train]
+        mu2, sd2 = match.standardiser(tr)
+        p2 = [statistics.fmean(x["y"] for _, x in match.neighbours([r["vec"][c] for c in cols], tr, k, mu2, sd2))
+              for r in test]
+        diag[name] = {"skill": 1 - statistics.fmean((a - b) ** 2 for a, b in zip(p2, ys)) / statistics.fmean(se_b),
+                      "spearman": spearman(p2, ys)}
+    return {"diagnostic_not_declared": diag, "target": "log10(1+volume hours 24-48)", "n": n, "n_train": len(train), "n_test": len(test),
+            "share_zero_volume": sum(1 for r in rows if r["y"] == 0) / n,
+            "mean_train": mean_tr, "skill": skill, "skill_ci95": ci(sk), "spearman": rho,
+            "spearman_ci95": ci(rh), "shows_skill": ci(sk)[0] > 0}
+
+
 def write_summary(res, cfg):
     """docs/dejavu.json for the scoreboard panel."""
     def load(name):
@@ -83,6 +161,7 @@ def write_summary(res, cfg):
            "alive_rule": {"min_volume_usd_24h": cfg["alive_min_volume_usd"],
                           "min_share_of_early_daily_volume": cfg["alive_min_share_of_early_daily_volume"]},
            "evaluation": res,
+           "continuous": CONT,
            "attribution": "Data provided by CoinGecko / GeckoTerminal"}
     (ROOT / "docs" / "dejavu.json").write_text(json.dumps(out, indent=1) + "\n")
 
@@ -96,8 +175,13 @@ RUNS = [("features_24h", "48h", "alive in hours 24-48 (added 7 Dec, after the 7d
         ("features_72h", 7, "alive at day 7 (pre-registered 6 Dec)")]
 
 
+CONT = None
+
+
 def main():
+    global CONT
     res = [evaluate(w, t) for w, t, _ in RUNS]
+    CONT = evaluate_continuous()
     L = ["# Déjà Vu: hold-out evaluation", "",
          "Generated %s. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. "
          "The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were "
@@ -129,6 +213,27 @@ def main():
               "| predicted | pools | mean predicted | actually alive |", "|---|---|---|---|"]
         for a, b, c, mp, ar in r["bins"]:
             L.append("| %.1f–%.1f | %d | %s | %s |" % (a, b, c, fmt(mp, 3), fmt(ar, 3)))
+        L.append("")
+    c = CONT
+    L.append("## Exploratory: how much volume does the pool do on day 2?")
+    L += ["", "Declared in `config/dejavu.yaml` before it was computed, after the binary targets had failed, so it is exploratory. "
+          "Target: log10(1 + USD volume in hours 24-48), zeros included. Forecast: mean of the 30 nearest training neighbours. "
+          "Skill = 1 - MSE(neighbours) / MSE(training mean); verdict rule fixed in advance: skill only if its 95% interval is entirely above 0.", ""]
+    if "note" in c:
+        L += ["Not evaluated: %s (n = %d)." % (c["note"], c["n"]), ""]
+    else:
+        L += ["| | |", "|---|---|", "| pools (train / test) | %d (%d / %d) |" % (c["n"], c["n_train"], c["n_test"]),
+              "| share with zero volume in hours 24-48 | %s |" % fmt(c["share_zero_volume"], 3),
+              "| skill vs training mean | %s, 95%% CI %s to %s |" % (fmt(c["skill"]), fmt(c["skill_ci95"][0]), fmt(c["skill_ci95"][1])),
+              "| Spearman rank correlation | %s, 95%% CI %s to %s |" % (fmt(c["spearman"]), fmt(c["spearman_ci95"][0]), fmt(c["spearman_ci95"][1])),
+              "", ("**The matcher shows skill on this target** (interval entirely above zero)." if c["shows_skill"] else
+                   "**The matcher does not show skill on this target** (the interval includes zero or is below it)."), ""]
+    if "diagnostic_not_declared" in c:
+        L += ["Diagnostic, **not declared in advance** (added to check whether this is only volume persistence), same split:", "",
+              "| features used | skill | Spearman |", "|---|---|---|",
+              "| all four | %s | %s |" % (fmt(c["skill"], 3), fmt(c["spearman"], 3))]
+        for name, d in c["diagnostic_not_declared"].items():
+            L.append("| %s | %s | %s |" % (name, fmt(d["skill"], 3), fmt(d["spearman"], 3)))
         L.append("")
     L += ["## Caveats", "",
           "- One cohort (pools created 29 Nov–6 Dec 2026), one market regime; no out-of-time test is possible yet.",

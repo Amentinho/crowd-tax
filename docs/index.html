@@ -202,6 +202,10 @@ fetch("data.json").then(r => r.json()).then(d => {
   cards += tot ? card("Targets evaluated", `${tot - worst} of ${tot} usable`,
       worst === tot ? "almost no new pool is still trading after a day: the finding is how fast they die" : "see the table") :
     card("Evaluation", "waiting", "not enough matured pools yet; the report is written whatever it shows");
+  const ct = v.continuous;
+  if (ct && ct.skill != null) cards += card("Exploratory: day-2 volume forecast", `skill ${ct.skill.toFixed(2)}`,
+      `95% interval ${ct.skill_ci95[0].toFixed(2)} to ${ct.skill_ci95[1].toFixed(2)}, Spearman ${ct.spearman.toFixed(2)}; ${(ct.share_zero_volume * 100).toFixed(0)}% of pools trade nothing on day 2. Declared after the binary targets failed`,
+      ct.shows_skill ? "pos" : "");
   el("dvcards").innerHTML = cards;
   el("dvtable").innerHTML = rowsT ? `<tr><th>Target</th><th>Matured pools</th><th>Alive</th><th>Verdict</th></tr>` + rowsT
     : `<tr><td>Results appear once enough pools have matured.</td></tr>`;
