@@ -1,0 +1,25 @@
+# Devnet settlement of the paper agent's trades, declared BEFORE the first
+# settled trade. Test SOL only, Solana devnet only (the code refuses any other
+# cluster). Not a market: prices are real mainnet pool prices from the graded
+# dataset, but the counterparty is our own vault wallet, so the wallet balance
+# is an on-chain view of the paper ledger, not proof the strategy would profit.
+#
+# For each live ENTER decision of the paper agent (config/paper.yaml):
+#   entry: the agent wallet sends position_sol to the vault, with a Memo that
+#          names the decision, the pool and the entry price;
+#   exit:  once the hold_hours return has been graded, the vault sends back
+#          position_sol * (1 + return - cost_round_trip), never below zero,
+#          with a Memo naming the exit return. If the pool had no trade after
+#          entry it cannot be exited: it is written off (nothing is returned),
+#          the conservative choice, and counted as stuck.
+# Rules are fixed in advance and never tuned.
+hold_hours: 1
+position_sol: 0.05
+cost_round_trip: 0.01
+max_new_positions_per_run: 6
+max_open_positions: 20
+
+# Public addresses (the keys are GitHub secrets: SOLANA_DEVNET_KEY for the
+# agent wallet, SOLANA_VAULT_KEY for the vault).
+agent_address: FugmkBVPRhYfnh8mx5WX9R5sjuCwciBaF6xJJhRG6kEn
+vault_address: DVfawytuCoVVXY4bvMvQUFXd2G9vTRyekx9FeHd6pKR9
