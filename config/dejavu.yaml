@@ -67,3 +67,20 @@ short_target_hours: 48, 72
 # Nothing here is tuned afterwards; it is reported whatever it shows, and
 # labelled exploratory because it was chosen after the binary results.
 continuous_target_hours: 48
+
+# ---- Added 2026-12-07 (evening): out-of-time test, declared BEFORE any fresh
+# pool is sampled ----
+# Training set (frozen as neighbours): the 6 December cohort, created before
+# 2026-12-06T18:13:40Z. Test set: pools created AFTER that moment, sampled
+# daily with the same rule (one random 15-minute window per creation hour,
+# 25 pools), features from their first 24 hours.
+#   exit risk:  probability that a pool trades NOTHING in hours 24-48 =
+#               share of its 30 nearest training neighbours that traded
+#               nothing. Score: Brier against the training share (base rate).
+#   day-2 volume: the same target and forecast as the exploratory analysis;
+#               skill = 1 - MSE(neighbours) / MSE(training mean).
+# Verdict for each: "holds on fresh pools" only if the 95% bootstrap interval
+# of the improvement is entirely above 0. Reported whatever it shows. Until the
+# exit-risk test holds, the score is shown as information and cannot raise
+# CAUTION.
+fresh_sample_per_creation_hour: 25
