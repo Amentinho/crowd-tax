@@ -1,0 +1,61 @@
+name: program
+
+# Builds and tests the on-chain guard. Run by hand with deploy=true to put it
+# on Solana devnet with the publisher key (secret SOLANA_PUBLISHER_KEY).
+on:
+  push:
+    paths: ["program/**", ".github/workflows/program.yml"]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Install Solana tools
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Test
+        run: cargo test --manifest-path program/Cargo.toml
+      - name: Build
+        run: cargo build-sbf --manifest-path program/Cargo.toml && ls -l program/target/deploy
+      - name: Deploy to devnet
+        if: ${{ inputs.deploy }}
+        env:
+          SOLANA_PUBLISHER_KEY: ${{ secrets.SOLANA_PUBLISHER_KEY }}
+        run: |
+          test -n "$SOLANA_PUBLISHER_KEY" || { echo "secret SOLANA_PUBLISHER_KEY is not set"; exit 1; }
+          umask 077
+          key="$RUNNER_TEMP/publisher.json"
+          printf '%s' "$SOLANA_PUBLISHER_KEY" > "$key"
+          # devnet is hard coded: this job cannot deploy anywhere else
+          url=https://api.devnet.solana.com
+          if [ -f config/program.json ]; then
+            id=$(python3 -c 'import json; print(json.load(open("config/program.json"))["program_id"])')
+          else
+            solana-keygen new --no-bip39-passphrase --silent -o "$RUNNER_TEMP/program.json" > /dev/null
+            id="$RUNNER_TEMP/program.json"
+          fi
+          out=$(solana program deploy program/target/deploy/ct_guard.so --program-id "$id" --keypair "$key" --url $url)
+          rm -f "$key"
+          echo "$out"
+          pid=$(echo "$out" | awk '/Program Id:/ {print $3}')
+          test -n "$pid"
+          printf '{"program_id": "%s", "cluster": "devnet"}\n' "$pid" > config/program.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/program.json
+          git diff --cached --quiet && exit 0
+          git commit -m "program: deployed on devnet"
+          git pull --rebase --quiet && git push
