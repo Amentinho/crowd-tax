@@ -139,6 +139,32 @@ def write_verify_bundle():
     (ROOT / "docs" / "verify.json").write_text(json.dumps({"batches": batches[-12:][::-1]}) + "\n")
 
 
+def buyer_section(grades):
+    """The pay-per-check agent: what it paid for, what the guard refused, and what
+    refused and entered pools did afterwards. None before its first event."""
+    f = ROOT / "buyer" / "events.jsonl"
+    if not f.exists():
+        return None
+    import paper_ledger
+    events = [json.loads(l) for l in f.read_text().splitlines() if l]
+    program = json.loads((ROOT / "config" / "program.json").read_text())["program_id"]
+    idx = paper_ledger.outcome_index(grades)
+
+    def later(kind):
+        got = [((idx.get((e["snapshot"], e["pool_address"])) or {}).get("1h") or {}).get("return")
+               for e in events if e["event"] == kind]
+        got = sorted(r for r in got if r is not None)
+        n = len(got)
+        return {"count": sum(e["event"] == kind for e in events), "graded": n,
+                "median_1h": None if not n else (got[(n - 1) // 2] + got[n // 2]) / 2}
+    checks = [e for e in events if e["event"] == "check"]
+    return {"program_id": program, "checks": len(checks),
+            "paid_sol": sum(e["price_lamports"] for e in checks) / 1e9,
+            "entered": later("enter"), "refused": later("refused"),
+            "recent": [{k: e.get(k) for k in ("event", "at", "pool_name", "stance", "reason", "gross_return", "signature")}
+                       for e in reversed(events) if e["event"] in ("check", "enter", "refused", "exit")][:15]}
+
+
 def main():
     write_verify_bundle()
     grades = evidence.load_grades()
@@ -175,6 +201,7 @@ def main():
         "legacy_control_rule_1": legacy,
         "paper": paper_section(grades),
         "settlement": settlement_section(),
+        "buyer": buyer_section(grades),
         "sentinel": {"scorecard": sentinel.score(decisions, grades), "actions": actions,
                      "recent": real[:25], "threshold_pts": sentinel.THRESHOLD * 100,
                      "min_observations": evidence.MIN_OBSERVATIONS},

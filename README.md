@@ -56,6 +56,7 @@ All on **Solana devnet**; test SOL with no value.
 
 - **Pay per check** (`api/paid.py`): `GET /api/paid?address=...` answers `402` with a price and a memo. The agent sends that transfer, repeats the request with `X-Payment: <signature>`, and gets the full evidence. In the style of HTTP 402, not the full x402 specification. The server holds no key. A payment covers one address for 10 minutes and could be reused within that time for the same address.
 - **Guard program** (`program/`): a publisher writes a verdict per pool to its own program address. A `Guard` instruction placed in front of a swap makes the whole transaction fail on CAUTION, or on a missing or stale verdict. Built and tested by `.github/workflows/program.yml`.
+- **Deployed:** program `3ikq7bktHGPBhWs7bzaYAg8Gjs7s8rdctTuS1FdzHqoM` on devnet. First run, 8 December: a [buy refused by the program](https://explorer.solana.com/tx/2BpRdi1km8TvqzVCYphTxmG3mboMGEk56TFcBtE6Mch5Le7odrgQpxhGy1HK21z3rvYYFRsu7AbzyTvhr6fuDMoe?cluster=devnet).
 - **The agent** (`agent/buyer.py`, rules in `config/buyer.yaml`): pays, publishes, then enters through the guard, so a refusal is visible on chain. It is separate from the frozen paper agent. The service, publisher and counterparty are all ours, so this demonstrates the mechanism, not an independent market.
 
 ## Déjà Vu: what happened to pools that started like this one?

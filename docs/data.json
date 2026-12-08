@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T14:03:34Z",
+ "generated_at": "2026-12-08T14:07:53Z",
  "control_rule": 2,
  "collection": {
   "snapshots": 103,
@@ -902,7 +902,7 @@
   "cost_round_trip": 0.01,
   "start_agent_sol": 2.999985,
   "balance_now_sol": 2.890878973,
-  "vault_now_sol": 2.108956027,
+  "vault_now_sol": 0.208951027,
   "settled_pnl_sol": -0.008976027,
   "settled_pnl_pct": -0.044880135,
   "open": 2,
@@ -1002,6 +1002,77 @@
    }
   ],
   "note": "Devnet test SOL. Real mainnet pool prices, our own vault as counterparty: not a market."
+ },
+ "buyer": {
+  "program_id": "3ikq7bktHGPBhWs7bzaYAg8Gjs7s8rdctTuS1FdzHqoM",
+  "checks": 3,
+  "paid_sol": 0.0003,
+  "entered": {
+   "count": 2,
+   "graded": 0,
+   "median_1h": null
+  },
+  "refused": {
+   "count": 1,
+   "graded": 0,
+   "median_1h": null
+  },
+  "recent": [
+   {
+    "event": "enter",
+    "at": "2026-12-08T14:07:34Z",
+    "pool_name": "ETCHY / WBTC",
+    "stance": "NO_RED_FLAGS",
+    "reason": null,
+    "gross_return": null,
+    "signature": "5bAX1AditGjRJJDHj4huocjevfgtQGfKn8VguizCYVArjD6UbuQiPFET8CPrKH2ZYTqTCYTPR3sEEs8heDMCyeFz"
+   },
+   {
+    "event": "check",
+    "at": "2026-12-08T14:07:30Z",
+    "pool_name": "ETCHY / WBTC",
+    "stance": "NO_RED_FLAGS",
+    "reason": null,
+    "gross_return": null,
+    "signature": "3njJCcfeerKktM6daGgmD3ChD2dpfiEdm4o6k4qLbH5iyXp4rU4VYTMW6uwR97KPe4b2TUqYxSAQbLY6UbhcFhcZ"
+   },
+   {
+    "event": "refused",
+    "at": "2026-12-08T14:07:25Z",
+    "pool_name": "QRL / SOL",
+    "stance": "CAUTION",
+    "reason": "CAUTION",
+    "gross_return": null,
+    "signature": "2BpRdi1km8TvqzVCYphTxmG3mboMGEk56TFcBtE6Mch5Le7odrgQpxhGy1HK21z3rvYYFRsu7AbzyTvhr6fuDMoe"
+   },
+   {
+    "event": "check",
+    "at": "2026-12-08T14:07:21Z",
+    "pool_name": "QRL / SOL",
+    "stance": "CAUTION",
+    "reason": null,
+    "gross_return": null,
+    "signature": "3W5hMtvJbcZ3L2K4cstUMEGbm9CQukUZ5iJn1NR8N7mNc222TtdxeEq4mEB1NshqjXGV6gziXePULnVTYmffZfTo"
+   },
+   {
+    "event": "enter",
+    "at": "2026-12-08T14:07:17Z",
+    "pool_name": "baton / PUMP",
+    "stance": "NO_EVIDENCE",
+    "reason": null,
+    "gross_return": null,
+    "signature": "3Hm9yRsKv3t9wmDaQtDsLb3DTvAQaZcF5P2WMGDihW6EpQFsstRLzgLypiULmn5uQ236WE94VkJdic9U3d7CbG6J"
+   },
+   {
+    "event": "check",
+    "at": "2026-12-08T14:07:12Z",
+    "pool_name": "baton / PUMP",
+    "stance": "NO_EVIDENCE",
+    "reason": null,
+    "gross_return": null,
+    "signature": "4MHgUBNBfLDuYkTPn1ZLrBf6NJi73Q8CWFD8X58ZLn7E57sdDa4cbL6sVPXcZvxzeqVFhfJYQBBjcaqBHXQ25nPe"
+   }
+  ]
  },
  "sentinel": {
   "scorecard": {

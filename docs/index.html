@@ -75,6 +75,11 @@
   <div class="scroll" style="margin-top:12px"><table id="papertable"></table></div>
   <div class="scroll" style="margin-top:12px"><table id="paperrecent"></table></div>
 
+  <h2>The agent that pays for its checks</h2>
+  <p class="note" id="buyernote"></p>
+  <div class="cards" id="buyercards"></div>
+  <div class="scroll" style="margin-top:12px"><table id="buyertable"></table></div>
+
   <h2>Devnet wallet: the paper trades, settled on Solana</h2>
   <p class="note" id="walletnote"></p>
   <div class="cards" id="walletcards"></div>
@@ -229,6 +234,22 @@ fetch("data.json").then(r => r.json()).then(d => {
       : "No decision has been anchored on chain yet (the signing key is not configured, or no live decision has been made).";
     el("anchortable").innerHTML = A.count ? `<tr><th>Kind</th><th>Decided for</th><th>Decisions</th><th>Hash</th><th>Transaction</th></tr>` +
       A.latest.map(x => `<tr><td>${x.kind}</td><td>${x.decided_for ? x.decided_for.replace("T", " ").slice(0, 16) : "policy"}</td><td>${x.n}</td><td><code>${x.sha256.slice(0, 12)}…</code></td><td><a href="https://explorer.solana.com/tx/${x.signature}?cluster=devnet">${x.signature.slice(0, 10)}…</a></td></tr>`).join("") : "";
+  }
+
+  // pay-per-check agent
+  const B = d.buyer;
+  if (!B) {
+    el("buyernote").textContent = "This agent has not run yet.";
+  } else {
+    el("buyernote").innerHTML = `On Solana devnet: the agent pays for each check, the verdict is written to our <a href="https://explorer.solana.com/address/${B.program_id}?cluster=devnet">guard program</a>, and its buy transaction starts with that guard. On CAUTION the chain rejects the buy. Service, publisher and counterparty are our own wallets, so this shows the mechanism, not a market. Samples are tiny: read the counts.`;
+    const med = x => x.median_1h == null ? "no 1h outcome yet" : `median 1h move ${pct(x.median_1h)}, n = ${x.graded}`;
+    el("buyercards").innerHTML =
+      card("Checks paid for", B.checks, `${B.paid_sol.toFixed(4)} test SOL`) +
+      card("Entered", B.entered.count, med(B.entered)) +
+      card("Refused by the program", B.refused.count, med(B.refused));
+    const what = { check: "paid for check", enter: "entered", refused: "refused on chain", exit: "settled" };
+    el("buyertable").innerHTML = `<tr><th>When</th><th>Step</th><th>Pool</th><th>Verdict</th><th>Transaction</th></tr>` +
+      B.recent.map(r => `<tr><td>${r.at.replace("T", " ").slice(0, 16)}</td><td>${what[r.event]}</td><td>${(r.pool_name || "").replace(/[<>&]/g, "")}</td><td>${r.stance ? r.stance.replaceAll("_", " ") : r.gross_return == null ? "" : pct(r.gross_return)}</td><td><a href="https://explorer.solana.com/tx/${r.signature}?cluster=devnet">${r.signature.slice(0, 10)}…</a></td></tr>`).join("");
   }
 
   // devnet wallet settlement
