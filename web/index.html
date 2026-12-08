@@ -20,6 +20,11 @@
   .CAUTION { color: #ff6b5e; } .NO_RED_FLAGS { color: #e8e8ea; } .NO_EVIDENCE { color: #c9a94a; }
   li { margin-bottom: 8px; overflow-wrap: anywhere; }
   a { color: #7fb2ff; }
+  dialog { background: #1f1f25; color: inherit; border: 1px solid #3a3a42; border-radius: 12px; padding: 22px; max-width: 460px; width: calc(100% - 80px); }
+  dialog::backdrop { background: rgba(0,0,0,.65); }
+  dialog h2 { margin: 0 0 8px; font-size: 20px; }
+  #txid { display: block; font: 13px ui-monospace, monospace; overflow-wrap: anywhere; background: #16161a; border-radius: 8px; padding: 10px; user-select: all; }
+  .actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -42,6 +47,17 @@
   </div>
   <p class="muted">Evidence, not advice. <a href="https://amentinho.github.io/crowd-tax/">Scoreboard and track record</a> · <a href="https://github.com/Amentinho/crowd-tax">Code and limitations</a> · Data provided by CoinGecko / GeckoTerminal.</p>
 </main>
+<dialog id="success" aria-labelledby="successtitle">
+  <h2 id="successtitle">✓ Check recorded</h2>
+  <p id="successtext" class="muted"></p>
+  <span class="muted">Transaction ID</span>
+  <code id="txid"></code>
+  <div class="actions">
+    <button type="button" id="copy">Copy ID</button>
+    <a id="explorer" target="_blank" rel="noopener">See it on Solana Explorer</a>
+    <form method="dialog" style="margin:0 0 0 auto"><button>Close</button></form>
+  </div>
+</dialog>
 <script>
 const el = id => document.getElementById(id);
 const meaning = {
@@ -64,6 +80,21 @@ function base58(bytes) {
   return out;
 }
 
+// true = confirmed, false = failed on chain, null = could not tell in time
+async function confirmed(id) {
+  for (let i = 0; i < 20; i++) {
+    await new Promise(r => setTimeout(r, 1500));
+    try {
+      const r = await fetch("https://api.devnet.solana.com", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSignatureStatuses", params: [[id]] }) });
+      const st = (await r.json()).result.value[0];
+      if (st && st.err) return false;
+      if (st && st.confirmationStatus !== "processed") return true;
+    } catch (e) { /* try again */ }
+  }
+  return null;
+}
+
 // The server builds the memo transaction (same endpoint as the Blink); the wallet signs and sends it.
 let current = null;
 async function record() {
@@ -82,10 +113,21 @@ async function record() {
     say("Approve the devnet transaction in your wallet. It holds one memo and moves no funds.");
     const [sent] = await wallet.features["solana:signAndSendTransaction"].signAndSendTransaction({
       account, chain: "solana:devnet", transaction: Uint8Array.from(atob(d.transaction), c => c.charCodeAt(0)) });
+    const id = base58(sent.signature);
+    const url = `https://explorer.solana.com/tx/${id}?cluster=devnet`;
+    el("txid").textContent = id; el("explorer").href = url; el("copy").textContent = "Copy ID";
+    el("successtext").textContent = "Sent to Solana devnet. Waiting for confirmation…";
+    el("success").showModal();
     const link = document.createElement("a");
-    link.href = `https://explorer.solana.com/tx/${base58(sent.signature)}?cluster=devnet`;
-    link.target = "_blank"; link.rel = "noopener"; link.textContent = "See it on Solana Explorer";
-    el("recorded").replaceChildren("Sent. ", link);
+    link.href = url; link.target = "_blank"; link.rel = "noopener"; link.textContent = id.slice(0, 16) + "…";
+    el("recorded").replaceChildren("Recorded: ", link);
+    confirmed(id).then(ok => {
+      if (el("txid").textContent !== id) return;
+      el("successtitle").textContent = ok === false ? "Transaction failed" : "✓ Check recorded";
+      el("successtext").textContent = ok === true ? "Confirmed on Solana devnet. The memo holds the pool, the time and the answer."
+        : ok === false ? "Devnet rejected the transaction. Open the explorer for the reason."
+        : "Sent, but not confirmed yet. The explorer will show it when it lands.";
+    });
   } catch (e) {
     say("Not recorded: " + (e.message || e));
   }
@@ -124,6 +166,7 @@ async function check(address) {
   el("go").disabled = false;
 }
 el("record").addEventListener("click", record);
+el("copy").addEventListener("click", () => navigator.clipboard.writeText(el("txid").textContent).then(() => { el("copy").textContent = "Copied"; }));
 el("form").addEventListener("submit", e => { e.preventDefault(); const a = el("address").value.trim(); if (a) check(a); });
 fetch("https://amentinho.github.io/crowd-tax/exit_risk.json").then(r => r.json()).then(x => {
   if (!x.rows.length) return;
