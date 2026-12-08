@@ -61,6 +61,7 @@
   <div id="result" hidden aria-live="polite">
     <p id="stance"></p>
     <p id="pool" class="muted small"></p>
+    <p id="coin" hidden></p>
     <ul id="warnings"></ul>
     <div id="risk">
       <strong id="risktitle"></strong>
@@ -183,7 +184,7 @@ async function check(address) {
   el("go").disabled = true; el("result").hidden = false; el("result").className = "";
   el("stance").textContent = "Checking…";
   for (const id of ["pool", "meaning", "warnings", "more", "recorded"]) el(id).replaceChildren();
-  el("risk").hidden = el("morebox").hidden = el("record").hidden = true;
+  el("risk").hidden = el("morebox").hidden = el("record").hidden = el("coin").hidden = true;
   try {
     const r = await fetch("/api/check?address=" + encodeURIComponent(address));
     const d = await r.json();
@@ -196,6 +197,13 @@ async function check(address) {
       age == null ? null : age < 72 ? `${Math.round(age)}h old` : `${Math.round(age / 24)} days old`,
       d.trending_rank ? `trending #${d.trending_rank}` : "not trending",
       `liquidity ${usd(d.pool.reserve_in_usd)}`, `24h volume ${usd(d.pool.volume_usd_h24)}`].filter(Boolean).join(" · ");
+    // is the pasted token itself on CoinGecko's trending list?
+    fetch("https://amentinho.github.io/crowd-tax/coins_now.json").then(r => r.json()).then(now => {
+      const c = now.solana.find(x => x.address === d.address);
+      if (!c || el("address").value !== d.address) return;
+      el("coin").textContent = `${c.name} is also on CoinGecko's coin trending list (#${c.position}, as of ${now.as_of.slice(11, 16)} UTC). So far we find no clear price effect of being listed there.`;
+      el("coin").hidden = false;
+    }).catch(() => {});
     for (const f of d.flags) if (flagText[f.flag]) item("warnings", flagText[f.flag](f));
     const x = d.exit_risk;
     if (x) {

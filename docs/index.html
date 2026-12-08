@@ -93,7 +93,11 @@
   <p class="note">Press a button: your browser recomputes the SHA-256 of the published decisions, reads the Memo transaction straight from Solana devnet, and compares the two. Nothing on this server is trusted for the comparison. The block time shows when the decisions were on chain, before their outcomes could be known.</p>
   <div class="scroll"><table id="verifytable"></table></div>
 
-  <h2>Before, during and after trending</h2>
+  <h2>Coins: before and after CoinGecko's trending list</h2>
+  <p class="note" id="coinnote"></p>
+  <div class="scroll"><table id="cointable"></table></div>
+
+  <h2>Pools: before, during and after trending</h2>
   <p class="note" id="lifenote"></p>
   <div class="scroll"><table id="lifetable"></table></div>
 
@@ -333,6 +337,17 @@ fetch("verify.json").then(r => r.json()).then(v => {
     } catch (e) { out.textContent = "could not check: " + e; }
   });
 }).catch(() => { el("verifytable").innerHTML = "<tr><td>No decision batch has been anchored yet.</td></tr>"; });
+
+// coins around the trending list
+fetch("coins.json").then(r => r.json()).then(study => {
+  const cols = [["all", "All coins"], ["smaller", "Smaller (rank over 200)"], ["solana", "On Solana"]];
+  const labels = { before_24h: "24h before arriving", before_6h: "6h before", before_1h: "1h before", after_1h: "1h after arriving", after_6h: "6h after", after_24h: "24h after", after_48h: "48h after", exit_24h: "24h after leaving", knew_24h_sold_1h_after: "If you had known: bought 24h before, sold 1h after", knew_6h_sold_6h_after: "If you had known: bought 6h before, sold 6h after" };
+  const signed = v => (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + "%";
+  const cell = m => m.median == null ? `<td>too few (n=${m.n})</td>` : `<td>${signed(m.median)} <small>(${signed(m.ci95[0])} to ${signed(m.ci95[1])}, n=${m.n})</small></td>`;
+  el("coinnote").textContent = `How each trending coin moved MINUS how a similar-sized Solana coin that never trended moved over the same hours; 95% interval in brackets. Zero inside the interval means no clear difference. All chains in the first two columns. Exploratory, a few days of data, before fees. Rules were written down before computing. Updated ${study.generated_at.replace("T", " ").slice(0, 16)} UTC.`;
+  el("cointable").innerHTML = `<tr><th>Window</th>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr>` +
+    Object.keys(labels).map(k => `<tr><td>${labels[k]}</td>${cols.map(c => cell(study.groups[c[0]].windows[k].minus_control)).join("")}</tr>`).join("");
+}).catch(() => { el("coinnote").textContent = "This study has not run yet."; });
 
 // trending lifecycle
 fetch("lifecycle.json").then(r => r.json()).then(life => {
