@@ -5,7 +5,7 @@
 ## Try it (2 minutes, nothing to install)
 
 1. Open **https://crowd-tax.vercel.app** and click one of the example pools: you get a verdict, the warnings in plain words, and how pools that started like it did.
-2. Lower on the same page, paste any Solana wallet under **Check what you already hold** (read only, nothing to sign).
+2. Lower on the same page, paste any Solana wallet under **Check what you already hold**, or press **Try an example public wallet** (read only, nothing to sign).
 3. Optional: with a devnet wallet, press **Record this check on Solana devnet**.
 4. See an agent's buy [**refused by our program on chain**](https://explorer.solana.com/tx/2BpRdi1km8TvqzVCYphTxmG3mboMGEk56TFcBtE6Mch5Le7odrgQpxhGy1HK21z3rvYYFRsu7AbzyTvhr6fuDMoe?cluster=devnet) (log line `guard: refused with code 1`).
 5. Read the **live scoreboard**, rebuilt every hour: https://amentinho.github.io/crowd-tax/ and press a **Verify** button there.
@@ -48,6 +48,7 @@ Two parts, both grounded in the dataset. Neither makes a claim without data behi
 | --- | --- |
 | `check_before_chase` | **Start here.** One answer from both halves: the live Crowd Tax check plus Déjà Vu look-alikes. Returns `CAUTION`, `NO_RED_FLAGS` or `NO_EVIDENCE` with reasons and sources. Any caution signal wins (sentinel says AVOID, thin liquidity, very new pool, already up 100% in 24h, or under 35% of look-alikes still alive at 7d). Never says "buy"; says "not enough evidence" when that is the truth. |
 | `assess_token` | Give it a Solana token or pool address. It reads live CoinGecko data, checks whether the pool is on the trending list right now, adds flags (thin liquidity, very new pool, already up a lot), and compares with what happened to earlier trending pools versus controls. Every figure carries a source tag (`live:N` with the endpoint and time, or `dataset` with the sample size). If the pool isn't trending, it says the evidence doesn't apply. With too little data it says so. |
+| `check_wallet` | Every token a mainnet wallet holds and what could stop it getting out (needs `requests`). |
 | `crowd_tax_evidence` | The measured difference at 1h, 6h and 24h with sample size and 95% interval, optionally by rank bucket. |
 | `sentinel_log` | The sentinel's recent decisions, the evidence behind each, and its accuracy so far. |
 
@@ -195,7 +196,7 @@ Snapshots before 6 December 17:00 UTC used a weaker rule (one trade in 24h): 46%
 
 ## Run it yourself
 
-Requirements: Python 3.11 and `requests` (the MCP server needs nothing else).
+Requirements: Python 3.9 or newer (the workflows use 3.11) and `requests`. The commands below write new files under `data/` and `grades/` in your copy and use a few hundred CoinGecko calls.
 
 ```bash
 pip install requests
