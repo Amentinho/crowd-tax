@@ -1,0 +1,20 @@
+# Trending predictor and token KPIs, declared BEFORE the first prediction
+# (8 December 2026). No fitting: a fixed rule, scored forward only.
+#
+# Predictor: each hour, among watched Solana-ecosystem coins with at least
+# min_volume_usd of 24h volume that are not on CoinGecko's trending list, score
+# = average of two percentile ranks: turnover (24h volume / market cap) and the
+# size of the 24h price change. The top picks are logged. A pick is a HIT if the
+# coin appears on the search trending list within horizon_hours. It is compared
+# with the share of ALL eligible coins that appeared in the same period; the
+# predictor is only useful if its hit rate is clearly above that. The price
+# horizon_hours later is logged too. Paper only; nothing is bought.
+#
+# KPIs are measurements with fixed warning levels. No level means "buy".
+min_volume_usd: 100000
+picks_per_hour: 10
+horizon_hours: 24
+warn_low_volume_usd: 100000
+warn_up_24h_pct: 100
+warn_down_24h_pct: -30
+warn_turnover: 1.0
