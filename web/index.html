@@ -19,6 +19,11 @@
   .ten { display: flex; gap: 8px; margin: 0 0 12px; }
   .ten i { width: 22px; height: 22px; border-radius: 50%; background: #3a3a44; }
   .ten i.live { background: var(--ok); }
+  form#walletform { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 10px; }
+  button.quiet { background: #26262e; color: var(--text); font-weight: 400; font-size: 13px; padding: 6px 10px; }
+  .token { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; background: var(--panel); padding: 12px 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
+  .token.high { border-left-color: var(--bad); } .token.note { border-left-color: var(--warn); } .token.none { border-left-color: var(--ok); }
+  .token ul { margin: 8px 0 0; padding-left: 18px; } .token li { margin-bottom: 4px; } .token li.high { color: var(--bad); }
   form#form { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 10px; }
   input { flex: 1 1 320px; min-width: 0; padding: 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; font: inherit; }
   button { padding: 12px 18px; border-radius: 10px; border: 0; background: var(--hot); color: var(--bg); font: 600 16px system-ui; cursor: pointer; }
@@ -74,6 +79,17 @@
     <p><button type="button" id="record">Record this check on Solana devnet</button></p>
     <p id="recorded" class="muted small" role="status"></p>
   </div>
+  <h2>Check what you already hold</h2>
+  <p class="muted">Can someone freeze it? Does it still trade? Could you sell it? Read only, on Solana mainnet: nothing to sign.</p>
+  <form id="walletform">
+    <input id="wallet" placeholder="Paste a wallet address" autocomplete="off" spellcheck="false" aria-label="Wallet address">
+    <button id="walletgo">Check wallet</button>
+  </form>
+  <p><button type="button" id="connect" class="quiet">Use my connected wallet</button></p>
+  <p id="walletstatus" role="status"></p>
+  <div id="holdings" aria-live="polite"></div>
+  <p class="muted small" id="walletnote" hidden></p>
+
   <p class="muted small" style="margin-top:28px">Evidence, not advice. It never says buy. <a href="https://amentinho.github.io/crowd-tax/">Scoreboard and track record</a> · <a href="https://amentinho.github.io/crowd-tax/tokens.html">Token monitor</a> · <a href="https://github.com/Amentinho/crowd-tax">Code and limitations</a> · Data provided by CoinGecko / GeckoTerminal.</p>
 </main>
 <dialog id="success" aria-labelledby="successtitle">
@@ -230,6 +246,65 @@ async function check(address) {
   }
   el("go").disabled = false;
 }
+// Wallet check: token names come from the chain, so everything is set as text.
+function node(tag, text, cls) {
+  const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n;
+}
+const money = x => x == null ? "n/a" : x < 1 ? "under $1" : usd(x);
+
+function tokenCard(t) {
+  const level = t.flags.some(f => f.level === "high") ? "high" : t.flags.length || t.not_checked.length ? "note" : "none";
+  const card = node("div", null, "token " + level);
+  const head = node("div");
+  const link = node("a", t.symbol || t.mint.slice(0, 6));
+  link.href = "https://www.geckoterminal.com/solana/tokens/" + encodeURIComponent(t.mint); link.target = "_blank"; link.rel = "noopener";
+  const stuck = t.flags.some(f => f.flag === "NO_EXIT_POOL" || f.flag === "HARD_TO_SELL");
+  head.append(node("strong"), node("span", ` ${money(t.value_usd)}${stuck ? " on paper" : ""}`, "muted"));
+  head.firstChild.append(link);
+  card.append(head);
+  const list = node("ul");
+  for (const f of t.flags) list.append(node("li", f.text, f.level));
+  if (t.not_checked.length) list.append(node("li", "Could not check: " + t.not_checked.join(", ") + ".", "muted"));
+  if (list.children.length) card.append(list);
+  else card.append(node("div", "No warning from these checks.", "muted small"));
+  return card;
+}
+
+async function checkWallet(address) {
+  el("wallet").value = address;
+  el("walletgo").disabled = true; el("holdings").replaceChildren(); el("walletnote").hidden = true;
+  el("walletstatus").textContent = "Reading the wallet… this can take a few seconds.";
+  try {
+    const r = await fetch("/api/wallet?address=" + encodeURIComponent(address));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    const n = d.with_serious_warnings;
+    el("walletstatus").textContent = d.tokens_checked
+      ? `${n} of ${d.tokens_checked} tokens checked ${n === 1 ? "has" : "have"} a serious warning.`
+      : "No token with a market price was found in this wallet.";
+    el("holdings").replaceChildren(...d.tokens.map(tokenCard));
+    const rest = d.tokens_held - d.tokens_checked;
+    el("walletnote").textContent = [
+      `SOL: ${d.sol.amount.toLocaleString("en-US", { maximumFractionDigits: 3 })} (${money(d.sol.value_usd)}).`,
+      rest ? `${rest} other tokens were not checked in full` + (d.without_price ? `, ${d.without_price} of them with no market price found.` : ".") : "",
+      "Values are market price times amount. Selling costs are rough estimates. No warning does not mean safe."
+    ].filter(Boolean).join(" ");
+    el("walletnote").hidden = false;
+  } catch (e) {
+    el("walletstatus").textContent = e.message || "The wallet check failed.";
+  }
+  el("walletgo").disabled = false;
+}
+el("walletform").addEventListener("submit", e => { e.preventDefault(); const a = el("wallet").value.trim(); if (a) checkWallet(a); });
+el("connect").addEventListener("click", async () => {
+  const wallet = wallets.find(w => w.features["standard:connect"]);
+  if (!wallet) { el("walletstatus").textContent = "No Solana wallet found in this browser. Paste an address instead."; return; }
+  try {
+    const { accounts } = await wallet.features["standard:connect"].connect();
+    checkWallet((accounts[0] || wallet.accounts[0]).address);
+  } catch (e) { el("walletstatus").textContent = "Not connected. Paste an address instead."; }
+});
+
 el("record").addEventListener("click", record);
 el("copy").addEventListener("click", () => navigator.clipboard.writeText(el("txid").textContent).then(() => { el("copy").textContent = "Copied"; }));
 el("form").addEventListener("submit", e => { e.preventDefault(); const a = el("address").value.trim(); if (a) check(a); });

@@ -5,10 +5,11 @@
 ## Try it (2 minutes, nothing to install)
 
 1. Open **https://crowd-tax.vercel.app** and click one of the example pools: you get a verdict, the warnings in plain words, and how pools that started like it did.
-2. Optional: with a devnet wallet, press **Record this check on Solana devnet**.
-3. See an agent's buy [**refused by our program on chain**](https://explorer.solana.com/tx/2BpRdi1km8TvqzVCYphTxmG3mboMGEk56TFcBtE6Mch5Le7odrgQpxhGy1HK21z3rvYYFRsu7AbzyTvhr6fuDMoe?cluster=devnet) (log line `guard: refused with code 1`).
-4. Read the **live scoreboard**, rebuilt every hour: https://amentinho.github.io/crowd-tax/ and press a **Verify** button there.
-5. From code: `curl "https://crowd-tax.vercel.app/api/check?address=<pool or token>"`. Agents can pay per check at `/api/paid`.
+2. Lower on the same page, paste any Solana wallet under **Check what you already hold** (read only, nothing to sign).
+3. Optional: with a devnet wallet, press **Record this check on Solana devnet**.
+4. See an agent's buy [**refused by our program on chain**](https://explorer.solana.com/tx/2BpRdi1km8TvqzVCYphTxmG3mboMGEk56TFcBtE6Mch5Le7odrgQpxhGy1HK21z3rvYYFRsu7AbzyTvhr6fuDMoe?cluster=devnet) (log line `guard: refused with code 1`).
+5. Read the **live scoreboard**, rebuilt every hour: https://amentinho.github.io/crowd-tax/ and press a **Verify** button there.
+6. From code: `curl "https://crowd-tax.vercel.app/api/check?address=<pool or token>"`. Agents can pay per check at `/api/paid`.
 
 ## What is in it
 
@@ -16,12 +17,26 @@
 |---|---|---|
 | Recorder | Hourly snapshot of Solana trending pools plus a matched control pool for each, then graded | `recorder/`, `grader/` |
 | Check | One answer from live CoinGecko data, our dataset and look-alike pools; says when it cannot tell | `agent/check.py`, `web/`, `api/`, MCP `agent/mcp_server.py` |
+| Wallet check (mainnet, read only) | Per holding: freeze, mint and Token-2022 powers read from Solana; trading, holder concentration and a rough selling cost from CoinGecko | `webapp/wallet.py`, `/api/wallet`, MCP `check_wallet` |
 | On Solana (devnet) | Pay per check, a guard program that rejects a buy on CAUTION, decisions anchored for verification | `program/`, `agent/buyer.py`, `agent/onchain.py` |
 | Studies | Rules written down before computing; failures reported | `config/`, `reports/` |
 
 Built for the Superteam x CoinGecko Long Tail hackathon, **AI Agents** track, from scratch from 4 December 2026. Data collection started the same day and runs on GitHub Actions.
 
 ![scoreboard](docs/img/scoreboard.png)
+
+## Wallet check: what could stop you getting out
+
+`curl "https://crowd-tax.vercel.app/api/wallet?address=<wallet>"`
+
+It reports facts about now, not a verdict on a token, and its limits matter:
+
+- Only the 10 holdings that look most sellable are checked in full; the answer says how many were left out.
+- The selling cost is a rough estimate that treats the active pools against SOL, USDC and USDT as one constant-product pool. It is not a quote.
+- Large legitimate tokens (USDC, for one) can be frozen and minted. The warning says what is possible, not that anyone will.
+- The 10 largest accounts can include exchanges and liquidity pools.
+- The thresholds (50% held by the top 10, 5% selling cost, $1,000 daily volume) are our own choice and have not been tested against later losses.
+- No warning does not mean safe.
 
 ## The agent
 
