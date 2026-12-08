@@ -1,0 +1,26 @@
+# Coin study, declared BEFORE it was computed (8 December 2026). Exploratory: a
+# few days of one market, and we had already seen the pool results.
+#
+# Arrivals: a coin newly appearing on CoinGecko's search trending list (all
+# chains; "solana" is the subset with a Solana address). Coins listed in the
+# first snapshot, or first seen after a recording gap over max_gap_hours, are
+# left out. Exit: first snapshot of an absence of at least exit_after_hours.
+#
+# Control: a Solana-ecosystem coin that never appeared on the list in our
+# record, with market cap within match_low..match_high times the trending
+# coin's market cap AT ARRIVAL, drawn with a fixed seed. Both are measured over
+# the same hours, and the headline is the paired difference. No match, no pair.
+#
+# Windows (hourly CoinGecko history): 24h, 6h, 1h before arrival; 1h, 6h, 24h,
+# 48h after; 1h, 6h, 24h after leaving. Two "if you had known" windows, the
+# ceiling for any predictor of trending: bought 24h before and sold 1h after
+# arrival; bought 6h before and sold 6h after. Before fees and slippage.
+# Groups: all, solana, large (market cap rank up to large_max_rank), smaller.
+# Nothing is reported for a window with fewer than min_group coins.
+max_gap_hours: 2
+exit_after_hours: 6
+match_low: 0.5
+match_high: 2
+seed: 11
+large_max_rank: 200
+min_group: 12
