@@ -44,6 +44,12 @@ For every pool that newly appears on the trending list it decides, using only pa
 
 Each decision is written once to `decisions/` and later scored against the 24h outcome. Decisions on snapshots that existed before the sentinel was first run are marked `backfilled`. They follow the same no-look-ahead rule but were not made live, and the scoreboard reports them separately. The decision rule is plain statistics, not a language model: the language model is the agent that calls the MCP tools.
 
+## Public checker and Solana Blink
+
+`web/` is one page: paste a pool or token address and get the same answer as `check_before_chase`. `api/check.py` serves it, and `api/action.py` is a [Solana Action](https://solana.com/docs/advanced/actions): it runs the check and returns an unsigned **devnet** transaction holding one memo (pool, time, stance) for the visitor's own wallet to sign. No funds move beyond the devnet fee, and nothing is signed on the server.
+
+Deploy: import the repository into Vercel and set one secret, `COINGECKO_API_KEY` (a paid key; for a demo key also set `COINGECKO_PLAN=demo`, with Déjà Vu then unavailable). Run locally with `pip install -r requirements.txt`, then `python webapp/dev.py`. Because the endpoints are public, they stop once the account has used 300,000 calls in the month (the recorder stops at 400,000), refuse if usage cannot be read, cache answers for 5 minutes and rate limit each instance.
+
 ## Déjà Vu: what happened to pools that started like this one?
 
 Given a Solana pool at least 24 hours old, `dejavu(pool_address)` (`dejavu/match.py`) finds the past pools whose first 24h or 72h looked most alike and reports what happened to them.

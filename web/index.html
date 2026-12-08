@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check before you chase</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #16161a; color: #e8e8ea; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 40px 20px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p, .muted { color: #a0a0a8; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0 10px; }
+  input { flex: 1 1 320px; padding: 12px; border-radius: 8px; border: 1px solid #3a3a42; background: #1f1f25; color: inherit; font: inherit; }
+  button { padding: 12px 18px; border-radius: 8px; border: 0; background: #f0764a; color: #16161a; font: 600 16px system-ui; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  #examples button { background: #26262e; color: #e8e8ea; font-weight: 400; font-size: 13px; padding: 6px 10px; margin: 0 6px 6px 0; }
+  #result { margin-top: 24px; border: 1px solid #3a3a42; border-radius: 12px; padding: 18px; }
+  #stance { font-size: 22px; font-weight: 700; margin: 0; }
+  .CAUTION { color: #ff6b5e; } .NO_RED_FLAGS { color: #e8e8ea; } .NO_EVIDENCE { color: #c9a94a; }
+  li { margin-bottom: 8px; overflow-wrap: anywhere; }
+  a { color: #7fb2ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Check before you chase</h1>
+  <p>Paste a Solana pool or token. You get what is known about it right now and what happened to pools like it. When the data cannot say, it says so.</p>
+  <form id="form">
+    <input id="address" placeholder="Pool or token address" autocomplete="off" spellcheck="false" aria-label="Pool or token address">
+    <button id="go">Check</button>
+  </form>
+  <div id="examples" class="muted"></div>
+  <div id="result" hidden>
+    <p id="stance"></p>
+    <p id="pool" class="muted"></p>
+    <ul id="reasons"></ul>
+    <details id="unknownbox" class="muted" hidden><summary id="unknowncount"></summary><ul id="unknown"></ul></details>
+    <p id="meaning" class="muted"></p>
+    <p><a id="blink" target="_blank" rel="noopener">Record this check from your wallet (Solana Blink, devnet)</a></p>
+  </div>
+  <p class="muted">Evidence, not advice. <a href="https://amentinho.github.io/crowd-tax/">Scoreboard and track record</a> · <a href="https://github.com/Amentinho/crowd-tax">Code and limitations</a> · Data provided by CoinGecko / GeckoTerminal.</p>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const meaning = {
+  CAUTION: "At least one warning sign. Read the reasons.",
+  NO_RED_FLAGS: "No warning sign found in what was checked. This is not a recommendation to buy.",
+  NO_EVIDENCE: "There is not enough data to say anything about this pool."
+};
+async function check(address) {
+  el("address").value = address;
+  el("go").disabled = true; el("result").hidden = false;
+  el("stance").className = ""; el("stance").textContent = "Checking…";
+  el("pool").textContent = el("meaning").textContent = ""; el("reasons").replaceChildren(); el("unknown").replaceChildren(); el("unknownbox").hidden = true; el("blink").hidden = true;
+  try {
+    const r = await fetch("/api/check?address=" + encodeURIComponent(address));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    el("stance").textContent = d.stance.replaceAll("_", " ");
+    el("stance").className = d.stance;
+    const usd = x => x == null ? "n/a" : "$" + Math.round(+x).toLocaleString("en-US");
+    el("pool").textContent = `${d.pool.pool_name} · liquidity ${usd(d.pool.reserve_in_usd)} · 24h volume ${usd(d.pool.volume_usd_h24)} · checked ${d.checked_at.slice(11, 16)} UTC`;
+    // plain reading first; what the data cannot judge is kept, folded away
+    let unjudged = 0;
+    for (const reason of d.reasons) {
+      const li = document.createElement("li");
+      li.textContent = reason.replace(/ \[(live:\d+|dataset)\]/g, "");
+      const unknown = reason.includes("not enough evidence") || reason.includes("need 15");
+      el(unknown ? "unknown" : "reasons").append(li); unjudged += unknown;
+    }
+    el("unknownbox").hidden = !unjudged;
+    el("unknowncount").textContent = `What the data cannot judge (${unjudged})`;
+    el("meaning").textContent = meaning[d.stance];
+    const action = `solana-action:${location.origin}/api/action?address=${d.address}`;
+    el("blink").href = "https://dial.to/?cluster=devnet&action=" + encodeURIComponent(action);
+    el("blink").hidden = false;
+  } catch (e) {
+    el("stance").textContent = e.message || "The check failed.";
+  }
+  el("go").disabled = false;
+}
+el("form").addEventListener("submit", e => { e.preventDefault(); const a = el("address").value.trim(); if (a) check(a); });
+fetch("https://amentinho.github.io/crowd-tax/exit_risk.json").then(r => r.json()).then(x => {
+  if (!x.rows.length) return;
+  el("examples").append("Try a young pool: ");
+  const rows = x.rows.filter((r, i) => x.rows.findIndex(o => o.pool_name === r.pool_name) === i);
+  for (const row of rows.slice(0, 2).concat(rows.slice(2).slice(-2))) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = row.pool_name;
+    b.onclick = () => check(row.pool_address); el("examples").append(b);
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>

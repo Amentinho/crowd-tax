@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "outputDirectory": "web",
+  "functions": {"api/*.py": {"maxDuration": 60, "excludeFiles": "data/20*/**"}},
+  "headers": [{"source": "/actions.json", "headers": [{"key": "Access-Control-Allow-Origin", "value": "*"}]}],
+  "ignoreCommand": "case $(date -u +%H) in 00|06|12|18) exit 1;; esac; git log -1 --pretty=%s | grep -qE '^(data|grades|dejavu):'"
+}
