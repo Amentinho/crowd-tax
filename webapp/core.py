@@ -60,17 +60,18 @@ def monthly_usage():
     return used
 
 
-def guard():
+def guard(recent=None, limit=MAX_CHECKS_PER_MINUTE):
+    recent = _recent if recent is None else recent
     now = time.time()
-    _recent[:] = [t for t in _recent if now - t < 60]
-    if len(_recent) >= MAX_CHECKS_PER_MINUTE:
+    recent[:] = [t for t in recent if now - t < 60]
+    if len(recent) >= limit:
         raise Refused(429, "Too many checks right now. Try again in a minute.")
     used = monthly_usage()
     if used is None:  # fail closed
         raise Refused(503, "The data budget cannot be read, so checks are paused.")
     if used >= PUBLIC_STOP:
         raise Refused(503, "The public checker has used its data budget for this month.")
-    _recent.append(now)
+    recent.append(now)
 
 
 def run_check(address):

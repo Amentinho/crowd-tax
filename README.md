@@ -17,7 +17,7 @@
 |---|---|---|
 | Recorder | Hourly snapshot of Solana trending pools plus a matched control pool for each, then graded | `recorder/`, `grader/` |
 | Check | One answer from live CoinGecko data, our dataset and look-alike pools; says when it cannot tell | `agent/check.py`, `web/`, `api/`, MCP `agent/mcp_server.py` |
-| Wallet check (mainnet, read only) | Per holding: freeze, mint and Token-2022 powers read from Solana; trading, holder concentration and a rough selling cost from CoinGecko | `webapp/wallet.py`, `/api/wallet`, MCP `check_wallet` |
+| Wallet check (mainnet, read only) | Per holding: freeze, mint and Token-2022 powers read from Solana; trading and holder concentration from CoinGecko; a live Jupiter selling quote | `webapp/wallet.py`, `/api/wallet`, MCP `check_wallet` |
 | On Solana (devnet) | Pay per check, a guard program that rejects a buy on CAUTION, decisions anchored for verification | `program/`, `agent/buyer.py`, `agent/onchain.py` |
 | Studies | Rules written down before computing; failures reported | `config/`, `reports/` |
 
@@ -31,9 +31,9 @@ Built for the Superteam x CoinGecko Long Tail hackathon, **AI Agents** track, fr
 
 It reports facts about now, not a verdict on a token, and its limits matter:
 
-- Only the 10 holdings that look most sellable are checked in full; the answer says how many were left out.
-- The selling cost is a rough estimate that treats the active pools against SOL, USDC and USDT as one constant-product pool. It is not a quote.
-- Large legitimate tokens (USDC, for one) can be frozen and minted. The warning says what is possible, not that anyone will.
+- Every fungible token is checked, 10 priced ones per request (`next_offset` gives the rest), up to 600 per wallet. NFTs are not checked.
+- What selling would pay is a live Jupiter quote for the whole holding, so it moves with the market. If Jupiter does not answer, it is a rough estimate from CoinGecko pool liquidity, and says so.
+- Large legitimate tokens (USDC, for one) can be frozen and minted. The warning says what is possible, not that anyone will; for regulated stablecoins it is shown as a note.
 - The 10 largest accounts can include exchanges and liquidity pools.
 - The thresholds (50% held by the top 10, 5% selling cost, $1,000 daily volume) are our own choice and have not been tested against later losses.
 - No warning does not mean safe.

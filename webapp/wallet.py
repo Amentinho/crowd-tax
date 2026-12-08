@@ -2,7 +2,12 @@
 
 Read only: it needs a public address, never a signature. Holdings and token
 powers (freeze, mint, Token-2022 extensions) are read from Solana mainnet;
-price, trading, liquidity and holder concentration come from CoinGecko.
+price, trading, liquidity and holder concentration come from CoinGecko; what
+selling would pay is a live Jupiter quote, with an estimate from CoinGecko pool
+liquidity when Jupiter does not answer.
+
+Every fungible token is checked, a page at a time so a large wallet neither
+times out nor drains the data budget in one request.
 
 It reports what is possible and what is measured now. It does not say a token
 is a scam, safe, or worth buying: large stablecoins can be frozen and minted.
@@ -23,15 +28,22 @@ SOL = "So11111111111111111111111111111111111111112"
 EXIT_QUOTES = {SOL, "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
                "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"}
 
-MAX_PRICED = 150            # token accounts looked up for a price
-MAX_DETAILED = 10           # tokens checked in full (2 CoinGecko calls each)
+USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+# Regulated stablecoins: their issuers hold these powers openly.
+ISSUED = {USDC, "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo"}
+JUPITER = "https://lite-api.jup.ag/swap/v1/quote"
+NO_ROUTE = {"TOKEN_NOT_TRADABLE", "COULD_NOT_FIND_ANY_ROUTE", "NO_ROUTES_FOUND"}
+
+MAX_TOKENS = 600            # bound on one wallet (20 price calls)
+PAGE = 10                   # priced tokens checked in full per request
 MIN_POOL_VOLUME = 1000      # USD in 24h for a pool to count as active
 MAX_TOP10_PCT = 50
 MAX_SELL_IMPACT = 0.05
 TOKEN_CACHE_SECONDS = 3600
-MAX_WALLETS_PER_MINUTE = 4  # per server instance
+MAX_PAGES_PER_MINUTE = 30   # per server instance
 
-_wallets, _tokens, _recent = {}, {}, []
+_wallets, _pages, _tokens, _recent = {}, {}, {}, []
 
 
 def rpc(method, params):
@@ -73,8 +85,9 @@ def holdings(owner):
             ui = number(amount.get("uiAmountString")) or 0
             if ui <= 0 or (amount["decimals"] == 0 and ui == 1):  # empty, or an NFT
                 continue
-            held = out.setdefault(info["mint"], {"amount": 0.0, "frozen": False})
+            held = out.setdefault(info["mint"], {"amount": 0.0, "raw": 0, "frozen": False})
             held["amount"] += ui
+            held["raw"] += int(amount.get("amount") or 0)
             held["frozen"] = held["frozen"] or info.get("state") == "frozen"
     return out
 
@@ -90,30 +103,58 @@ def markets(mints):
 
 
 def onchain_powers(mints):
-    """{mint: parsed mint info} read from Solana."""
-    result = rpc("getMultipleAccounts", [mints, {"encoding": "jsonParsed"}])
+    """{mint: parsed mint info} read from Solana, 100 per call."""
     out = {}
-    for mint, account in zip(mints, result["value"]):
-        data = (account or {}).get("data")
-        if isinstance(data, dict):
-            out[mint] = data["parsed"]["info"]
+    for i in range(0, len(mints), 100):
+        batch = mints[i:i + 100]
+        result = rpc("getMultipleAccounts", [batch, {"encoding": "jsonParsed"}])
+        for mint, account in zip(batch, result["value"]):
+            data = (account or {}).get("data")
+            if isinstance(data, dict):
+                out[mint] = data["parsed"]["info"]
     return out
 
 
-def token_detail(mint):
-    """CoinGecko's holder data and pools of one token, cached."""
-    hit = _tokens.get(mint)
+def jupiter_quote(mint, raw):
+    """USD (as USDC) a sale of everything would pay now. ("ok", usd),
+    ("no_route", None) or ("unavailable", None)."""
+    import requests
+    for attempt in (0, 1):
+        try:
+            r = requests.get(JUPITER, timeout=10, params={"inputMint": mint, "outputMint": USDC, "amount": raw})
+            body = r.json()
+        except (requests.RequestException, ValueError):
+            return "unavailable", None
+        if r.status_code == 200 and body.get("outAmount"):
+            return "ok", int(body["outAmount"]) / 1e6
+        if body.get("errorCode") in NO_ROUTE:
+            return "no_route", None
+        if r.status_code != 429 or attempt:
+            break
+        time.sleep(1.5)
+    return "unavailable", None
+
+
+def cached(key, fetch):
+    hit = _tokens.get(key)
     if hit and time.time() - hit[0] < TOKEN_CACHE_SECONDS:
         return hit[1]
-    info = coingecko("/tokens/%s/info" % mint)
-    pools = coingecko("/tokens/%s/pools?page=1" % mint)
-    detail = {"info": ((info or {}).get("data") or {}).get("attributes"),
-              "pools": (pools or {}).get("data")}
-    if detail["info"] is not None and detail["pools"] is not None:
-        if len(_tokens) > 500:
+    value = fetch()
+    if value is not None:
+        if len(_tokens) > 2000:
             _tokens.clear()
-        _tokens[mint] = (time.time(), detail)
-    return detail
+        _tokens[key] = (time.time(), value)
+    return value
+
+
+def token_info(mint):
+    body = cached(("info", mint), lambda: coingecko("/tokens/%s/info" % mint))
+    return ((body or {}).get("data") or {}).get("attributes")
+
+
+def token_pools(mint):
+    body = cached(("pools", mint), lambda: coingecko("/tokens/%s/pools?page=1" % mint))
+    return (body or {}).get("data")
 
 
 def exit_liquidity(mint, pools):
@@ -136,10 +177,9 @@ def sell_impact(value, liquidity):
     return value / (liquidity / 2 + value)
 
 
-def findings(mint, held, value, market, mint_info, detail):
-    """Warnings ("high" can stop you selling or take value; "note" is context)
-    and the list of things that could not be checked."""
-    flags, unknown = [], []
+def power_flags(mint, held, mint_info):
+    """Warnings from the chain itself, and what could not be read."""
+    flags, issued = [], mint in ISSUED
 
     def flag(code, level, text):
         flags.append({"flag": code, "level": level, "text": text})
@@ -147,59 +187,98 @@ def findings(mint, held, value, market, mint_info, detail):
     if held.get("frozen"):
         flag("FROZEN", "high", "Your tokens are frozen right now.")
     if mint_info is None:
-        unknown.append("token powers on Solana")
-    else:
-        if mint_info.get("freezeAuthority"):
-            flag("CAN_FREEZE", "high", "Someone can freeze your tokens.")
-        if mint_info.get("mintAuthority"):
-            flag("CAN_MINT", "note", "More can be created, which dilutes yours.")
-        for ext in mint_info.get("extensions") or []:
-            name, state = ext.get("extension"), ext.get("state") or {}
-            if name == "permanentDelegate" and state.get("delegate"):
-                flag("CAN_TAKE", "high", "Someone can move or destroy your tokens.")
-            if name == "transferFeeConfig":
-                fee = (state.get("newerTransferFee") or {}).get("transferFeeBasisPoints") or 0
-                if fee:
-                    flag("TRANSFER_FEE", "high", "Every transfer pays a %.2f%% fee." % (fee / 100))
-            if name == "transferHook" and state.get("programId"):
-                flag("TRANSFER_HOOK", "note", "A program runs on every transfer and could block it.")
+        return flags, ["token powers on Solana"]
+    usual = " Usual for a regulated stablecoin."
+    if mint_info.get("freezeAuthority"):
+        flag("CAN_FREEZE", "note" if issued else "high",
+             "Its issuer can freeze it." + usual if issued else "Someone can freeze your tokens.")
+    if mint_info.get("mintAuthority"):
+        flag("CAN_MINT", "note",
+             "Its issuer can create more." + usual if issued else "More can be created, which dilutes yours.")
+    for ext in mint_info.get("extensions") or []:
+        name, state = ext.get("extension"), ext.get("state") or {}
+        if name == "permanentDelegate" and state.get("delegate"):
+            flag("CAN_TAKE", "note" if issued else "high",
+                 "Its issuer can move or destroy it." + usual if issued
+                 else "Someone can move or destroy your tokens.")
+        if name == "transferFeeConfig":
+            fee = (state.get("newerTransferFee") or {}).get("transferFeeBasisPoints") or 0
+            if fee:
+                flag("TRANSFER_FEE", "high", "Every transfer pays a %.2f%% fee." % (fee / 100))
+        if name == "transferHook" and state.get("programId"):
+            flag("TRANSFER_HOOK", "note", "A program runs on every transfer and could block it.")
+    return flags, []
 
-    info = detail.get("info")
-    if info is None:
-        unknown.append("holders")
-    else:
+
+def selling(mint, held, value):
+    """(flags, what selling would pay, where the figure comes from, unchecked)."""
+    if mint == USDC:
+        return [], None, None, []
+    status, pays = jupiter_quote(mint, held["raw"])
+    if status == "no_route":
+        return [{"flag": "NO_EXIT", "level": "high",
+                 "text": "Jupiter finds no way to sell it."}], None, "jupiter", []
+    source = "jupiter"
+    if status == "unavailable":
+        pools = token_pools(mint)
+        if pools is None:
+            return [], None, None, ["selling cost"]
+        impact = sell_impact(value, exit_liquidity(mint, pools))
+        if impact is None:
+            return [{"flag": "NO_EXIT", "level": "high",
+                     "text": "No active pool against SOL, USDC or USDT was found."}], None, "estimate", []
+        pays, source = value * (1 - impact), "estimate"
+    lost = 1 - pays / value if value else 0
+    flags = []
+    if lost > MAX_SELL_IMPACT and value >= 1:
+        flags.append({"flag": "HARD_TO_SELL", "level": "high",
+                      "text": "Selling all of it now would pay about %.0f%% less than its shown value%s."
+                              % (lost * 100, "" if source == "jupiter" else " (estimate)")})
+    return flags, pays, source, []
+
+
+def check_token(mint, held, value, market, mint_info):
+    """One priced token."""
+    flags, unknown = power_flags(mint, held, mint_info)
+    info = token_info(mint)
+    top10 = None
+    if info is not None:
         if info.get("is_honeypot") in (True, "yes"):
-            flag("HONEYPOT", "high", "CoinGecko marks it as a honeypot: buyers may be unable to sell.")
+            flags.append({"flag": "HONEYPOT", "level": "high",
+                          "text": "CoinGecko marks it as a honeypot: buyers may be unable to sell."})
         top10 = number(((info.get("holders") or {}).get("distribution_percentage") or {}).get("top_10"))
-        if top10 is None:
-            unknown.append("holders")
-        elif top10 > MAX_TOP10_PCT:
-            flag("CONCENTRATED", "note",
-                 "The 10 largest accounts hold %.0f%% (this can include exchanges and pools)." % top10)
-
-    volume = number(((market or {}).get("volume_usd") or {}).get("h24"))
+    if top10 is None:
+        unknown.append("holders")
+    elif top10 > MAX_TOP10_PCT and mint not in ISSUED:
+        flags.append({"flag": "CONCENTRATED", "level": "note",
+                      "text": "The 10 largest accounts hold %.0f%% (this can include exchanges and pools)." % top10})
+    volume = number((market.get("volume_usd") or {}).get("h24"))
     if volume is not None and volume < MIN_POOL_VOLUME:
-        flag("NO_TRADES", "high", "Only $%.0f traded in the last 24 hours." % volume)
-
-    liquidity = impact = None
-    if detail.get("pools") is None:
-        unknown.append("selling cost")
-    elif mint not in EXIT_QUOTES:
-        liquidity = exit_liquidity(mint, detail["pools"])
-        impact = sell_impact(value, liquidity)
-        if not liquidity:
-            flag("NO_EXIT_POOL", "high", "No active pool against SOL, USDC or USDT was found.")
-        elif impact is not None and impact > MAX_SELL_IMPACT:
-            flag("HARD_TO_SELL", "high",
-                 "Selling all of it at once could lose about %.0f%% to price movement." % (impact * 100))
-    return flags, unknown, liquidity, impact
+        flags.append({"flag": "NO_TRADES", "level": "high",
+                      "text": "Only $%.0f traded in the last 24 hours." % volume})
+    sell_flags, pays, source, unsold = selling(mint, held, value)
+    return {"mint": mint, "symbol": market.get("symbol"), "name": market.get("name"),
+            "amount": held["amount"], "value_usd": round(value, 2),
+            "sell_pays_usd": None if pays is None else round(pays, 2), "sell_source": source,
+            "flags": flags + sell_flags, "not_checked": unknown + unsold}
 
 
-def assess(owner):
-    """The whole wallet answer. No budget guard: callers add their own."""
+def unpriced_token(mint, held, mint_info):
+    flags, unknown = power_flags(mint, held, mint_info)
+    flags.append({"flag": "NO_MARKET", "level": "high", "text": "CoinGecko has no price or market for it."})
+    return {"mint": mint, "symbol": None, "name": None, "amount": held["amount"], "value_usd": None,
+            "sell_pays_usd": None, "sell_source": None, "flags": flags,
+            "not_checked": unknown + ["holders", "selling cost"]}
+
+
+def overview(owner):
+    """Holdings and prices, shared by every page of one wallet (cached)."""
+    hit = _wallets.get(owner)
+    if hit and time.time() - hit[0] < core.CACHE_SECONDS:
+        return hit[1]
     held = holdings(owner)
     sol = rpc("getBalance", [owner])["value"] / 1e9
-    mints = list(held)[:MAX_PRICED]
+    mints = sorted(held)[:MAX_TOKENS]
     market = markets([SOL] + [m for m in mints if m != SOL])
 
     def value_of(mint):
@@ -211,54 +290,65 @@ def assess(owner):
         liquidity = number((market.get(mint) or {}).get("total_reserve_in_usd")) or 0
         return min(value_of(mint) or 0, liquidity)
 
-    priced = [m for m in mints if value_of(m) is not None]
-    chosen = sorted(priced, key=sellable, reverse=True)[:MAX_DETAILED]
-    powers = onchain_powers(chosen) if chosen else {}
-    tokens = []
-    for mint in chosen:
-        value = value_of(mint)
-        flags, unknown, liquidity, impact = findings(
-            mint, held[mint], value, market[mint], powers.get(mint), token_detail(mint))
-        tokens.append({"mint": mint, "symbol": market[mint].get("symbol"), "name": market[mint].get("name"),
-                       "amount": held[mint]["amount"], "value_usd": round(value, 2),
-                       "exit_liquidity_usd": None if liquidity is None else round(liquidity),
-                       "sell_impact": None if impact is None else round(impact, 4),
-                       "flags": flags, "not_checked": unknown})
-    tokens.sort(key=lambda t: (not any(f["level"] == "high" for f in t["flags"]), -t["value_usd"]))
+    values = {m: value_of(m) for m in mints}
+    priced = sorted((m for m in mints if values[m] is not None), key=lambda m: (-sellable(m), m))
     sol_price = number((market.get(SOL) or {}).get("price_usd"))
+    out = {"held": held, "market": market, "values": values, "priced": priced,
+           "unpriced": [m for m in mints if values[m] is None],
+           "sol": {"amount": sol, "value_usd": None if sol_price is None else round(sol * sol_price, 2)}}
+    if len(_wallets) > 100:
+        _wallets.clear()
+    _wallets[owner] = (time.time(), out)
+    return out
+
+
+def assess(owner, offset=0):
+    """One page of the wallet answer. No budget guard: callers add their own.
+
+    The first page also lists every token without a market price (those need no
+    further CoinGecko calls)."""
+    from concurrent.futures import ThreadPoolExecutor
+    w = overview(owner)
+    chosen = w["priced"][offset:offset + PAGE]
+    unpriced = w["unpriced"] if offset == 0 else []
+    powers = onchain_powers(chosen + unpriced) if chosen or unpriced else {}
+    with ThreadPoolExecutor(4) as pool:
+        tokens = list(pool.map(lambda m: check_token(
+            m, w["held"][m], w["values"][m], w["market"][m], powers.get(m)), chosen))
+    tokens += [unpriced_token(m, w["held"][m], powers.get(m)) for m in unpriced]
+    following = offset + PAGE
     return {"wallet": owner,
-            "sol": {"amount": sol, "value_usd": None if sol_price is None else round(sol * sol_price, 2)},
+            "sol": w["sol"],
             "tokens": tokens,
-            "tokens_held": len(held),
-            "tokens_checked": len(tokens),
-            "without_price": len(mints) - len(priced),
-            "not_looked_up": len(held) - len(mints),
-            "with_serious_warnings": sum(any(f["level"] == "high" for f in t["flags"]) for t in tokens),
+            "tokens_held": len(w["held"]),
+            "priced": len(w["priced"]),
+            "without_price": len(w["unpriced"]),
+            "over_limit": max(0, len(w["held"]) - MAX_TOKENS),
+            "next_offset": following if following < len(w["priced"]) else None,
             "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "note": "Facts about now, not advice. No warning does not mean safe.",
-            "attribution": "Data provided by CoinGecko / GeckoTerminal"}
+            "attribution": "Data provided by CoinGecko / GeckoTerminal; selling quotes by Jupiter"}
 
 
-def checked(address):
-    """Public, budget-guarded, cached answer."""
+def checked(address, offset="0"):
+    """Public, budget-guarded, cached page."""
     address = core.valid_address(address)
-    hit = _wallets.get(address)
+    offset = str(offset or "0")
+    if not offset.isdigit() or int(offset) > MAX_TOKENS or int(offset) % PAGE:
+        raise core.Refused(400, "Bad offset.")
+    key = (address, int(offset))
+    hit = _pages.get(key)
     if hit and time.time() - hit[0] < core.CACHE_SECONDS:
         return hit[1]
-    now = time.time()
-    _recent[:] = [t for t in _recent if now - t < 60]
-    if len(_recent) >= MAX_WALLETS_PER_MINUTE:
-        raise core.Refused(429, "Too many wallet checks right now. Try again in a minute.")
-    core.guard()
-    _recent.append(now)
+    core.guard(_recent, MAX_PAGES_PER_MINUTE)
     try:
-        out = assess(address)
+        out = assess(address, int(offset))
     except core.Refused:
         raise
     except Exception as e:
         print("wallet check failed: %s" % type(e).__name__)
         raise core.Refused(502, "The wallet check failed. Try again shortly.")
-    if len(_wallets) > 100:
-        _wallets.clear()
-    _wallets[address] = (time.time(), out)
+    if len(_pages) > 200:
+        _pages.clear()
+    _pages[key] = (time.time(), out)
     return out

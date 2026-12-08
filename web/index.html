@@ -22,6 +22,7 @@
   form#walletform { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 10px; }
   button.quiet { background: #26262e; color: var(--text); font-weight: 400; font-size: 13px; padding: 6px 10px; }
   .token { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; background: var(--panel); padding: 12px 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
+  details summary { cursor: pointer; margin: 10px 0; }
   .token.high { border-left-color: var(--bad); } .token.note { border-left-color: var(--warn); } .token.none { border-left-color: var(--ok); }
   .token ul { margin: 8px 0 0; padding-left: 18px; } .token li { margin-bottom: 4px; } .token li.high { color: var(--bad); }
   form#form { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 10px; }
@@ -85,7 +86,7 @@
     <input id="wallet" placeholder="Paste a wallet address" autocomplete="off" spellcheck="false" aria-label="Wallet address">
     <button id="walletgo">Check wallet</button>
   </form>
-  <p><button type="button" id="connect" class="quiet">Use my connected wallet</button></p>
+  <p><button type="button" id="connect" class="quiet">Use my connected wallet</button> <button type="button" id="example" class="quiet">Try an example public wallet</button></p>
   <p id="walletstatus" role="status"></p>
   <div id="holdings" aria-live="polite"></div>
   <p class="muted small" id="walletnote" hidden></p>
@@ -256,45 +257,70 @@ function tokenCard(t) {
   const level = t.flags.some(f => f.level === "high") ? "high" : t.flags.length || t.not_checked.length ? "note" : "none";
   const card = node("div", null, "token " + level);
   const head = node("div");
-  const link = node("a", t.symbol || t.mint.slice(0, 6));
+  const link = node("a", t.symbol || t.mint.slice(0, 4) + "…" + t.mint.slice(-4));
   link.href = "https://www.geckoterminal.com/solana/tokens/" + encodeURIComponent(t.mint); link.target = "_blank"; link.rel = "noopener";
-  const stuck = t.flags.some(f => f.flag === "NO_EXIT_POOL" || f.flag === "HARD_TO_SELL");
-  head.append(node("strong"), node("span", ` ${money(t.value_usd)}${stuck ? " on paper" : ""}`, "muted"));
+  const stuck = t.flags.some(f => f.flag === "NO_EXIT" || f.flag === "HARD_TO_SELL");
+  head.append(node("strong"), node("span", t.value_usd == null ? " no price" : ` ${money(t.value_usd)}${stuck ? " on paper" : ""}`, "muted"));
   head.firstChild.append(link);
   card.append(head);
+  if (t.sell_pays_usd != null) card.append(node("div",
+    `Selling it all now would pay ${t.sell_pays_usd < 1 ? "" : "about "}${money(t.sell_pays_usd)} (${t.sell_source === "jupiter" ? "Jupiter quote" : "estimate"}).`, "muted small"));
   const list = node("ul");
   for (const f of t.flags) list.append(node("li", f.text, f.level));
-  if (t.not_checked.length) list.append(node("li", "Could not check: " + t.not_checked.join(", ") + ".", "muted"));
+  const missing = t.flags.some(f => f.flag === "NO_MARKET") ? [] : t.not_checked;
+  if (missing.length) list.append(node("li", "Could not check: " + missing.join(", ") + ".", "muted"));
   if (list.children.length) card.append(list);
   else card.append(node("div", "No warning from these checks.", "muted small"));
   return card;
 }
 
+let walletRun = 0;
 async function checkWallet(address) {
+  const run = ++walletRun;
   el("wallet").value = address;
-  el("walletgo").disabled = true; el("holdings").replaceChildren(); el("walletnote").hidden = true;
+  el("holdings").replaceChildren(); el("walletnote").hidden = true;
   el("walletstatus").textContent = "Reading the wallet… this can take a few seconds.";
+  const serious = node("div"), rest = node("div"), unpriced = node("details"), summary = node("summary");
+  unpriced.append(summary); unpriced.hidden = true;
+  el("holdings").append(serious, rest, unpriced);
+  let offset = 0, checked = 0, flagged = 0, waits = 0;
   try {
-    const r = await fetch("/api/wallet?address=" + encodeURIComponent(address));
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error);
-    const n = d.with_serious_warnings;
-    el("walletstatus").textContent = d.tokens_checked
-      ? `${n} of ${d.tokens_checked} tokens checked ${n === 1 ? "has" : "have"} a serious warning.`
-      : "No token with a market price was found in this wallet.";
-    el("holdings").replaceChildren(...d.tokens.map(tokenCard));
-    const rest = d.tokens_held - d.tokens_checked;
-    el("walletnote").textContent = [
-      `SOL: ${d.sol.amount.toLocaleString("en-US", { maximumFractionDigits: 3 })} (${money(d.sol.value_usd)}).`,
-      rest ? `${rest} other tokens were not checked in full` + (d.without_price ? `, ${d.without_price} of them with no market price found.` : ".") : "",
-      "Values are market price times amount. Selling costs are rough estimates. No warning does not mean safe."
-    ].filter(Boolean).join(" ");
-    el("walletnote").hidden = false;
+    while (offset != null) {
+      const r = await fetch(`/api/wallet?address=${encodeURIComponent(address)}&offset=${offset}`);
+      const d = await r.json();
+      if (run !== walletRun) return;
+      if (r.status === 429 && waits++ < 10) {
+        el("walletstatus").textContent = "Pausing a moment to stay within the data budget…";
+        await new Promise(done => setTimeout(done, 15000));
+        continue;
+      }
+      if (!r.ok) throw new Error(d.error);
+      for (const t of d.tokens) {
+        const bad = t.flags.some(f => f.level === "high");
+        if (t.value_usd == null) { unpriced.append(tokenCard(t)); unpriced.hidden = false; continue; }
+        checked++; flagged += bad;
+        const card = tokenCard(t); card.dataset.value = t.value_usd;
+        (bad ? serious : rest).append(card);
+      }
+      for (const box of [serious, rest]) box.append(...[...box.children].sort((a, b) => b.dataset.value - a.dataset.value));
+      offset = d.next_offset;
+      summary.textContent = `${d.without_price} tokens with no market price`;
+      el("walletstatus").textContent = !d.tokens_held ? "This wallet holds no tokens."
+        : `${flagged} of ${checked} priced tokens ${flagged === 1 ? "has" : "have"} a serious warning` +
+          (offset != null ? `. Still checking, ${d.priced - checked} to go…` : ".") +
+          (d.without_price ? ` ${d.without_price} more have no market price.` : "");
+      el("walletnote").textContent = [
+        `SOL: ${d.sol.amount.toLocaleString("en-US", { maximumFractionDigits: 3 })} (${money(d.sol.value_usd)}). NFTs are not checked.`,
+        d.over_limit ? `${d.over_limit} tokens are beyond the limit of one check.` : "",
+        "Values are market price times amount. Selling quotes move with the market. No warning does not mean safe."
+      ].filter(Boolean).join(" ");
+      el("walletnote").hidden = false;
+    }
   } catch (e) {
-    el("walletstatus").textContent = e.message || "The wallet check failed.";
+    if (run === walletRun) el("walletstatus").textContent = (e.message || "The wallet check failed.") + (checked ? ` ${checked} tokens were checked before it stopped.` : "");
   }
-  el("walletgo").disabled = false;
 }
+el("example").addEventListener("click", () => checkWallet("ERo5RiMfU5GcuWwmikUr6ZpcCGy79nmMrpmTak6DmDQG"));
 el("walletform").addEventListener("submit", e => { e.preventDefault(); const a = el("wallet").value.trim(); if (a) checkWallet(a); });
 el("connect").addEventListener("click", async () => {
   const wallet = wallets.find(w => w.features["standard:connect"]);

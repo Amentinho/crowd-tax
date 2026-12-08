@@ -7,7 +7,7 @@ Five beats: the problem, your own wallet, the chain saying no, proof you can che
 - Tabs, in this order: https://crowd-tax.vercel.app, the scoreboard https://amentinho.github.io/crowd-tax/, and one **"refused on chain"** transaction from "The agent that pays for its checks", scrolled to the program log.
 - Use an **empty devnet test wallet**. Record one check beforehand so the wallet is already connected.
 - On the checker, try the example pools and pick one that shows CAUTION and has the 30 dots.
-- On the checker, paste `ERo5RiMfU5GcuWwmikUr6ZpcCGy79nmMrpmTak6DmDQG` under **Check what you already hold** and see that the first token still shows a large value "on paper" with no pool to sell into. Call it "a public wallet"; do not name an owner. Never film your own wallet.
+- On the checker, press **Try an example public wallet** under **Check what you already hold** and see that the first token still shows a large value "on paper" with no way to sell it. Call it "a public wallet"; do not name an owner. Never film your own wallet.
 - On the scoreboard, press one "Verify" button and wait for "✓ match".
 - Read the numbers in [square brackets] off the page that day and fill them in. Choose the exit-risk sentence that is true.
 - Keep keys off screen: never show `.env`, `~/.config/crowd-tax/` or a terminal where a key was typed. Upload to YouTube, Loom or X as "anyone with the link".
@@ -31,9 +31,9 @@ Say **one** of these:
 
 **0:35 – 1:05 What you already hold** (checker, wallet check)
 
-Paste the address, press **Check wallet**.
+Press **Try an example public wallet**.
 
-> "And what you already own? This is a public wallet on Solana mainnet, read only. This token shows [value] on paper. But every transfer pays [N] percent, nothing traded today, and there is no pool to sell it into. Freeze and mint powers come from the chain; trading and holders from CoinGecko."
+> "And what you already own? This is a public wallet on Solana mainnet, read only. This token shows [value] on paper. But every transfer pays [N] percent, nothing traded today, and there is no way to sell it. Freeze and mint powers come from the chain; trading and holders from CoinGecko, selling quotes from Jupiter."
 
 Read the figures off the card. If they changed, say what the card says.
 

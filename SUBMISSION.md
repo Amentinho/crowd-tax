@@ -15,11 +15,11 @@ Before a person or a bot chases a Solana pool, crowd-tax says what is known abou
 Traders and trading bots all see the same trending list. In our random sample of new Solana pools, about 9 in 10 did not trade at all on their second day. Busy pools do far better, so the question is about the specific pool, at the moment of buying.
 
 ## How we used CoinGecko
-CoinGecko is the product's only market data.
+CoinGecko is the product's market data (the one addition: Jupiter quotes in the wallet check).
 - **Trending pools** (top 60) and trending coins, recorded every hour since 4 December.
 - **Megafilter** to pick a matched control pool for each trending pool (similar liquidity and age), so a trending pool is compared with a similar one that was not trending; and to draw a random cohort of new pools.
 - **OHLCV** (minute and hourly) to grade what each pool did afterwards, to find look-alike pools from their first day, and to follow pools before, during and after trending.
-- **Token info and token pools** for the wallet check: holder concentration, active pools to sell into, and a rough selling cost.
+- **Token info and token pools** for the wallet check: holder concentration, price and trading for every holding, and active pools to estimate a selling cost when a quote is unavailable.
 - **Coin markets and trending coins** to follow the top 1,000 Solana coins every hour: a study of prices around trending (no clear difference yet, too few cases), a public token monitor with warnings, and a trending predictor whose picks are logged and scored against chance.
 - **Pool and token endpoints** for the live check; **top gainers and losers** recorded alongside; **/key** to keep the public service inside the plan's budget.
 
@@ -27,7 +27,7 @@ Rules for each study are committed before it is computed, and results that did n
 
 ## How we used Solana
 The wallet check reads **mainnet** and signs nothing. Everything that writes is on **devnet**.
-- **Wallet check:** token holdings, freeze and mint authorities and Token-2022 extensions (permanent delegate, transfer fee, transfer hook) read from the chain.
+- **Wallet check:** token holdings, freeze and mint authorities and Token-2022 extensions (permanent delegate, transfer fee, transfer hook) read from the chain, and a live Jupiter quote for what selling each holding would pay.
 - **A program** (`program/`, deployed at `3ikq7bktHGPBhWs7bzaYAg8Gjs7s8rdctTuS1FdzHqoM`): a publisher writes a verdict per pool; a guard instruction placed before a swap fails the transaction on CAUTION or on a missing or stale verdict.
 - **Pay per check:** an agent gets "payment required", pays in SOL, and receives the full evidence.
 - **An agent** that does both every hour, then settles its positions on chain. Refused buys are visible as failed transactions.
@@ -39,7 +39,7 @@ The wallet check reads **mainnet** and signs nothing. Everything that writes is 
 It does not predict winners. It measures what happens, says "not enough data" when that is the truth, and makes the warning enforceable: a swap can be built so that it cannot go through against it.
 
 ## What it is not
-Not proof of profit. Transactions are devnet only; the payment, publisher and counterparty wallets are ours. About one week of data, with no holder or liquidity history: the studies and the look-alike signal do not use holders. The wallet check shows today's facts, checks at most 10 holdings in full, and its thresholds are our own, untested against later losses. The look-alike signal is only shown for pools 24 to 48 hours old [update with the fresh-pool test result].
+Not proof of profit. Transactions are devnet only; the payment, publisher and counterparty wallets are ours. About one week of data, with no holder or liquidity history: the studies and the look-alike signal do not use holders. The wallet check shows today's facts, and its thresholds are our own, untested against later losses. The look-alike signal is only shown for pools 24 to 48 hours old [update with the fresh-pool test result].
 
 ## Built during the hackathon
 From an empty repository on 4 December 2026; the commit history shows each step.

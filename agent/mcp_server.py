@@ -45,10 +45,12 @@ TOOLS = [
     {"name": "check_wallet",
      "description": "Read-only check of what a Solana mainnet wallet holds and what could stop "
                     "it getting out: freeze and mint powers, holder concentration, whether it "
-                    "still trades, and a rough cost of selling. Facts, never advice.",
+                    "still trades, and what a Jupiter quote would pay for it. Every token, 10 per call. Facts, never advice.",
      "inputSchema": {"type": "object", "required": ["address"],
                      "properties": {"address": {"type": "string",
-                                                "description": "Solana wallet address"}}}},
+                                                "description": "Solana wallet address"},
+                                    "offset": {"type": "integer", "description":
+                                               "next_offset of the previous answer, to see the rest"}}}},
     {"name": "crowd_tax_evidence",
      "description": "Measured difference between newly trending Solana pools and matched "
                     "control pools after 1h, 6h and 24h, with sample sizes and 95% intervals.",
@@ -72,7 +74,7 @@ def call_tool(name, args):
     if name == "check_wallet":
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
         from webapp import core, wallet
-        return wallet.assess(core.valid_address(args["address"]))
+        return wallet.assess(core.valid_address(args["address"]), int(args.get("offset", 0)))
     if name == "crowd_tax_evidence":
         grades = evidence.load_grades()
         return {h: evidence.base_rate(grades, h, args.get("rank_bucket"),
