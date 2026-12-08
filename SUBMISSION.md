@@ -1,0 +1,42 @@
+# Submission answers (draft)
+
+Track: **AI Agents**. Paste into Superteam Earn and adjust to the form's fields and limits.
+
+## Links
+- Live project: https://crowd-tax.vercel.app
+- Track record: https://amentinho.github.io/crowd-tax/
+- Code: https://github.com/Amentinho/crowd-tax
+- Demo video: [add]
+
+## One line
+Before a person or a bot chases a Solana pool, crowd-tax says what is known about it, what it cannot know, and lets Solana refuse the buy.
+
+## The problem and who has it
+Traders and trading bots all see the same trending list. In our random sample of new Solana pools, about 9 in 10 did not trade at all on their second day. Busy pools do far better, so the question is about the specific pool, at the moment of buying.
+
+## How we used CoinGecko
+CoinGecko is the product's only market data.
+- **Trending pools** (top 60) and trending coins, recorded every hour since 4 December.
+- **Megafilter** to pick a matched control pool for each trending pool (similar liquidity and age), so a trending pool is compared with a similar one that was not trending; and to draw a random cohort of new pools.
+- **OHLCV** (minute and hourly) to grade what each pool did afterwards, to find look-alike pools from their first day, and to follow pools before, during and after trending.
+- **Pool and token endpoints** for the live check; **top gainers and losers** recorded alongside; **/key** to keep the public service inside the plan's budget.
+
+Rules for each study are committed before it is computed, and results that did not work are published.
+
+## How we used Solana
+All on **devnet**.
+- **A program** (`program/`, deployed at `3ikq7bktHGPBhWs7bzaYAg8Gjs7s8rdctTuS1FdzHqoM`): a publisher writes a verdict per pool; a guard instruction placed before a swap fails the transaction on CAUTION or on a missing or stale verdict.
+- **Pay per check:** an agent gets "payment required", pays in SOL, and receives the full evidence.
+- **An agent** that does both every hour, then settles its positions on chain. Refused buys are visible as failed transactions.
+- **Verifiable record:** the paper agent's decisions are hashed into Memo transactions; the scoreboard checks them in your browser.
+- **Wallets:** a visitor records a check from their own wallet; a Solana Action endpoint offers the same.
+- The underlying data is Solana on-chain activity.
+
+## What is new here
+It does not predict winners. It measures what happens, says "not enough data" when that is the truth, and makes the warning enforceable: a swap can be built so that it cannot go through against it.
+
+## What it is not
+Not proof of profit. Devnet only; the payment, publisher and counterparty wallets are ours. About one week of data, with no holder or historical liquidity information. The look-alike signal is only shown for pools 24 to 48 hours old [update with the fresh-pool test result].
+
+## Built during the hackathon
+From an empty repository on 4 December 2026; the commit history shows each step.

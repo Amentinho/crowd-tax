@@ -139,7 +139,7 @@ Data is attributed wherever it is shown: the scoreboard footer, this README, and
 
 ## How Solana is used
 
-All data is Solana on-chain data: pools, prices, liquidity and trades on Solana DEXes (Raydium, Orca, Meteora, pump.fun and others) as indexed by GeckoTerminal. The agent assesses Solana token mints and pool addresses. The agent's decisions are anchored on Solana devnet with the Memo program (see "Paper-trading agent and the on-chain log"). The tools help an agent (or a person) decide; they never swap tokens or move funds, and the paper agent trades only on paper.
+All data is Solana on-chain activity (pools, prices, liquidity and trades on Solana DEXes, as indexed by GeckoTerminal). On **devnet** only: a guard program that rejects a buy on CAUTION, payment per check, an agent that uses both and settles on chain, decisions anchored with the Memo program, and wallet signing from the checker. Nothing swaps real tokens or moves real funds.
 
 ## What is recorded
 
