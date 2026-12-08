@@ -80,6 +80,16 @@ def run_check(address):
     return check.check_before_chase(address, dv_client=cg.Client())
 
 
+def exit_risk_test():
+    """"held", "failed" or "pending": the declared test of exit risk on fresh pools."""
+    try:
+        doc = json.loads((ROOT / "docs" / "dejavu.json").read_text())
+    except (OSError, ValueError):
+        return "pending"
+    result = (doc.get("out_of_time") or {}).get("exit_risk")
+    return "pending" if not result else "held" if result.get("holds") else "failed"
+
+
 def checked(address):
     """Compact public answer for one address."""
     address = valid_address(address)
@@ -97,6 +107,10 @@ def checked(address):
         raise Refused(404, "CoinGecko has no Solana pool for this address.")
     pool = crowd.get("pool") or {}
     out = {"address": address, "stance": full["stance"], "reasons": full["reasons"],
+           "flags": crowd.get("flags") or [],
+           "trending_rank": (crowd.get("trending") or {}).get("rank"),
+           "exit_risk": (full.get("deja_vu") or {}).get("exit_risk"),
+           "exit_risk_test": exit_risk_test(),
            "pool": {k: pool.get(k) for k in ("pool_address", "pool_name", "reserve_in_usd",
                                              "volume_usd_h24", "pool_created_at")},
            "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

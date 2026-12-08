@@ -16,7 +16,7 @@ Record with Loom or QuickTime; upload to YouTube, Loom or X ("anyone with the li
 
 ## Script
 
-**0:00 – 0:20 The problem.** "Every bot sees CoinGecko's trending list. Most new Solana pools stop trading within a day or two. The real risk isn't the price, it's buying something you can't sell." Show the scoreboard header.
+**0:00 – 0:20 The problem.** Open on https://crowd-tax.vercel.app. "About nine in ten new Solana pools don't trade at all on their second day, in our random sample. Busy ones do far better. So before you chase one: which kind is it?" Click a second-day example and show the answer and the 30 dots. Then go to the scoreboard.
 
 **0:20 – 1:05 Exit risk (the product).** Scroll to "Exit risk for pools 24-48 hours old". "For each pool we find the 30 pools whose first day looked most like it, out of a fixed random sample, and count how many had no trades at all on day 2." Compare your high pool with your low pool. Compare these busy young pools with each other: the all-pools figure (about 91%) includes tiny pools that never took off, so a busy pool is normally below it.
 
