@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-07T23:02:45Z",
- "snapshot": "data/2026-12-07/23.json",
+ "generated_at": "2026-12-08T00:04:25Z",
+ "snapshot": "data/2026-12-08/00.json",
  "training_pools": 3573,
  "rows": [
   {
@@ -15,6 +15,12 @@
   },
   {
    "rank": 2,
+   "pool_name": "BITCOINER / WBTC",
+   "pool_address": "GjEKrkpqLEyWAH8spViksbdXsQBJA3tBsihwih4MEbNn",
+   "status": "under 24h old"
+  },
+  {
+   "rank": 3,
    "pool_name": "QBTC / SOL",
    "pool_address": "8XCYgR5xjribxgmvmLeGD6xtKXwLHfVE9A9bYcJSQUHa",
    "status": "ok",
@@ -24,12 +30,6 @@
    "base_rate": 0.9054016232857542
   },
   {
-   "rank": 3,
-   "pool_name": "BITCOINER / WBTC",
-   "pool_address": "GjEKrkpqLEyWAH8spViksbdXsQBJA3tBsihwih4MEbNn",
-   "status": "under 24h old"
-  },
-  {
    "rank": 4,
    "pool_name": "SANTAHAT / SOL",
    "pool_address": "AYzvYWV6Q2pHWs18JRAesCZUzxRp6JVg8WavWbVmk1Gs",
@@ -37,6 +37,12 @@
   },
   {
    "rank": 5,
+   "pool_name": "Poppy / SOL",
+   "pool_address": "GR2Fb1RPzX6xqwFEx1TF3hNAuckDhxvG21Vqf2yNz5JL",
+   "status": "under 24h old"
+  },
+  {
+   "rank": 6,
    "pool_name": "QI / SOL",
    "pool_address": "cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
    "status": "ok",
@@ -44,12 +50,6 @@
    "n": 30,
    "share": 0.5333333333333333,
    "base_rate": 0.9054016232857542
-  },
-  {
-   "rank": 6,
-   "pool_name": "Poppy / SOL",
-   "pool_address": "GR2Fb1RPzX6xqwFEx1TF3hNAuckDhxvG21Vqf2yNz5JL",
-   "status": "under 24h old"
   },
   {
    "rank": 7,
@@ -75,22 +75,22 @@
   },
   {
    "rank": 10,
-   "pool_name": "AVA / SOL",
-   "pool_address": "GjvW8JQSpKG5ogjyD3zozfaeJSShTajS5ZFrexT8L12k",
-   "status": "ok",
-   "dead": 15,
-   "n": 30,
-   "share": 0.5,
-   "base_rate": 0.9054016232857542
-  },
-  {
-   "rank": 11,
    "pool_name": "CLAUDIA / SOL",
    "pool_address": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
    "status": "ok",
    "dead": 10,
    "n": 30,
    "share": 0.3333333333333333,
+   "base_rate": 0.9054016232857542
+  },
+  {
+   "rank": 11,
+   "pool_name": "AVA / SOL",
+   "pool_address": "GjvW8JQSpKG5ogjyD3zozfaeJSShTajS5ZFrexT8L12k",
+   "status": "ok",
+   "dead": 15,
+   "n": 30,
+   "share": 0.5,
    "base_rate": 0.9054016232857542
   },
   {
@@ -105,16 +105,6 @@
   },
   {
    "rank": 13,
-   "pool_name": "Fartcoin / SOL",
-   "pool_address": "Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw",
-   "status": "ok",
-   "dead": 11,
-   "n": 30,
-   "share": 0.36666666666666664,
-   "base_rate": 0.9054016232857542
-  },
-  {
-   "rank": 14,
    "pool_name": "Pistacio / SOL",
    "pool_address": "22CfmLna8Bsh7xrbyvGSs6NdD31iFj1UFVnwB7EberWU",
    "status": "ok",
@@ -124,7 +114,7 @@
    "base_rate": 0.9054016232857542
   },
   {
-   "rank": 15,
+   "rank": 14,
    "pool_name": "Suzy / SOL",
    "pool_address": "8J8PNi7n269rFdxzyWzKDqgdT24tfrz38LBU38okTwWQ",
    "status": "ok",
@@ -134,17 +124,7 @@
    "base_rate": 0.9054016232857542
   },
   {
-   "rank": 16,
-   "pool_name": "ZEC / SOL",
-   "pool_address": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
-   "status": "ok",
-   "dead": 20,
-   "n": 30,
-   "share": 0.6666666666666666,
-   "base_rate": 0.9054016232857542
-  },
-  {
-   "rank": 17,
+   "rank": 15,
    "pool_name": "duh / SOL",
    "pool_address": "3iGr3kuNGVheD9HAdx4hc4y9PhhJuNCi2GawTpT2jra6",
    "status": "ok",
@@ -154,7 +134,37 @@
    "base_rate": 0.9054016232857542
   },
   {
+   "rank": 16,
+   "pool_name": "Fartcoin / SOL",
+   "pool_address": "Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw",
+   "status": "ok",
+   "dead": 11,
+   "n": 30,
+   "share": 0.36666666666666664,
+   "base_rate": 0.9054016232857542
+  },
+  {
+   "rank": 17,
+   "pool_name": "ZEC / SOL",
+   "pool_address": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+   "status": "ok",
+   "dead": 20,
+   "n": 30,
+   "share": 0.6666666666666666,
+   "base_rate": 0.9054016232857542
+  },
+  {
    "rank": 18,
+   "pool_name": "CATE / SOL",
+   "pool_address": "HMzvsEEmtzHhvZNw9uwbaG85HCTmFnkbhzUx16cy7ca3",
+   "status": "ok",
+   "dead": 7,
+   "n": 30,
+   "share": 0.23333333333333334,
+   "base_rate": 0.9054016232857542
+  },
+  {
+   "rank": 19,
    "pool_name": "TRUMP / USDC",
    "pool_address": "3C5YE97HADPDxZehYq9Cis8AXr9aNyrUsczKzE1nDbW9",
    "status": "ok",
@@ -164,23 +174,13 @@
    "base_rate": 0.9054016232857542
   },
   {
-   "rank": 19,
+   "rank": 20,
    "pool_name": "BRUH / SOL",
    "pool_address": "EhPzeSdXTyMvWZ1iy5NT3LrNjY1xbC1KGqSpL1kqNYiv",
    "status": "ok",
    "dead": 14,
    "n": 30,
    "share": 0.4666666666666667,
-   "base_rate": 0.9054016232857542
-  },
-  {
-   "rank": 20,
-   "pool_name": "CATE / SOL",
-   "pool_address": "HMzvsEEmtzHhvZNw9uwbaG85HCTmFnkbhzUx16cy7ca3",
-   "status": "ok",
-   "dead": 7,
-   "n": 30,
-   "share": 0.23333333333333334,
    "base_rate": 0.9054016232857542
   }
  ],
