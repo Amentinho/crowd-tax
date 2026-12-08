@@ -1,14 +1,25 @@
 # crowd-tax
 
-**What happens to a Solana token after it lands on CoinGecko's trending list, and what does an agent pay for buying what every bot can see?**
+**Before you chase a Solana pool: can you still get out tomorrow, and has anyone measured what happens next?** In our random sample about 9 in 10 new pools did not trade at all on their second day (busy pools do far better).
 
-crowd-tax records the Solana trending pools every hour together with a matched control pool (similar size and age, not trending), grades what each one did next, and gives an AI agent grounded evidence before it buys. The difference between trending and control is the *crowd tax*.
+## Try it (2 minutes, nothing to install)
 
-Built for the Superteam x CoinGecko Long Tail hackathon, **AI Agents** track. Built from scratch from 4 December 2026; data collection started the same day.
+1. Open **https://crowd-tax.vercel.app** and click one of the example pools: you get a verdict, the warnings in plain words, and how pools that started like it did.
+2. Optional: with a devnet wallet, press **Record this check on Solana devnet**.
+3. See an agent's buy [**refused by our program on chain**](https://explorer.solana.com/tx/2BpRdi1km8TvqzVCYphTxmG3mboMGEk56TFcBtE6Mch5Le7odrgQpxhGy1HK21z3rvYYFRsu7AbzyTvhr6fuDMoe?cluster=devnet) (log line `guard: refused with code 1`).
+4. Read the **live scoreboard**, rebuilt every hour: https://amentinho.github.io/crowd-tax/ and press a **Verify** button there.
+5. From code: `curl "https://crowd-tax.vercel.app/api/check?address=<pool or token>"`. Agents can pay per check at `/api/paid`.
 
-- **Live scoreboard:** https://amentinho.github.io/crowd-tax/ (rebuilt every hour)
-- **Agent:** an MCP server for any AI agent (`agent/mcp_server.py`) and an autonomous sentinel that logs a decision for every newly trending pool and is scored on the outcome (`agent/sentinel.py`)
-- **Data:** `data/` (hourly snapshots), `grades/` (outcomes), `decisions/` (sentinel log). All public, all committed by GitHub Actions.
+## What is in it
+
+| Part | What it does | Where |
+|---|---|---|
+| Recorder | Hourly snapshot of Solana trending pools plus a matched control pool for each, then graded | `recorder/`, `grader/` |
+| Check | One answer from live CoinGecko data, our dataset and look-alike pools; says when it cannot tell | `agent/check.py`, `web/`, `api/`, MCP `agent/mcp_server.py` |
+| On Solana (devnet) | Pay per check, a guard program that rejects a buy on CAUTION, decisions anchored for verification | `program/`, `agent/buyer.py`, `agent/onchain.py` |
+| Studies | Rules written down before computing; failures reported | `config/`, `reports/` |
+
+Built for the Superteam x CoinGecko Long Tail hackathon, **AI Agents** track, from scratch from 4 December 2026. Data collection started the same day and runs on GitHub Actions.
 
 ![scoreboard](docs/img/scoreboard.png)
 

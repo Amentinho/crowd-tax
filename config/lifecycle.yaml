@@ -1,0 +1,30 @@
+# Trending lifecycle and "gem" study, declared BEFORE it was computed
+# (8 December 2026). Exploratory: we had already seen the crowd-tax results, and
+# the data covers a few days of one market. Rules are not tuned afterwards.
+#
+# Lifecycle: for every pool that newly appears on the Solana trending list
+# (top 60), using its hourly candles:
+#   before: price change over the 24h, 6h and 1h before it appeared
+#   after:  1h, 6h, 24h and 48h after it appeared
+#   exit:   1h, 6h and 24h after it left (first snapshot of an absence that
+#           lasts at least exit_after_hours)
+# A pool already listed when we began, or first seen after a gap in recording
+# longer than max_gap_hours, is left out: we do not know when it appeared. A
+# price is the close of the last hourly candle finished by that moment, and is
+# missing if there was no trade in the 24 hours before it.
+# Groups by pool age when it appeared: new (under new_max_age_days), established
+# (at least established_min_age_days), and between.
+#
+# Gems: a pool whose price reached gem_multiple times its price at appearance
+# within gem_window_hours. Compared with the rest on what was known at
+# appearance: age, liquidity, 24h volume, volume per dollar of liquidity, unique
+# traders in the last hour, buys per sell, rank, price change over the previous
+# 24h. Medians only; no comparison is reported with fewer than min_gems gems.
+new_max_age_days: 7
+established_min_age_days: 30
+exit_after_hours: 6
+max_gap_hours: 2
+gem_multiple: 2
+gem_window_hours: 48
+min_gems: 20
+min_group: 15
