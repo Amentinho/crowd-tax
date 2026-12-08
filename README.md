@@ -50,6 +50,14 @@ Each decision is written once to `decisions/` and later scored against the 24h o
 
 Deploy: import the repository into Vercel and set one secret, `COINGECKO_API_KEY` (a paid key; for a demo key also set `COINGECKO_PLAN=demo`, with Déjà Vu then unavailable). Run locally with `pip install -r requirements.txt`, then `python webapp/dev.py`. Because the endpoints are public, they stop once the account has used 300,000 calls in the month (the recorder stops at 400,000), refuse if usage cannot be read, cache answers for 5 minutes and rate limit each instance.
 
+### Agents pay per check, and the chain enforces the answer
+
+All on **Solana devnet**; test SOL with no value.
+
+- **Pay per check** (`api/paid.py`): `GET /api/paid?address=...` answers `402` with a price and a memo. The agent sends that transfer, repeats the request with `X-Payment: <signature>`, and gets the full evidence. In the style of HTTP 402, not the full x402 specification. The server holds no key. A payment covers one address for 10 minutes and could be reused within that time for the same address.
+- **Guard program** (`program/`): a publisher writes a verdict per pool to its own program address. A `Guard` instruction placed in front of a swap makes the whole transaction fail on CAUTION, or on a missing or stale verdict. Built and tested by `.github/workflows/program.yml`.
+- **The agent** (`agent/buyer.py`, rules in `config/buyer.yaml`): pays, publishes, then enters through the guard, so a refusal is visible on chain. It is separate from the frozen paper agent. The service, publisher and counterparty are all ours, so this demonstrates the mechanism, not an independent market.
+
 ## Déjà Vu: what happened to pools that started like this one?
 
 Given a Solana pool at least 24 hours old, `dejavu(pool_address)` (`dejavu/match.py`) finds the past pools whose first 24h or 72h looked most alike and reports what happened to them.

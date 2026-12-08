@@ -7,9 +7,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from api import action, check  # noqa: E402
+from api import action, check, paid  # noqa: E402
 
-ROUTES = {"/api/check": check.handler, "/api/action": action.handler}
+ROUTES = {"/api/check": check.handler, "/api/action": action.handler, "/api/paid": paid.handler}
 
 
 class Router(SimpleHTTPRequestHandler):

@@ -1,0 +1,18 @@
+# The agent that pays for its checks (agent/buyer.py), declared BEFORE its first
+# decision. Solana devnet only. Separate from the frozen paper agent.
+#
+# For up to max_new_per_run pools that newly trend (the same candidates as the
+# paper agent): pay for a check, publish the verdict on chain, then send an
+# entry transaction that starts with the guard program. The program refuses it
+# when the verdict is CAUTION; NO_RED_FLAGS and NO_EVIDENCE pass. A passed entry
+# moves position_sol to the publisher wallet and is settled after hold_hours at
+# the pool's graded return minus cost_round_trip (written off if it cannot be
+# exited). Refused pools are tracked too, so we can see what the guard avoided
+# or missed. Not a market: the counterparty is our own wallet.
+position_sol: 0.01
+hold_hours: 1
+cost_round_trip: 0.01
+max_new_per_run: 3
+max_verdict_age_seconds: 900
+publisher_address: 38RMYXnVDbwnXjxPD8usBvKTcwzqshc4KiCCPGSjNWFU
+buyer_address: CVVn1jiLAWgu5PykmiTC41ogVoqprGHM8kSos3wQjeSL

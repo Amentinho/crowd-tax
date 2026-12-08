@@ -79,6 +79,16 @@ jobs:
           SOLANA_VAULT_KEY: ${{ secrets.SOLANA_VAULT_KEY }}
         run: python agent/settle.py
 
+      - name: Agent that pays for its checks (devnet)
+        # Pays the check service, publishes the verdict, and enters through the
+        # guard program. Does nothing without both keys and a deployed program.
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          SOLANA_BUYER_KEY: ${{ secrets.SOLANA_BUYER_KEY }}
+          SOLANA_PUBLISHER_KEY: ${{ secrets.SOLANA_PUBLISHER_KEY }}
+        run: python agent/buyer.py
+
       - name: Exit risk for trending pools
         continue-on-error: true
         env:
@@ -100,6 +110,7 @@ jobs:
           [ -d decisions ] && git add decisions/
           [ -d anchors ] && git add anchors/
           [ -d settlement ] && git add settlement/
+          [ -d buyer ] && git add buyer/
           [ -d docs ] && git add docs/
           if git diff --cached --quiet; then
             echo "No new data file."
