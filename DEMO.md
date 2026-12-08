@@ -1,6 +1,6 @@
 # 3-minute demo script
 
-Four beats: the problem, the chain saying no, proof you can check, one honest limit. Everything else stays in the README. The spoken lines are about 330 words, which leaves room for clicks.
+Four beats: the problem, the chain saying no, proof you can check, one honest limit. Everything else stays in the README. The spoken lines are about 270 words, which leaves room for clicks.
 
 ## Before recording (10 minutes)
 
