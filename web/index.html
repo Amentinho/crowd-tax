@@ -37,7 +37,8 @@
     <ul id="reasons"></ul>
     <details id="unknownbox" class="muted" hidden><summary id="unknowncount"></summary><ul id="unknown"></ul></details>
     <p id="meaning" class="muted"></p>
-    <p><a id="blink" target="_blank" rel="noopener">Record this check from your wallet (Solana Blink, devnet)</a></p>
+    <p><button type="button" id="record">Record this check on Solana devnet</button></p>
+    <p id="recorded" class="muted" role="status"></p>
   </div>
   <p class="muted">Evidence, not advice. <a href="https://amentinho.github.io/crowd-tax/">Scoreboard and track record</a> · <a href="https://github.com/Amentinho/crowd-tax">Code and limitations</a> · Data provided by CoinGecko / GeckoTerminal.</p>
 </main>
@@ -48,11 +49,54 @@ const meaning = {
   NO_RED_FLAGS: "No warning sign found in what was checked. This is not a recommendation to buy.",
   NO_EVIDENCE: "There is not enough data to say anything about this pool."
 };
+// Wallet Standard: Phantom, Solflare, Backpack and others announce themselves this way.
+const wallets = [];
+const registry = { register: (...found) => { wallets.push(...found); return () => {}; } };
+addEventListener("wallet-standard:register-wallet", e => e.detail(registry));
+dispatchEvent(new CustomEvent("wallet-standard:app-ready", { detail: registry }));
+
+function base58(bytes) {
+  const abc = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  let n = 0n, out = "";
+  for (const x of bytes) n = n * 256n + BigInt(x);
+  for (; n > 0n; n /= 58n) out = abc[Number(n % 58n)] + out;
+  for (const x of bytes) { if (x) break; out = "1" + out; }
+  return out;
+}
+
+// The server builds the memo transaction (same endpoint as the Blink); the wallet signs and sends it.
+let current = null;
+async function record() {
+  const say = text => { el("recorded").textContent = text; };
+  const wallet = wallets.find(w => w.features["standard:connect"] && w.features["solana:signAndSendTransaction"]);
+  if (!wallet) return say("No Solana wallet found in this browser. Install one (for example Phantom or Solflare), set it to devnet and reload.");
+  el("record").disabled = true;
+  try {
+    say("Connect your wallet…");
+    const { accounts } = await wallet.features["standard:connect"].connect();
+    const account = accounts[0] || wallet.accounts[0];
+    const r = await fetch("/api/action?address=" + encodeURIComponent(current), {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ account: account.address }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.message);
+    say("Approve the devnet transaction in your wallet. It holds one memo and moves no funds.");
+    const [sent] = await wallet.features["solana:signAndSendTransaction"].signAndSendTransaction({
+      account, chain: "solana:devnet", transaction: Uint8Array.from(atob(d.transaction), c => c.charCodeAt(0)) });
+    const link = document.createElement("a");
+    link.href = `https://explorer.solana.com/tx/${base58(sent.signature)}?cluster=devnet`;
+    link.target = "_blank"; link.rel = "noopener"; link.textContent = "See it on Solana Explorer";
+    el("recorded").replaceChildren("Sent. ", link);
+  } catch (e) {
+    say("Not recorded: " + (e.message || e));
+  }
+  el("record").disabled = false;
+}
+
 async function check(address) {
   el("address").value = address;
   el("go").disabled = true; el("result").hidden = false;
   el("stance").className = ""; el("stance").textContent = "Checking…";
-  el("pool").textContent = el("meaning").textContent = ""; el("reasons").replaceChildren(); el("unknown").replaceChildren(); el("unknownbox").hidden = true; el("blink").hidden = true;
+  el("pool").textContent = el("meaning").textContent = ""; el("reasons").replaceChildren(); el("unknown").replaceChildren(); el("unknownbox").hidden = true; el("record").hidden = true; el("recorded").replaceChildren();
   try {
     const r = await fetch("/api/check?address=" + encodeURIComponent(address));
     const d = await r.json();
@@ -72,14 +116,14 @@ async function check(address) {
     el("unknownbox").hidden = !unjudged;
     el("unknowncount").textContent = `What the data cannot judge (${unjudged})`;
     el("meaning").textContent = meaning[d.stance];
-    const action = `solana-action:${location.origin}/api/action?address=${d.address}`;
-    el("blink").href = "https://dial.to/?cluster=devnet&action=" + encodeURIComponent(action);
-    el("blink").hidden = false;
+    current = d.address;
+    el("record").hidden = false;
   } catch (e) {
     el("stance").textContent = e.message || "The check failed.";
   }
   el("go").disabled = false;
 }
+el("record").addEventListener("click", record);
 el("form").addEventListener("submit", e => { e.preventDefault(); const a = el("address").value.trim(); if (a) check(a); });
 fetch("https://amentinho.github.io/crowd-tax/exit_risk.json").then(r => r.json()).then(x => {
   if (!x.rows.length) return;

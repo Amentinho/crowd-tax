@@ -7,6 +7,7 @@ Record with Loom or QuickTime; upload to YouTube, Loom or X ("anyone with the li
 ## Before recording (10 minutes)
 
 - Open the scoreboard: https://amentinho.github.io/crowd-tax/
+- Open the checker: https://crowd-tax.vercel.app and record one check with your test wallet before filming.
 - **Read the numbers first and say only what they show.** In particular, under "Exit risk for pools 24-48 hours old", the note says whether the fresh-pool test has held, failed, or is still waiting. Use the matching sentence in step 2 below.
 - Press one "Verify" button and wait for "✓ match". If devnet does not answer, try another batch.
 - Pick a pool from the exit-risk table with a high count and one with a low count.
@@ -28,7 +29,7 @@ Then say **the one sentence that is true on the day**:
 
 **1:50 – 2:20 Verify it yourself.** "You don't have to trust us." Press Verify. "Your browser recomputes the hash of the decisions and reads the record straight from Solana. The block time shows the decision was on chain before the outcome could be known. Our losses are in there too."
 
-**2:20 – 2:45 Any agent can ask.** In Claude Code: "Should I buy `<pool address>`?" Show `check_before_chase`: the stance, the exit-risk line (use a pool 24-48 hours old from the table), the Crowd Tax sample size, the source tags. If time allows, ask about a pool under 24 hours old and show **not enough evidence**.
+**2:20 – 2:45 Any agent can ask.** First show https://crowd-tax.vercel.app: paste a young pool, read the stance, press "Record this check on Solana devnet" with an empty test wallet set to devnet, and open the explorer link. Then, In Claude Code: "Should I buy `<pool address>`?" Show `check_before_chase`: the stance, the exit-risk line (use a pool 24-48 hours old from the table), the Crowd Tax sample size, the source tags. If time allows, ask about a pool under 24 hours old and show **not enough evidence**.
 
 **2:45 – 3:00 Close.** CoinGecko for the data (trending pools, megafilter, OHLCV, gainers and losers), Solana for the pools and for the record. Repo link. One limitation: one week of data and no holder or historical liquidity information.
 
