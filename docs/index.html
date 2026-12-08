@@ -46,10 +46,17 @@
   .scroll { overflow-x: auto; }
   #decisions td:nth-child(2), #decisions th:nth-child(2), #decisions td:nth-child(4), #decisions th:nth-child(4), #decisions th:nth-child(5) { text-align: left; }
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<nav class="top"><div><b><i></i>crowd-tax</b>
+  <a href="https://crowd-tax.vercel.app">Check a pool</a>
+  <a href="tokens.html">Token monitor</a>
+  <a href="index.html" class="on">Scoreboard</a>
+  <a href="https://github.com/Amentinho/crowd-tax">Code</a>
+</div></nav>
 <main>
-  <h1>crowd-tax</h1>
+  <h1>Does trending pay? We measure it every hour.</h1>
   <p class="lede">What happens to a Solana token after it lands on CoinGecko's trending list? Every hour we record the trending pools and a matched control pool of similar size and age that is not trending, then compare what each did next. The difference is the crowd tax.</p>
 
   <div class="cards" id="cards"></div>
@@ -370,6 +377,35 @@ Promise.all([fetch("exit_risk.json").then(r => r.json()), fetch("dejavu.json").t
     x.rows.map(r => `<tr><td>${r.rank || "-"}</td><td><a href="https://www.geckoterminal.com/solana/pools/${r.pool_address}">${r.pool_name}</a></td><td>${r.age_hours == null ? "" : r.age_hours.toFixed(0) + "h"}</td>` +
       (r.status === "ok" ? `<td>${r.dead} of ${r.n}</td><td>${(r.base_rate * 100).toFixed(0)}%</td>` : `<td colspan="2">${r.status}</td>`) + `</tr>`).join("");
 }).catch(() => { el("risknote").textContent = "Exit risk appears after the next hourly run."; });
+</script>
+<script>
+// group the long page into tabs (content is filled by the script above)
+(() => {
+  const tabs = [["Trending vs control", ["Trending versus", "How the differences"]],
+                ["Coins and pools", ["Coins:", "Pools:", "Exit risk", "Déjà Vu"]],
+                ["Agents on Solana", ["The agent that pays", "Verify it yourself", "Devnet wallet", "Decisions anchored", "Paper-trading", "The sentinel"]],
+                ["Data", ["Earlier snapshots", "Collection health"]]];
+  const heads = [...document.querySelectorAll("main > h2")];
+  const blocks = new Map(heads.map(h => {
+    const block = document.createElement("section"), parts = [h];
+    for (let n = h.nextElementSibling; n && n.tagName !== "H2" && n.tagName !== "FOOTER"; n = n.nextElementSibling) parts.push(n);
+    block.append(...parts);
+    return [h.textContent, block];
+  }));
+  const footer = document.querySelector("main footer"), bar = document.createElement("div");
+  bar.className = "tabs"; bar.setAttribute("role", "tablist");
+  footer.before(bar);
+  const panels = tabs.map(([name, titles], i) => {
+    const panel = document.createElement("div"), button = document.createElement("button");
+    for (const t of titles) for (const [title, block] of blocks) if (title.startsWith(t)) panel.append(block);
+    button.type = "button"; button.textContent = name; button.setAttribute("role", "tab");
+    button.onclick = () => { history.replaceState(null, "", "#tab" + i); show(i); };
+    bar.append(button); footer.before(panel);
+    return panel;
+  });
+  const show = i => panels.forEach((p, j) => { p.hidden = i !== j; bar.children[j].setAttribute("aria-selected", i === j); });
+  show(Math.min(+(location.hash.match(/^#tab(\d)/) || [0, 0])[1], panels.length - 1));
+})();
 </script>
 </body>
 </html>

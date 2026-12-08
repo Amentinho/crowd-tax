@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crowd-tax: Solana token monitor</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { margin: 0 0 6px; letter-spacing: -.02em; }
+  .muted { color: var(--muted); max-width: 80ch; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 18px 0; }
+  .card { border: 1px solid var(--line); padding: 14px; }
+  .card small { color: var(--muted); display: block; }
+  .card strong { font-size: 28px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+  input { flex: 1 1 220px; min-width: 0; padding: 9px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); overflow: hidden; font-size: 14px; white-space: nowrap; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child, td:last-child, th:last-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; cursor: pointer; }
+  .pos { color: var(--good); } .neg { color: var(--bad); }
+  .tick { font-weight: 700; } td small { color: var(--muted); margin-left: 6px; }
+  .tag { display: inline-block; border: 1px solid var(--warn); color: var(--warn); border-radius: 99px; padding: 0 8px; font-size: 12px; margin-right: 4px; }
+  .tag.hot { border-color: var(--trend); color: var(--trend); }
+  a { color: var(--control); }
+  code { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<nav class="top"><div><b><i></i>crowd-tax</b>
+  <a href="https://crowd-tax.vercel.app">Check a pool</a>
+  <a href="tokens.html" class="on">Token monitor</a>
+  <a href="index.html">Scoreboard</a>
+  <a href="https://github.com/Amentinho/crowd-tax">Code</a>
+</div></nav>
+<main>
+  <h1>Solana token monitor</h1>
+  <p class="muted" id="asof">Loading…</p>
+  <p class="muted"><strong>Measurements and warnings, not advice.</strong> Nothing here means buy: a token with no warning has only passed these few checks.</p>
+  <div class="cards" id="cards"></div>
+  <div class="bar">
+    <input id="search" placeholder="Search ticker or name" aria-label="Search ticker or name">
+    <button class="chip" data-f="trending">Trending now</button>
+    <button class="chip" data-f="pick">Predictor picks</button>
+    <button class="chip" data-f="clean">No warnings</button>
+  </div>
+  <div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+
+  <h2>For agents</h2>
+  <p class="muted">The same data as JSON, rebuilt every hour: <code>https://amentinho.github.io/crowd-tax/tokens.json</code>. Each token has <code>ticker</code>, <code>warnings</code>, <code>trending_now</code>, <code>turnover</code> and <code>predictor_score</code>. An uncertain agent can use a warning as a reason <em>not</em> to buy. It should never read the absence of one as a reason to buy.</p>
+  <p class="muted"><strong>Warnings:</strong> LOW_VOLUME under $100k in 24h · ALREADY_UP_A_LOT over +100% in 24h · FALLING_HARD under −30% in 24h · EXTREME_TURNOVER more than the whole market cap traded in a day · NO_MARKET_CAP none reported.</p>
+  <p class="muted"><strong>Predictor:</strong> a fixed rule (high turnover and a big 24h move) guessing which coins may appear on CoinGecko's trending list within 24 hours, not whether their price will rise. It is worth something only if its hit rate beats the base rate. Rules in <code>config/predictor.yaml</code>. Data provided by CoinGecko.</p>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const columns = [["ticker", "Token"], ["price_usd", "Price"], ["change_24h_pct", "24h"], ["volume_24h_usd", "Volume 24h"], ["market_cap_usd", "Market cap"], ["turnover", "Turnover"], ["predictor_score", "Predictor"], ["warnings", "Warnings"]];
+let data, sort = "volume_24h_usd", down = true;
+const on = new Set();
+const money = v => v == null || v === 0 ? "n/a" : "$" + Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(v);
+const price = v => v == null ? "n/a" : "$" + (v >= 1 ? v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : v.toPrecision(3));
+const node = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+function draw() {
+  const q = el("search").value.trim().toLowerCase();
+  const value = t => sort === "warnings" ? t.warnings.length : sort === "ticker" ? t.ticker : t[sort] ?? -Infinity;
+  const list = data.tokens.filter(t => (!q || (t.ticker + " " + t.name).toLowerCase().includes(q))
+      && (!on.has("trending") || t.trending_now) && (!on.has("pick") || t.predictor_pick) && (!on.has("clean") || !t.warnings.length))
+    .sort((a, b) => (value(a) > value(b) ? 1 : value(a) < value(b) ? -1 : 0) * (down ? -1 : 1));
+  el("rows").replaceChildren(...list.map(t => {
+    const tr = node("tr"), name = node("td"), link = node("a", t.ticker, "tick");
+    link.href = "https://www.coingecko.com/en/coins/" + encodeURIComponent(t.id); link.target = "_blank"; link.rel = "noopener";
+    name.append(link, node("small", t.name || ""));
+    if (t.trending_now) name.append(" ", node("span", "trending", "tag hot"));
+    const change = t.change_24h_pct;
+    const warn = node("td");
+    if (t.warnings.length) for (const w of t.warnings) warn.append(node("span", w.replaceAll("_", " ").toLowerCase(), "tag"));
+    else warn.textContent = "none";
+    tr.append(name, node("td", price(t.price_usd)),
+      node("td", change == null ? "n/a" : (change >= 0 ? "+" : "") + change.toFixed(1) + "%", change >= 0 ? "pos" : "neg"),
+      node("td", money(t.volume_24h_usd)), node("td", money(t.market_cap_usd)),
+      node("td", t.turnover == null ? "n/a" : t.turnover.toFixed(2) + "x"),
+      node("td", t.predictor_score == null ? "–" : Math.round(t.predictor_score * 100) + (t.predictor_pick ? " ★" : "")), warn);
+    return tr;
+  }));
+}
+function header() {
+  const tr = node("tr");
+  for (const [key, label] of columns) {
+    const th = node("th", label + (key === sort ? (down ? " ↓" : " ↑") : ""));
+    th.onclick = () => { down = key === sort ? !down : true; sort = key; header(); draw(); };
+    tr.append(th);
+  }
+  el("head").replaceChildren(tr);
+}
+for (const b of document.querySelectorAll(".chip")) {
+  b.setAttribute("aria-pressed", "false");
+  b.onclick = () => { const f = b.dataset.f; on.has(f) ? on.delete(f) : on.add(f); b.setAttribute("aria-pressed", on.has(f)); draw(); };
+}
+el("search").oninput = () => draw();
+fetch("tokens.json").then(r => r.json()).then(d => {
+  data = d;
+  el("asof").textContent = `The most traded Solana-ecosystem coins. Updated ${d.as_of.replace("T", " ").slice(0, 16)} UTC.`;
+  const p = d.predictor, pct = v => v == null ? "waiting" : (v * 100).toFixed(1) + "%";
+  const card = (label, big, sub) => { const c = node("div", null, "card"); c.append(node("small", label), node("strong", big), node("small", sub)); return c; };
+  el("cards").replaceChildren(
+    card("Tokens shown", d.tokens.length, "by 24h volume"),
+    card("With a warning", d.tokens.filter(t => t.warnings.length).length, "read them before anything"),
+    card("Trending now", d.tokens.filter(t => t.trending_now).length, "on CoinGecko search"),
+    card("Predictor hit rate", pct(p.hit_rate), p.picks ? `${p.hits} of ${p.picks} picks; base rate ${pct(p.base_rate)}` : "first results 24h after it started"));
+  header(); draw();
+}).catch(() => { el("asof").textContent = "The data could not be loaded. It is rebuilt every hour."; });
+</script>
+</body>
+</html>

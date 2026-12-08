@@ -16,7 +16,7 @@ import lifecycle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = 4
-FIELDS = ("id", "symbol", "current_price", "market_cap", "market_cap_rank", "total_volume",
+FIELDS = ("id", "symbol", "name", "current_price", "market_cap", "market_cap_rank", "total_volume",
           "price_change_percentage_24h")
 
 

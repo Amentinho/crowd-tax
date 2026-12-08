@@ -11,6 +11,8 @@ Four beats: the problem, the chain saying no, proof you can check, one honest li
 - Read the numbers in [square brackets] off the page that day and fill them in. Choose the exit-risk sentence that is true.
 - Keep keys off screen: never show `.env`, `~/.config/crowd-tax/` or a terminal where a key was typed. Upload to YouTube, Loom or X as "anyone with the link".
 
+- The scoreboard is in tabs: the agent and Verify sections are under **Agents on Solana**, the before-and-after tables under **Coins and pools**. Click the tab before filming that part.
+
 ## Script
 
 **0:00 – 0:45 The problem** (checker)

@@ -70,6 +70,10 @@ All on **Solana devnet**; test SOL with no value.
 - **Deployed:** program `3ikq7bktHGPBhWs7bzaYAg8Gjs7s8rdctTuS1FdzHqoM` on devnet. First run, 8 December: a [buy refused by the program](https://explorer.solana.com/tx/2BpRdi1km8TvqzVCYphTxmG3mboMGEk56TFcBtE6Mch5Le7odrgQpxhGy1HK21z3rvYYFRsu7AbzyTvhr6fuDMoe?cluster=devnet).
 - **The agent** (`agent/buyer.py`, rules in `config/buyer.yaml`): pays, publishes, then enters through the guard, so a refusal is visible on chain. It is separate from the frozen paper agent. The service, publisher and counterparty are all ours, so this demonstrates the mechanism, not an independent market.
 
+## Token monitor and trending predictor
+
+**https://amentinho.github.io/crowd-tax/tokens.html** (agents: `tokens.json`), rebuilt hourly: the most traded Solana-ecosystem coins with ticker, fixed warning KPIs and trending status. They are measurements; none means buy. A fixed-rule predictor guesses which coins may reach the trending list and is scored forward against the base rate (`config/predictor.yaml`, committed before its first prediction; `predictions/`).
+
 ## Coins and the trending list
 
 `dejavu/coin_study.py` compares every coin that arrives on CoinGecko's search trending list with a similar-sized Solana coin that never trended, over the same hours, including "if you had known beforehand" windows (`config/coins.yaml`, committed before computing; `reports/coins.md`). `dejavu/coin_watch.py` records the 1,000 most active Solana-ecosystem coins every hour.
