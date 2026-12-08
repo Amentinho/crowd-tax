@@ -86,7 +86,7 @@ async function confirmed(id) {
     await new Promise(r => setTimeout(r, 1500));
     try {
       const r = await fetch("https://api.devnet.solana.com", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSignatureStatuses", params: [[id]] }) });
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSignatureStatuses", params: [[id], { searchTransactionHistory: true }] }) });
       const st = (await r.json()).result.value[0];
       if (st && st.err) return false;
       if (st && st.confirmationStatus !== "processed") return true;
