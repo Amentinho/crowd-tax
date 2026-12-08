@@ -23,7 +23,13 @@
 
 Built for the Superteam x CoinGecko Long Tail hackathon, **AI Agents** track, from scratch from 4 December 2026. Data collection started the same day and runs on GitHub Actions.
 
-![scoreboard](docs/img/scoreboard.png)
+| Check a pool | Check a wallet |
+|---|---|
+| ![A pool check showing Caution and 30 look-alike pools](docs/img/check.jpg) | ![A wallet check showing tokens that cannot be sold](docs/img/wallet.jpg) |
+| **Scoreboard** | **Token monitor** |
+| ![Scoreboard comparing trending pools with control pools](docs/img/scoreboard.jpg) | ![Token monitor listing Solana coins with warnings](docs/img/token-monitor.jpg) |
+
+Screenshots from 8 December 2026; the live pages change every hour.
 
 ## Wallet check: what could stop you getting out
 
