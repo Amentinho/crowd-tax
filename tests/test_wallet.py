@@ -60,6 +60,16 @@ class WalletTest(unittest.TestCase):
         flags, _ = wallet.power_flags(wallet.USDC, {}, {"freezeAuthority": "x", "mintAuthority": "x"})
         self.assertEqual({f["level"] for f in flags}, {"note"})
 
+    def test_listed_tokenized_stock_powers_are_notes_but_a_copy_is_not(self):
+        mint_info = {"freezeAuthority": "x", "extensions": [
+            {"extension": "permanentDelegate", "state": {"delegate": "x"}}]}
+        listed = next(iter(wallet.tokenized_stocks()))
+        flags, _ = wallet.power_flags(listed, {}, mint_info)
+        self.assertEqual({f["level"] for f in flags}, {"note"})
+        self.assertIn("tokenized stock", flags[0]["text"])
+        flags, _ = wallet.power_flags(MINT, {}, mint_info)
+        self.assertEqual({f["level"] for f in flags}, {"high"})
+
     def test_missing_data_is_reported_not_treated_as_clean(self):
         t = wallet.unpriced_token(MINT, {"amount": 1}, None)
         self.assertEqual(codes(t["flags"]), {"NO_MARKET"})

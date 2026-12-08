@@ -33,7 +33,7 @@ It reports facts about now, not a verdict on a token, and its limits matter:
 
 - Every fungible token is checked, 10 priced ones per request (`next_offset` gives the rest), up to 600 per wallet. NFTs are not checked.
 - What selling would pay is a live Jupiter quote for the whole holding, so it moves with the market. If Jupiter does not answer, it is a rough estimate from CoinGecko pool liquidity, and says so.
-- Large legitimate tokens (USDC, for one) can be frozen and minted. The warning says what is possible, not that anyone will; for regulated stablecoins it is shown as a note.
+- Large legitimate tokens (USDC, for one) can be frozen and minted. The warning says what is possible, not that anyone will; for regulated stablecoins, and for the tokenized stocks CoinGecko lists as xStocks (`config/xstocks.json`), it is shown as a note. Other issuers of tokenized assets are not on that list yet.
 - The 10 largest accounts can include exchanges and liquidity pools.
 - The thresholds (50% held by the top 10, 5% selling cost, $1,000 daily volume) are our own choice and have not been tested against later losses.
 - No warning does not mean safe.
@@ -157,13 +157,16 @@ The whole product is CoinGecko data. Plan: Analyst (hackathon access); a Demo ke
 | `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | grading: the price 1h, 6h and 24h later |
 | `/onchain/networks/solana/tokens/{address}/pools`, `/pools/{address}` | the live check in `assess_token` |
 | `/onchain/pools/megafilter` (cohort), `/onchain/networks/solana/pools/{pool}/ohlcv/hour` | Déjà Vu cohort and hourly candles |
+| `/onchain/networks/solana/tokens/multi/{addresses}`, `/tokens/{address}/info`, `/tokens/{address}/pools` | wallet check: price and trading of every holding, holder concentration, and pools for a selling estimate when no quote is available |
+| `/coins/markets?category=solana-ecosystem` | the token monitor, predictor and coin study (top 1,000 Solana coins, hourly) |
+| `/coins/{id}/market_chart` | coin prices around their time on the trending list |
 | `/key` | budget guard (usage only, never written to the data files) |
 
 Data is attributed wherever it is shown: the scoreboard footer, this README, and an `attribution` field in every data file, following the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ## How Solana is used
 
-All data is Solana on-chain activity (pools, prices, liquidity and trades on Solana DEXes, as indexed by GeckoTerminal). On **devnet** only: a guard program that rejects a buy on CAUTION, payment per check, an agent that uses both and settles on chain, decisions anchored with the Memo program, and wallet signing from the checker. Nothing swaps real tokens or moves real funds.
+All data is Solana on-chain activity (pools, prices, liquidity and trades on Solana DEXes, as indexed by GeckoTerminal). The wallet check reads **mainnet**, signing nothing: token accounts, freeze and mint authorities and Token-2022 extensions, with a Jupiter quote for selling. Everything that writes is on **devnet** only: a guard program that rejects a buy on CAUTION, payment per check, an agent that uses both and settles on chain, decisions anchored with the Memo program, and wallet signing from the checker. Nothing swaps real tokens or moves real funds.
 
 ## What is recorded
 

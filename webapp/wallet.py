@@ -12,6 +12,7 @@ times out nor drains the data budget in one request.
 It reports what is possible and what is measured now. It does not say a token
 is a scam, safe, or worth buying: large stablecoins can be frozen and minted.
 """
+import json
 import os
 import time
 from datetime import datetime, timezone
@@ -177,9 +178,20 @@ def sell_impact(value, liquidity):
     return value / (liquidity / 2 + value)
 
 
+def tokenized_stocks():
+    """Mints CoinGecko lists as xStocks. A list, not a name match, so a copy
+    calling itself a stock gets no softer wording."""
+    try:
+        return set(json.loads((core.ROOT / "config" / "xstocks.json").read_text())["mints"])
+    except (OSError, ValueError, KeyError):
+        return set()
+
+
 def power_flags(mint, held, mint_info):
     """Warnings from the chain itself, and what could not be read."""
-    flags, issued = [], mint in ISSUED
+    kind = "regulated stablecoin" if mint in ISSUED else \
+        "tokenized stock" if mint in tokenized_stocks() else None
+    flags, issued = [], kind is not None
 
     def flag(code, level, text):
         flags.append({"flag": code, "level": level, "text": text})
@@ -188,7 +200,7 @@ def power_flags(mint, held, mint_info):
         flag("FROZEN", "high", "Your tokens are frozen right now.")
     if mint_info is None:
         return flags, ["token powers on Solana"]
-    usual = " Usual for a regulated stablecoin."
+    usual = " Usual for a %s." % kind
     if mint_info.get("freezeAuthority"):
         flag("CAN_FREEZE", "note" if issued else "high",
              "Its issuer can freeze it." + usual if issued else "Someone can freeze your tokens.")
