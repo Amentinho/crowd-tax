@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-08T04:02:49Z",
- "snapshot": "data/2026-12-08/04.json",
+ "generated_at": "2026-12-08T05:02:40Z",
+ "snapshot": "data/2026-12-08/05.json",
  "training_pools": 3573,
  "rows": [
   {
@@ -79,7 +79,11 @@
    "rank": 9,
    "pool_name": "SATINU / SOL",
    "pool_address": "EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k",
-   "status": "under 24h old"
+   "status": "ok",
+   "dead": 15,
+   "n": 30,
+   "share": 0.5,
+   "base_rate": 0.9054016232857542
   },
   {
    "rank": 10,
@@ -153,22 +157,22 @@
   },
   {
    "rank": 17,
-   "pool_name": "AVA / SOL",
-   "pool_address": "GjvW8JQSpKG5ogjyD3zozfaeJSShTajS5ZFrexT8L12k",
-   "status": "ok",
-   "dead": 15,
-   "n": 30,
-   "share": 0.5,
-   "base_rate": 0.9054016232857542
-  },
-  {
-   "rank": 18,
    "pool_name": "STRK / USDC",
    "pool_address": "Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg",
    "status": "ok",
    "dead": 16,
    "n": 30,
    "share": 0.5333333333333333,
+   "base_rate": 0.9054016232857542
+  },
+  {
+   "rank": 18,
+   "pool_name": "AVA / SOL",
+   "pool_address": "GjvW8JQSpKG5ogjyD3zozfaeJSShTajS5ZFrexT8L12k",
+   "status": "ok",
+   "dead": 15,
+   "n": 30,
+   "share": 0.5,
    "base_rate": 0.9054016232857542
   },
   {
