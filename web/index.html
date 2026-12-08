@@ -116,6 +116,7 @@ async function record() {
     const id = base58(sent.signature);
     const url = `https://explorer.solana.com/tx/${id}?cluster=devnet`;
     el("txid").textContent = id; el("explorer").href = url; el("copy").textContent = "Copy ID";
+    el("successtitle").textContent = "Transaction sent";
     el("successtext").textContent = "Sent to Solana devnet. Waiting for confirmation…";
     el("success").showModal();
     const link = document.createElement("a");
@@ -123,7 +124,7 @@ async function record() {
     el("recorded").replaceChildren("Recorded: ", link);
     confirmed(id).then(ok => {
       if (el("txid").textContent !== id) return;
-      el("successtitle").textContent = ok === false ? "Transaction failed" : "✓ Check recorded";
+      el("successtitle").textContent = ok === false ? "Transaction failed" : ok ? "✓ Check recorded" : "Transaction sent";
       el("successtext").textContent = ok === true ? "Confirmed on Solana devnet. The memo holds the pool, the time and the answer."
         : ok === false ? "Devnet rejected the transaction. Open the explorer for the reason."
         : "Sent, but not confirmed yet. The explorer will show it when it lands.";
