@@ -7,7 +7,7 @@ Record with Loom or QuickTime; upload to YouTube, Loom or X ("anyone with the li
 ## Before recording (10 minutes)
 
 - Open the scoreboard: https://amentinho.github.io/crowd-tax/
-- **Read the numbers first and say only what they show.** In particular, under "Exit risk for the pools trending now", the note says whether the fresh-pool test has held, failed, or is still waiting. Use the matching sentence in step 2 below.
+- **Read the numbers first and say only what they show.** In particular, under "Exit risk for pools 24-48 hours old", the note says whether the fresh-pool test has held, failed, or is still waiting. Use the matching sentence in step 2 below.
 - Press one "Verify" button and wait for "✓ match". If devnet does not answer, try another batch.
 - Pick a pool from the exit-risk table with a high count and one with a low count.
 - Run `git pull` so the server reads the latest data.
@@ -17,18 +17,18 @@ Record with Loom or QuickTime; upload to YouTube, Loom or X ("anyone with the li
 
 **0:00 – 0:20 The problem.** "Every bot sees CoinGecko's trending list. Most new Solana pools stop trading within a day or two. The real risk isn't the price, it's buying something you can't sell." Show the scoreboard header.
 
-**0:20 – 1:05 Exit risk (the product).** Scroll to "Exit risk for the pools trending now". "For each pool we find the 30 pools whose first day looked most like it, out of a fixed random sample, and count how many had no trades at all on day 2." Compare your high pool with your low pool. Compare trending pools with each other: the all-pools figure (about 91%) includes tiny pools that never took off, so a trending pool is normally far below it.
+**0:20 – 1:05 Exit risk (the product).** Scroll to "Exit risk for pools 24-48 hours old". "For each pool we find the 30 pools whose first day looked most like it, out of a fixed random sample, and count how many had no trades at all on day 2." Compare your high pool with your low pool. Compare these busy young pools with each other: the all-pools figure (about 91%) includes tiny pools that never took off, so a busy pool is normally below it.
 
 Then say **the one sentence that is true on the day**:
 - If it held: "We tested this on fresh pools created after the training data, with the rule written down before we sampled them, and it held."
 - If it failed: "We tested this on fresh pools and it did not hold, so the tool shows it as information only and never raises a warning from it."
 - If still waiting: "The test on fresh pools was declared before sampling and is still maturing."
 
-**1:05 – 1:50 The agent acts.** "A paper-trading agent decides ENTER or SKIP for every pool that newly trends, with a policy committed before its first decision." Show the decisions table with the skip reasons. Show ENTER against ALL and **read the sample size**. Then the "Devnet wallet" section: "Each ENTER is a real devnet transaction, settled an hour later with the pool's real return." Say the balance, gain or loss. Say plainly: "The prices are real, the counterparty is our own vault. It is not a market and not proof of profit."
+**1:05 – 1:50 The agent acts.** "A paper-trading agent decides ENTER or SKIP for every pool that newly trends, with a policy committed before its first decision." Show the decisions table with the skip reasons. Do not present `dejavu_dies_early` skips on pools older than 48 hours as good calls (see the README). Show ENTER against ALL and **read the sample size**. Then the "Devnet wallet" section: "Each ENTER is a real devnet transaction, settled an hour later with the pool's real return." Say the balance, gain or loss. Say plainly: "The prices are real, the counterparty is our own vault. It is not a market and not proof of profit."
 
 **1:50 – 2:20 Verify it yourself.** "You don't have to trust us." Press Verify. "Your browser recomputes the hash of the decisions and reads the record straight from Solana. The block time shows the decision was on chain before the outcome could be known. Our losses are in there too."
 
-**2:20 – 2:45 Any agent can ask.** In Claude Code: "Should I buy `<pool address>`?" Show `check_before_chase`: the stance, the exit-risk line, the Crowd Tax sample size, the source tags. If time allows, ask about a pool under 24 hours old and show **not enough evidence**.
+**2:20 – 2:45 Any agent can ask.** In Claude Code: "Should I buy `<pool address>`?" Show `check_before_chase`: the stance, the exit-risk line (use a pool 24-48 hours old from the table), the Crowd Tax sample size, the source tags. If time allows, ask about a pool under 24 hours old and show **not enough evidence**.
 
 **2:45 – 3:00 Close.** CoinGecko for the data (trending pools, megafilter, OHLCV, gainers and losers), Solana for the pools and for the record. Repo link. One limitation: one week of data and no holder or historical liquidity information.
 

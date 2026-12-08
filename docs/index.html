@@ -88,7 +88,7 @@
   <p class="note">Press a button: your browser recomputes the SHA-256 of the published decisions, reads the Memo transaction straight from Solana devnet, and compares the two. Nothing on this server is trusted for the comparison. The block time shows when the decisions were on chain, before their outcomes could be known.</p>
   <div class="scroll"><table id="verifytable"></table></div>
 
-  <h2>Exit risk for the pools trending now</h2>
+  <h2>Exit risk for pools 24-48 hours old</h2>
   <p class="note" id="risknote"></p>
   <div class="scroll"><table id="risktable"></table></div>
 
@@ -207,14 +207,14 @@ fetch("data.json").then(r => r.json()).then(d => {
     const ex = P.exit_horizon, T = P.table;
     el("papernote").textContent =
       `Paper money only: no wallet, no swap, no real order. For every pool that newly trends the agent decides ENTER or SKIP with a fixed policy (liquidity, age, already pumped, the sentinel, look-alike survival) committed before its first decision. Each ENTER is a $${P.position_usd} position held ${ex}, net of an assumed ${(P.cost_round_trip * 100).toFixed(1)}% round-trip cost. The agent is only useful if ENTER does better than buying every newly trending pool (ALL). Samples are small: read the counts.`;
-    const e = T.ENTER[ex], a = T.ALL[ex], s1 = T.ENTER["1h"], a1 = T.ALL["1h"];
+    const e = T.ENTER[ex], a = T.ALL[ex], other = ex === "1h" ? "6h" : "1h", s1 = T.ENTER[other], a1 = T.ALL[other];
     const fmt = x => x == null ? "n/a" : pct(x);
     el("papercards").innerHTML =
       card("Decisions", P.decisions.toLocaleString(), `${T.ENTER["1h"].decided} ENTER, ${T.SKIP["1h"].decided} SKIP`) +
       card(`ENTER vs ALL, ${ex}`, e.graded ? `${fmt(e.median_net)} vs ${fmt(a.median_net)}` : "waiting",
            e.graded ? `median net return, n = ${e.graded} vs ${a.graded}` : `no ${ex} outcomes yet`) +
-      card("ENTER vs ALL, 1h", s1.graded ? `${fmt(s1.median_net)} vs ${fmt(a1.median_net)}` : "waiting",
-           s1.graded ? `median net return, n = ${s1.graded} vs ${a1.graded}` : "no 1h outcomes yet") +
+      card(`ENTER vs ALL, ${other}`, s1.graded ? `${fmt(s1.median_net)} vs ${fmt(a1.median_net)}` : "waiting",
+           s1.graded ? `median net return, n = ${s1.graded} vs ${a1.graded}` : `no ${other} outcomes yet`) +
       card("Stuck positions", `${T.ENTER[ex].stuck}`, "entered, then no trade to exit: counted, not dropped");
     const rows = ["ALL", "ENTER", "SKIP"].map(g => ["1h", "6h", "24h"].map(h => {
       const x = T[g][h];
@@ -309,14 +309,14 @@ fetch("verify.json").then(r => r.json()).then(v => {
   });
 }).catch(() => { el("verifytable").innerHTML = "<tr><td>No decision batch has been anchored yet.</td></tr>"; });
 
-// exit risk for trending pools
+// exit risk for young pools
 Promise.all([fetch("exit_risk.json").then(r => r.json()), fetch("dejavu.json").then(r => r.json()).catch(() => ({}))]).then(([x, v]) => {
   const t = (v.out_of_time || {});
   const status = t.exit_risk ? (t.exit_risk.holds ? `It held on ${t.n_test} fresh pools created after the training data.` : `It did NOT hold on ${t.n_test} fresh pools, so treat it as unproven.`)
     : "It has not yet been tested on pools created after the training data; the first result is due around 9 December.";
-  el("risknote").textContent = `Of the 30 pools from the 6 December sample whose first day looked most like this one, how many had no trades at all on day 2? ${status} Updated ${x.generated_at.replace("T", " ").slice(0, 16)} UTC.`;
-  el("risktable").innerHTML = `<tr><th>Rank</th><th>Pool</th><th>Look-alikes with no trades on day 2</th><th>All pools</th></tr>` +
-    x.rows.map(r => `<tr><td>${r.rank}</td><td><a href="https://www.geckoterminal.com/solana/pools/${r.pool_address}">${r.pool_name}</a></td>` +
+  el("risknote").textContent = `Of the 30 pools from the 6 December sample whose first day looked most like this one, how many had no trades at all on day 2? ${status} Only pools in their second day are scored: trending ones, plus the highest-volume pools created 24-48 hours ago. Trending pools left out: ${x.trending_past_day_2 || 0} already past day 2, ${x.trending_under_24h || 0} under 24 hours old. Updated ${x.generated_at.replace("T", " ").slice(0, 16)} UTC.`;
+  el("risktable").innerHTML = `<tr><th>Trending rank</th><th>Pool</th><th>Age</th><th>Look-alikes with no trades on day 2</th><th>All pools</th></tr>` +
+    x.rows.map(r => `<tr><td>${r.rank || "-"}</td><td><a href="https://www.geckoterminal.com/solana/pools/${r.pool_address}">${r.pool_name}</a></td><td>${r.age_hours == null ? "" : r.age_hours.toFixed(0) + "h"}</td>` +
       (r.status === "ok" ? `<td>${r.dead} of ${r.n}</td><td>${(r.base_rate * 100).toFixed(0)}%</td>` : `<td colspan="2">${r.status}</td>`) + `</tr>`).join("");
 }).catch(() => { el("risknote").textContent = "Exit risk appears after the next hourly run."; });
 </script>

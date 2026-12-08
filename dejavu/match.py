@@ -23,6 +23,7 @@ POOLS = ROOT / "data" / "dejavu" / "pools.jsonl.gz"
 FEATURES = ["price_return", "max_drawdown", "log_volume", "volume_trend"]
 HOUR = 3600
 LINK = "https://www.geckoterminal.com/solana/pools/%s"
+EXIT_RISK_MAX_AGE_HOURS = 48  # exit risk is about hours 24-48; after that it predicts the past
 MIN_DATASET_POOLS = 300  # below this the dataset is too thin (and, early on, covers only the oldest creation hours)
 
 
@@ -158,6 +159,8 @@ def dejavu(pool_address, client=None, cfg=None, rows=None, now=None, created_ts=
     for target, window, hours in TARGETS:
         if hours > age_h:  # needs the full feature window (7d target: 72h of history)
             continue
+        if age_h >= (int(target[:-1]) if isinstance(target, str) else target * 24):
+            continue  # the period this target is about is already over
         f = features.window_features(candles, created_ts, hours, now)
         label = target if isinstance(target, str) else "%dd" % target
         try:
@@ -182,13 +185,17 @@ def dejavu(pool_address, client=None, cfg=None, rows=None, now=None, created_ts=
     risk = None
     try:
         v24 = vector(features.window_features(candles, created_ts, 24, now))
-        if v24 is not None:
+        if v24 is not None and age_h < EXIT_RISK_MAX_AGE_HOURS:
             risk = exit_risk(v24, rows_by("features_24h", "48h"), k, pool_address)
     except FileNotFoundError:
         pass
-    ok = any(t["verdict"] == "ok" for t in targets.values()) or exploratory is not None
+    past = age_h >= EXIT_RISK_MAX_AGE_HOURS
+    ok = any(t["verdict"] == "ok" for t in targets.values()) or (exploratory is not None and not past)
+    reason = "; ".join("%s: %s" % (l, t["reason"]) for l, t in targets.items() if t["verdict"] != "ok")
+    if past:
+        reason = "pool is already past day 2, so look-alikes of its first day say nothing new" + ("; " + reason if reason else "")
     return {"pool": pool_address, "verdict": "ok" if ok else "not enough evidence",
-            "reason": None if ok else "; ".join("%s: %s" % (l, t["reason"]) for l, t in targets.items()),
+            "reason": None if ok else reason,
             "age_hours": round(age_h, 1), "targets": targets, "exploratory_day2_volume": exploratory, "exit_risk": risk,
             "alive_rule": {"min_volume_usd_24h": cfg["alive_min_volume_usd"],
                            "min_share_of_early_daily_volume": cfg["alive_min_share_of_early_daily_volume"]},
