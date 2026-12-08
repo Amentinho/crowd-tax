@@ -70,6 +70,10 @@ All on **Solana devnet**; test SOL with no value.
 - **Deployed:** program `3ikq7bktHGPBhWs7bzaYAg8Gjs7s8rdctTuS1FdzHqoM` on devnet. First run, 8 December: a [buy refused by the program](https://explorer.solana.com/tx/2BpRdi1km8TvqzVCYphTxmG3mboMGEk56TFcBtE6Mch5Le7odrgQpxhGy1HK21z3rvYYFRsu7AbzyTvhr6fuDMoe?cluster=devnet).
 - **The agent** (`agent/buyer.py`, rules in `config/buyer.yaml`): pays, publishes, then enters through the guard, so a refusal is visible on chain. It is separate from the frozen paper agent. The service, publisher and counterparty are all ours, so this demonstrates the mechanism, not an independent market.
 
+## Before, during and after trending
+
+`dejavu/lifecycle.py` follows every pool whose arrival on the trending list we saw: its price before it arrived, after, and after it left, split into new and established pools, plus a "gem" comparison (price doubled within 48 hours). Rules are in `config/lifecycle.yaml`, committed before the first computation; results are in `reports/lifecycle.md` and on the scoreboard, updated daily. Exploratory, a few days of data.
+
 ## Déjà Vu: what happened to pools that started like this one?
 
 Given a Solana pool at least 24 hours old, `dejavu(pool_address)` (`dejavu/match.py`) finds the past pools whose first 24h or 72h looked most alike and reports what happened to them.

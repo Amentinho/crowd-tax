@@ -93,6 +93,10 @@
   <p class="note">Press a button: your browser recomputes the SHA-256 of the published decisions, reads the Memo transaction straight from Solana devnet, and compares the two. Nothing on this server is trusted for the comparison. The block time shows when the decisions were on chain, before their outcomes could be known.</p>
   <div class="scroll"><table id="verifytable"></table></div>
 
+  <h2>Before, during and after trending</h2>
+  <p class="note" id="lifenote"></p>
+  <div class="scroll"><table id="lifetable"></table></div>
+
   <h2>Exit risk for pools 24-48 hours old</h2>
   <p class="note" id="risknote"></p>
   <div class="scroll"><table id="risktable"></table></div>
@@ -329,6 +333,17 @@ fetch("verify.json").then(r => r.json()).then(v => {
     } catch (e) { out.textContent = "could not check: " + e; }
   });
 }).catch(() => { el("verifytable").innerHTML = "<tr><td>No decision batch has been anchored yet.</td></tr>"; });
+
+// trending lifecycle
+fetch("lifecycle.json").then(r => r.json()).then(life => {
+  const cols = [["all", "All"], ["new", "New (under 7 days)"], ["established", "Established (30 days+)"]];
+  const labels = { before_24h: "24h before arriving", before_6h: "6h before", before_1h: "1h before", after_1h: "1h after arriving", after_6h: "6h after", after_24h: "24h after", after_48h: "48h after", exit_1h: "1h after leaving the list", exit_6h: "6h after leaving", exit_24h: "24h after leaving" };
+  const signed = v => (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + "%";
+  const cell = m => m.median == null ? `<td>too few (n=${m.n})</td>` : `<td>${signed(m.median)} <small>(${signed(m.ci95[0])} to ${signed(m.ci95[1])}, n=${m.n})</small></td>`;
+  el("lifenote").textContent = `Median price move for ${life.groups.all.pools} pools whose arrival on the trending list we saw; 95% interval in brackets. Exploratory: a few days of one market, and with this many windows some will look clear by chance. Pools with no trade for 24h have no price and drop out, which flatters later windows. Gems (price doubled within 48h of arriving): ${life.gems.gems} of ${life.gems.pools_judged} judged so far; traits are compared once there are ${life.gems.needed}. Rules were written down before computing. Updated ${life.generated_at.replace("T", " ").slice(0, 16)} UTC.`;
+  el("lifetable").innerHTML = `<tr><th>Window</th>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr>` +
+    Object.keys(labels).map(k => `<tr><td>${labels[k]}</td>${cols.map(c => cell(life.groups[c[0]].moves[k])).join("")}</tr>`).join("");
+}).catch(() => { el("lifenote").textContent = "This study has not run yet."; });
 
 // exit risk for young pools
 Promise.all([fetch("exit_risk.json").then(r => r.json()), fetch("dejavu.json").then(r => r.json()).catch(() => ({}))]).then(([x, v]) => {
