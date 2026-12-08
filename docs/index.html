@@ -237,19 +237,19 @@ fetch("data.json").then(r => r.json()).then(d => {
   }
 
   // pay-per-check agent
-  const B = d.buyer;
-  if (!B) {
+  const PB = d.buyer;
+  if (!PB) {
     el("buyernote").textContent = "This agent has not run yet.";
   } else {
-    el("buyernote").innerHTML = `On Solana devnet: the agent pays for each check, the verdict is written to our <a href="https://explorer.solana.com/address/${B.program_id}?cluster=devnet">guard program</a>, and its buy transaction starts with that guard. On CAUTION the chain rejects the buy. Service, publisher and counterparty are our own wallets, so this shows the mechanism, not a market. Samples are tiny: read the counts.`;
+    el("buyernote").innerHTML = `On Solana devnet: the agent pays for each check, the verdict is written to our <a href="https://explorer.solana.com/address/${PB.program_id}?cluster=devnet">guard program</a>, and its buy transaction starts with that guard. On CAUTION the chain rejects the buy. Service, publisher and counterparty are our own wallets, so this shows the mechanism, not a market. Samples are tiny: read the counts.`;
     const med = x => x.median_1h == null ? "no 1h outcome yet" : `median 1h move ${pct(x.median_1h)}, n = ${x.graded}`;
     el("buyercards").innerHTML =
-      card("Checks paid for", B.checks, `${B.paid_sol.toFixed(4)} test SOL`) +
-      card("Entered", B.entered.count, med(B.entered)) +
-      card("Refused by the program", B.refused.count, med(B.refused));
+      card("Checks paid for", PB.checks, `${PB.paid_sol.toFixed(4)} test SOL`) +
+      card("Entered", PB.entered.count, med(PB.entered)) +
+      card("Refused by the program", PB.refused.count, med(PB.refused));
     const what = { check: "paid for check", enter: "entered", refused: "refused on chain", exit: "settled" };
     el("buyertable").innerHTML = `<tr><th>When</th><th>Step</th><th>Pool</th><th>Verdict</th><th>Transaction</th></tr>` +
-      B.recent.map(r => `<tr><td>${r.at.replace("T", " ").slice(0, 16)}</td><td>${what[r.event]}</td><td>${(r.pool_name || "").replace(/[<>&]/g, "")}</td><td>${r.stance ? r.stance.replaceAll("_", " ") : r.gross_return == null ? "" : pct(r.gross_return)}</td><td><a href="https://explorer.solana.com/tx/${r.signature}?cluster=devnet">${r.signature.slice(0, 10)}…</a></td></tr>`).join("");
+      PB.recent.map(r => `<tr><td>${r.at.replace("T", " ").slice(0, 16)}</td><td>${what[r.event]}</td><td>${(r.pool_name || "").replace(/[<>&]/g, "")}</td><td>${r.stance ? r.stance.replaceAll("_", " ") : r.gross_return == null ? "" : pct(r.gross_return)}</td><td><a href="https://explorer.solana.com/tx/${r.signature}?cluster=devnet">${r.signature.slice(0, 10)}…</a></td></tr>`).join("");
   }
 
   // devnet wallet settlement
