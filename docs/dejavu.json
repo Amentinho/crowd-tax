@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T17:15:36Z",
+ "generated_at": "2026-12-09T19:41:03Z",
  "cohort": {
   "pools_sampled": 4200,
   "t0": "2026-12-06T18:13:40Z",
@@ -7,8 +7,8 @@
   "rule": "for each creation hour in the 168 hours before t0, one random 15-minute window; all pools in it listed; 25 sampled uniformly"
  },
  "collected": {
-  "pools_with_7d_outcome": 1150,
-  "build_date": "2026-12-08T17:10:26+00:00"
+  "pools_with_7d_outcome": 1800,
+  "build_date": "2026-12-09T19:26:42+00:00"
  },
  "min_pools_to_answer": 300,
  "min_pools_to_evaluate": 100,
@@ -20,27 +20,27 @@
   {
    "window": "features_24h",
    "target": "48h",
-   "n": 4127,
-   "n_alive_total": 8,
+   "n": 4195,
+   "n_alive_total": 9,
    "degenerate": true,
-   "n_train": 3302,
-   "n_test": 825,
-   "base_rate": 0.0015142337976983646,
-   "brier_model": 0.003442424242424242,
-   "brier_base": 0.003627643930919922,
-   "improvement": 0.0001852196884956801,
+   "n_train": 3356,
+   "n_test": 839,
+   "base_rate": 0.0020858164481525627,
+   "brier_model": 0.0022897629453052576,
+   "brier_base": 0.0023781965589888643,
+   "improvement": 8.843361368360671e-05,
    "ci95": [
-    -5.181734854135702e-05,
-    0.000570774407908667
+    -8.770199749372113e-05,
+    0.0005025994078565319
    ],
    "beats": false,
    "bins": [
     [
      0,
      0.2,
-     825,
-     0.001292929292929293,
-     0.0036363636363636364
+     839,
+     0.0013905442987683751,
+     0.0023837902264600714
     ],
     [
      0.2,
@@ -71,32 +71,32 @@
      null
     ]
    ],
-   "test_alive_rate": 0.0036363636363636364
+   "test_alive_rate": 0.0023837902264600714
   },
   {
    "window": "features_24h",
    "target": "72h",
-   "n": 3545,
-   "n_alive_total": 3,
+   "n": 4195,
+   "n_alive_total": 4,
    "degenerate": true,
-   "n_train": 2836,
-   "n_test": 709,
-   "base_rate": 0.0010578279266572638,
-   "brier_model": 3.1343049678733744e-05,
-   "brier_base": 1.1189999224160056e-06,
-   "improvement": -3.022404975631774e-05,
+   "n_train": 3356,
+   "n_test": 839,
+   "base_rate": 0.0008939213349225268,
+   "brier_model": 0.0010687326181962654,
+   "brier_base": 0.001190563287641653,
+   "improvement": 0.00012183066944538765,
    "ci95": [
-    -6.313425191898817e-05,
-    -5.149610013330743e-06
+    -4.952536498334962e-05,
+    0.0005524661148054965
    ],
    "beats": false,
    "bins": [
     [
      0,
      0.2,
-     709,
-     0.0005641748942172074,
-     0.0
+     839,
+     0.0006754072308303536,
+     0.0011918951132300357
     ],
     [
      0.2,
@@ -127,16 +127,16 @@
      null
     ]
    ],
-   "test_alive_rate": 0.0
+   "test_alive_rate": 0.0011918951132300357
   },
   {
    "window": "features_72h",
    "target": "7",
-   "n": 1147,
+   "n": 1797,
    "n_alive_total": 0,
    "degenerate": true,
-   "n_train": 918,
-   "n_test": 229,
+   "n_train": 1438,
+   "n_test": 359,
    "base_rate": 0.0,
    "brier_model": 0.0,
    "brier_base": 0.0,
@@ -150,7 +150,7 @@
     [
      0,
      0.2,
-     229,
+     359,
      0.0,
      0.0
     ],
@@ -189,35 +189,56 @@
  "continuous": {
   "diagnostic_not_declared": {
    "log volume only": {
-    "skill": 0.015199921641996572,
-    "spearman": 0.1482303907440623
+    "skill": 0.024179751507349634,
+    "spearman": 0.17701225208856436
    },
    "without volume (return, drawdown, volume trend)": {
-    "skill": 0.17618542075845822,
-    "spearman": 0.2691750442498899
+    "skill": 0.16491199817821123,
+    "spearman": 0.24798685030069054
    }
   },
   "target": "log10(1+volume hours 24-48)",
-  "n": 4127,
-  "n_train": 3302,
-  "n_test": 825,
-  "share_zero_volume": 0.9045311364187061,
-  "mean_train": 0.07377301021773007,
-  "skill": 0.26495259258295745,
+  "n": 4195,
+  "n_train": 3356,
+  "n_test": 839,
+  "share_zero_volume": 0.9036948748510131,
+  "mean_train": 0.08320667100565628,
+  "skill": 0.2526715811516961,
   "skill_ci95": [
-   0.13740928902626626,
-   0.36430417657966496
+   0.07631655655850089,
+   0.378190882420277
   ],
-  "spearman": 0.24796988467586423,
+  "spearman": 0.26070778421725,
   "spearman_ci95": [
-   0.17527842583547187,
-   0.3136555540754626
+   0.19048736937349414,
+   0.32411579678515484
   ],
   "shows_skill": true
  },
  "out_of_time": {
-  "n_test": 0,
-  "note": "waiting: 0 fresh pools have a day-2 outcome, 100 needed"
+  "n_train": 4195,
+  "n_test": 600,
+  "exit_risk": {
+   "base_rate_train": 0.9036948748510131,
+   "share_dead_fresh": 0.9366666666666666,
+   "brier_base": 0.06040936127775703,
+   "brier_model": 0.04692407407407407,
+   "improvement": 0.013485287203682948,
+   "ci95": [
+    0.006189902486426957,
+    0.021312800115880007
+   ],
+   "holds": true
+  },
+  "volume": {
+   "skill": 0.3123557069089502,
+   "ci95": [
+    0.11384840478722447,
+    0.4324852332618202
+   ],
+   "holds": true,
+   "spearman": 0.29338567341864136
+  }
  },
  "attribution": "Data provided by CoinGecko / GeckoTerminal"
 }
