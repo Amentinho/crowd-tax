@@ -1,0 +1,24 @@
+# Does the guard refuse worse pools than it allows? Declared on 2026-12-10T18:05:00Z, BEFORE
+# any pool in the test was checked. Never edit after this commit.
+#
+# What was already seen: up to this time the buyer agent's refused pools had a
+# median 1h return of about -7% (42 graded) against about 0% for allowed ones
+# (25 graded). That is why we are testing it; none of those checks count.
+#
+# Sample: every pool the buyer agent allowed or refused from start_utc up to,
+# but not including, end_utc. Outcome: the pool's graded return one hour later.
+# A pool with no trades after entry cannot be sold: it counts as no_trade_return.
+# Measure: median of allowed minus median of refused, with a 95% bootstrap
+# interval (resampling each group separately).
+# Answer, read once at or after read_at_utc:
+#   holds          the whole interval is above zero
+#   does not hold  otherwise
+#   not enough     either group has fewer than min_per_group graded pools
+start_utc: "2026-12-10T18:05:00Z"
+end_utc: "2026-12-14T00:00:00Z"
+read_at_utc: "2026-12-14T03:00:00Z"
+horizon: 1h
+no_trade_return: -1.0
+min_per_group: 20
+resamples: 10000
+seed: 7
