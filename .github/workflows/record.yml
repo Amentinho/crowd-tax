@@ -89,6 +89,11 @@ jobs:
           SOLANA_PUBLISHER_KEY: ${{ secrets.SOLANA_PUBLISHER_KEY }}
         run: python agent/buyer.py
 
+      - name: Forward test of the guard
+        # No API calls. Counts only, until the declared reading time.
+        continue-on-error: true
+        run: python dejavu/guard_test.py
+
       - name: Exit risk for trending pools
         continue-on-error: true
         env:
