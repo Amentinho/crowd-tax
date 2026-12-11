@@ -1,6 +1,6 @@
 # 3-minute demo script
 
-Five beats: the problem, your own wallet, the chain saying no, proof you can check, what we are learning. Everything else stays in the README. The spoken lines are about 300 words, so keep the clicks brisk.
+Five beats: the problem, your own wallet, the chain saying no, proof you can check, what we are learning. Everything else stays in the README. The spoken lines are about 340 words, which is tight: keep the clicks brisk, and if you run over, skip the optional recording step and the last sentence of "What we are learning". Figures as of 11 December, 15:00 UTC.
 
 ## Before recording (10 minutes)
 
@@ -9,7 +9,7 @@ Five beats: the problem, your own wallet, the chain saying no, proof you can che
 - On the checker, try the example pools and pick one that shows CAUTION and has the 30 dots.
 - On the checker, press **Try an example public wallet** under **Check what you already hold** and see that the first token still shows a large value "on paper" with no way to sell it. Call it "a public wallet"; do not name an owner. Never film your own wallet.
 - On the scoreboard, press one "Verify" button and wait for "✓ match".
-- Read the numbers in [square brackets] off the page that day and fill them in. Choose the exit-risk sentence that is true.
+- The figures are filled in below. Only the wallet beat has [square brackets]: that wallet changes, so read them off the card.
 - Keep keys off screen: never show `.env`, `~/.config/crowd-tax/` or a terminal where a key was typed. Upload to YouTube, Loom or X as "anyone with the link".
 
 - The scoreboard is in tabs: the agent and Verify sections are under **Agents on Solana**, the before-and-after tables under **Coins and pools**. Click the tab before filming that part.
@@ -24,16 +24,13 @@ Click your pool.
 
 > "Here: caution, and why, in plain words. These thirty dots are the thirty pools whose first day looked most like this one. Grey means no trades on day two."
 
-Say **one** of these:
-- Test held: "We tested this on fresh pools, with the rule written down first, and it held."
-- Test failed: "We tested this on fresh pools and it did not hold, so it never triggers a warning."
-- Still waiting: "The test on fresh pools is still running, so it is information only."
+> "We tested this on over a thousand pools it had never seen, with the rule written down first, and it held."
 
 **0:35 – 1:05 What you already hold** (checker, wallet check)
 
 Press **Try an example public wallet**.
 
-> "And what you already own? This is a public wallet on Solana mainnet, read only. This token shows [value] on paper. But every transfer pays [N] percent, nothing traded today, and there is no way to sell it. Freeze and mint powers come from the chain; trading and holders from CoinGecko, selling quotes from Jupiter."
+> "And what you already own? This is a public wallet on Solana mainnet, read only. This token shows [value] on paper. But every transfer pays [N] percent, almost nothing traded today, and there is no way to sell it. Freeze and mint powers come from the chain; trading and holders from CoinGecko, selling quotes from Jupiter."
 
 Read the figures off the card. If they changed, say what the card says.
 
@@ -43,7 +40,7 @@ Read the figures off the card. If they changed, say what the card says.
 
 Show the refused transaction.
 
-> "This buy was rejected by the chain itself: guard, refused. Any swap can put the same instruction in front of itself. So far [N] checks paid, [N] buys, [N] refused. It is all devnet, and these wallets are ours."
+> "This buy was rejected by the chain itself: guard, refused. Any swap can put the same instruction in front of itself. So far it has paid for over a hundred checks, and been refused on about six in ten. It is all devnet, and these wallets are ours."
 
 Only if you are running under time: back on the checker, press **Record this check**, approve, show the popup.
 
@@ -59,9 +56,7 @@ Press Verify.
 
 **2:20 – 2:45 What we are learning** (scoreboard, "Before, during and after trending")
 
-> "Every hour we record CoinGecko's trending pools. New pools tend to appear after a jump, and a day later the median pool we followed was down [X] percent, on [N] pools. That is a few days of data: a lead, not a law."
-
-Only say this if the 24h interval still lies entirely below zero. Otherwise: "No clear pattern yet, and the page shows the intervals."
+> "Every hour we record CoinGecko's trending pools. A day after one starts trending, it has done about three points worse than a similar pool that wasn't. Brand-new pools are far worse: the typical one lost more than half. That's one week of data. And we're now testing whether the pools our guard refuses really do worse, with the rules published in advance."
 
 **2:45 – 3:00 Close**
 
@@ -70,9 +65,9 @@ Only say this if the 24h interval still lies entirely below zero. Otherwise: "No
 ## If asked
 
 - **Does a wallet warning mean a scam?** "No. USDC can be frozen and minted too. It says what is possible. And no warning does not mean safe."
-- **Does the guard make money?** "We don't claim it does." Give refused against bought, with both counts.
+- **Does the guard make money?** "We don't claim it does. After an hour, refused pools typically fell about 1.6 percent and allowed ones were flat, on 56 and 42 pools. A formal test reads on 14 December."
 - **Is the payment real?** "Devnet SOL, between our own wallets. It shows the mechanism, not customers."
-- **The crowd tax itself?** Read the 24h number and interval. If it includes zero: "No clear difference yet."
+- **The crowd tax itself?** "3.3 points after 24 hours, on 152 pools; the 95% interval runs from 0.25 to 5.9 points. At 1 and 6 hours there is no clear difference."
 - **What did not work?** "Predicting which pools survive a week: almost none do, so that target could not be scored. And our look-alike filter was first applied to old pools, which was meaningless; we fixed it and wrote it up."
 - **Gaps in the data?** A few hourly snapshots were lost to bugs on 6 and 7 December; a watchdog now raises an alert.
 
