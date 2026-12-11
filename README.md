@@ -106,6 +106,8 @@ The earlier checks that prompted it do not count. On those (26 allowed, 46 refus
 
 `dejavu/coin_study.py` compares every coin that arrives on CoinGecko's search trending list with a similar-sized Solana coin that never trended, over the same hours, including "if you had known beforehand" windows (`config/coins.yaml`, committed before computing; `reports/coins.md`). `dejavu/coin_watch.py` records the 1,000 most active Solana-ecosystem coins every hour.
 
+**Can gems be seen coming?** A first look at coins that jumped 50% or more in a day, with signals declared in advance (`config/gems.yaml`): none of them passed, and the one that raised the odds most also raised the odds of a crash. Results in [`reports/gems.md`](reports/gems.md).
+
 ## Before, during and after trending
 
 `dejavu/lifecycle.py` follows every pool whose arrival on the trending list we saw: its price before it arrived, after, and after it left, split into new and established pools, plus a "gem" comparison (price doubled within 48 hours). Rules are in `config/lifecycle.yaml`, committed before the first computation; results are in `reports/lifecycle.md` and on the scoreboard, updated daily. Exploratory, a few days of data.
