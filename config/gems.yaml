@@ -1,0 +1,36 @@
+# Coin gems: can anything seen at the time pick out coins about to jump?
+# Declared on 11 December 2026, BEFORE computing. Exploratory: we had seen the
+# token monitor that day (some coins up several hundred percent).
+#
+# Data: the hourly watch of the top 1,000 Solana-ecosystem coins by volume,
+# from 8 December. No new API calls.
+# A coin is looked at only when its 24h volume is at least min_volume_usd.
+# Each signal is judged at the FIRST hour a coin shows it, once per coin:
+#   all          every coin, at its first eligible hour (the comparison)
+#   running      24h change at least running_pct
+#   early_move   24h change from early_pct up to running_pct
+#   turnover     24h volume at least turnover_min times market cap
+#   small        market cap under small_cap_usd
+#   small_busy   small and turnover together
+#   surge        24h volume at least surge_multiple times what it was surge_hours earlier
+# Outcome over the following window_hours, from later hourly readings:
+#   jumped   some reading at least jump_up above the price at the signal
+#   crashed  some reading at least crash_down below it
+#   median   change at the last reading of the window
+# A coin that leaves the top 1,000 has no further readings: counted and shown.
+# The signals are split by when they fired: first half (before split_utc) and
+# second half. A signal "looks useful" only if, in BOTH halves, its share of
+# jumps is above that of all coins AND above its own share of crashes.
+# Prices ignore fees, slippage and whether the trade could be filled.
+min_volume_usd: 100000
+running_pct: 50
+early_pct: 10
+turnover_min: 1
+small_cap_usd: 1000000
+surge_multiple: 3
+surge_hours: 6
+jump_up: 0.5
+crash_down: 0.5
+window_hours: 24
+split_utc: "2026-12-09T18:00:00Z"
+min_coins: 15
