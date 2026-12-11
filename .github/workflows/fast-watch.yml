@@ -1,0 +1,53 @@
+name: fast-watch
+
+# Every 5 minutes, triggered by an external cron (cron-job.org) through the
+# workflow_dispatch API. Writes only to the fast-data branch, so it never
+# collides with the hourly recorder or redeploys the sites.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: fast-watch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: code
+
+      - uses: actions/checkout@v4
+        with:
+          ref: fast-data
+          path: data
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install --quiet requests
+
+      - name: Record coins
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          COINGECKO_PLAN: ${{ vars.COINGECKO_PLAN || 'demo' }}
+          DEJAVU_MAX_CALLS: "6"
+        run: python code/dejavu/fast_watch.py data/coins
+
+      - name: Commit
+        working-directory: data
+        run: |
+          [ -d coins ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add coins
+          git diff --cached --quiet && exit 0
+          git commit --quiet -m "data: fast watch $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase --quiet && git push
