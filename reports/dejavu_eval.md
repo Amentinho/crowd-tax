@@ -1,6 +1,6 @@
 # Déjà Vu: hold-out evaluation
 
-Generated 2026-12-11 22:38 UTC. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were added on 7 December **after** seeing that result (declared in the config), and all three are reported. 30-day outcomes cannot mature before the deadline.
+Generated 2026-12-12 04:44 UTC. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were added on 7 December **after** seeing that result (declared in the config), and all three are reported. 30-day outcomes cannot mature before the deadline.
 
 Method: seeded 80/20 split; each held-out pool is predicted by the share of its 30 nearest training neighbours that were alive (features standardised, volume log-transformed). Score: Brier score, lower is better, against always predicting the training base rate. The interval is a 95% bootstrap of the per-pool Brier difference.
 
@@ -52,19 +52,19 @@ Calibration (predicted share alive vs what happened):
 
 | | |
 |---|---|
-| pools with outcome | 3048 (train 2439, test 609), 0 alive |
+| pools with outcome | 3222 (train 2578, test 644), 0 alive |
 | base rate alive (train) | 0.000 |
 | Brier, base rate | 0.0000 |
 | Brier, neighbours | 0.0000 |
 | improvement (base − model) | 0.0000, 95% CI 0.0000 to 0.0000 |
 
-**Degenerate target: only 0 of 3048 pools were alive under the fixed rule.** With almost no positives a hold-out score cannot tell a good matcher from the base rate, so no claim is made either way. This is a finding about the target, not about the matcher: most new Solana pools stop trading within days.
+**Degenerate target: only 0 of 3222 pools were alive under the fixed rule.** With almost no positives a hold-out score cannot tell a good matcher from the base rate, so no claim is made either way. This is a finding about the target, not about the matcher: most new Solana pools stop trading within days.
 
 Calibration (predicted share alive vs what happened):
 
 | predicted | pools | mean predicted | actually alive |
 |---|---|---|---|
-| 0.0–0.2 | 609 | 0.000 | 0.000 |
+| 0.0–0.2 | 644 | 0.000 | 0.000 |
 | 0.2–0.4 | 0 | n/a | n/a |
 | 0.4–0.6 | 0 | n/a | n/a |
 | 0.6–0.8 | 0 | n/a | n/a |
@@ -97,11 +97,11 @@ Declared in `config/dejavu.yaml` before any fresh pool was sampled.
 
 | | |
 |---|---|
-| fresh pools scored | 1875 (neighbours from 4195 training pools) |
+| fresh pools scored | 2025 (neighbours from 4195 training pools) |
 | fresh pools with no trade on day 2 | 0.912 |
-| exit risk: Brier, base rate vs look-alikes | 0.0803 vs 0.0658 |
-| exit risk: improvement, 95% CI | 0.0145 (0.0100 to 0.0191) |
-| day-2 volume: skill, 95% CI | 0.3094 (0.2120 to 0.3861) |
+| exit risk: Brier, base rate vs look-alikes | 0.0806 vs 0.0658 |
+| exit risk: improvement, 95% CI | 0.0148 (0.0103 to 0.0194) |
+| day-2 volume: skill, 95% CI | 0.3032 (0.2145 to 0.3779) |
 
 Exit risk **holds** on fresh pools. Day-2 volume **holds** on fresh pools.
 
