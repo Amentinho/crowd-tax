@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coin_watch  # noqa: E402
 
-STOP_AT = 250_000
+STOP_AT = 200_000
 MIN_VOLUME_USD = 50_000
 COLUMNS = ("id", "symbol", "current_price", "market_cap", "total_volume", "price_change_percentage_24h")
 
