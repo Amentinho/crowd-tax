@@ -2,6 +2,8 @@
 
 **Before you chase a Solana pool: can you still get out tomorrow, and has anyone measured what happens next?** In our random sample about 9 in 10 new pools did not trade at all on their second day (busy pools do far better).
 
+**Demo video (under 3 minutes):** https://youtu.be/_OCCHfSdHV4
+
 ## Try it (2 minutes, nothing to install)
 
 1. Open **https://crowd-tax.vercel.app** and click one of the example pools: you get a verdict, the warnings in plain words, and how pools that started like it did.

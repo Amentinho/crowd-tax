@@ -1,60 +1,70 @@
-# Submission answers (draft)
+# Superteam Earn submission form
 
-Track: **AI Agents**. Paste into Superteam Earn and adjust to the form's fields and limits.
+Track: AI Agents. Submit this project to this track only: the hackathon rules allow one track per project, even though the form's generic note says there is no limit.
 
-## Links
-- Live project: https://crowd-tax.vercel.app
-- Track record: https://amentinho.github.io/crowd-tax/
-- Code: https://github.com/Amentinho/crowd-tax
-- Demo video: [add]
+Copy each answer into the matching field. Figures are as of 13 December, 11:00 UTC.
 
-## One line
-An agent that checks a Solana pool before buying it, pays for that check in SOL, and lets a Solana program reject the buy on a caution verdict. People and AI assistants can use the same checks.
+## Link to Your Submission
 
-## The agent
-On newly trending pools, an agent pays for a check, the verdict is written to our program on devnet, and its buy starts with a guard that fails on CAUTION. The verdict comes from fixed rules and recorded CoinGecko data, not from a language model, and says when there is not enough data. An AI assistant gets the same answers through our MCP tools (`check_before_chase`, `check_wallet` and others).
+    https://crowd-tax.vercel.app
 
-## Runs on its own
-As of 13 December, 11:00 UTC, scheduled jobs on GitHub Actions had done this with no one at the keyboard:
-- recorded **205 of 209 hours** since 4 December (220 snapshots);
-- paid for **161 checks**, going on to buy 57 times and being refused 104 times (devnet);
-- graded past calls and rebuilt the public scoreboard every hour, with a watchdog that raises an alert when runs stop.
+## Tweet Link
 
-## The problem and who has it
-Traders and trading bots all see the same trending list. In our random sample of new Solana pools, about 9 in 10 did not trade at all on their second day. Busy pools do far better, so the question is about the specific pool, at the moment of buying.
+    [your post on X, optional]
 
-## What we found (nine days of data, as of 13 December)
-- A day after first trending, pools did **3.0 points worse** than similar pools that were not trending (210 pools; 95% interval 0.7 to 5.7 points). At 6 hours the gap is 1.1 points and only just clear; at 1 hour there is no clear difference.
-- Among pools followed around their time on the list, **new pools were down 65%** at the median a day later (80 pools); established ones were flat.
-- Our look-alike warning for 24 to 48 hour old pools **held on 2,625 pools it had never seen**, in a test declared in advance. The improvement is modest.
-- What did not work: predicting which coins will trend does no better than chance (14 of 880 picks hit, 1.6% against 2.1%), and we see no clear price effect for trending coins.
+## Public GitHub repository
 
-## How we used CoinGecko
-CoinGecko is the product's market data (the one addition: Jupiter quotes in the wallet check).
-- **Trending pools** (top 60) and trending coins, recorded every hour since 4 December.
-- **Megafilter** to pick a matched control pool for each trending pool (similar liquidity and age), so a trending pool is compared with a similar one that was not trending; and to draw a random cohort of new pools.
-- **OHLCV** (minute and hourly) to grade what each pool did afterwards, to find look-alike pools from their first day, and to follow pools before, during and after trending.
-- **Token info and token pools** for the wallet check: holder concentration, price and trading for every holding, and active pools to estimate a selling cost when a quote is unavailable.
-- **Coin markets and trending coins** to follow the top 1,000 Solana coins every hour: a study of prices around trending (no clear difference yet, too few cases), a public token monitor with warnings, and a trending predictor whose picks are logged and scored against chance.
-- **Pool and token endpoints** for the live check; **top gainers and losers** recorded alongside; **/key** to keep the public service inside the plan's budget.
+    https://github.com/Amentinho/crowd-tax
 
-Rules for each study are committed before it is computed, and results that did not work are published.
+## Demo video
 
-## How we used Solana
-The wallet check reads **mainnet** and signs nothing. Everything that writes is on **devnet**.
-- **Wallet check:** token holdings, freeze and mint authorities and Token-2022 extensions (permanent delegate, transfer fee, transfer hook) read from the chain, and a live Jupiter quote for what selling each holding would pay.
-- **A program** (`program/`, deployed at `3ikq7bktHGPBhWs7bzaYAg8Gjs7s8rdctTuS1FdzHqoM`): a publisher writes a verdict per pool; a guard instruction placed before a swap fails the transaction on CAUTION or on a missing or stale verdict.
-- **Pay per check:** an agent gets "payment required", pays in SOL, and receives the full evidence.
-- **An agent** that does both every hour, then settles its positions on chain. Refused buys are visible as failed transactions.
-- **Verifiable record:** the paper agent's decisions are hashed into Memo transactions; the scoreboard checks them in your browser.
-- **Wallets:** a visitor records a check from their own wallet; a Solana Action endpoint offers the same.
-- The underlying data is Solana on-chain activity.
+    https://youtu.be/_OCCHfSdHV4
 
-## What is new here
-It does not predict winners. It measures what happens, says "not enough data" when that is the truth, and makes the warning enforceable: a swap can be built so that it cannot go through against it.
+## Project name and one-line pitch
 
-## What it is not
-Not proof of profit. Transactions are devnet only; the payment, publisher and counterparty wallets are ours. About nine days of data, with no holder or liquidity history: the studies and the look-alike signal do not use holders. The wallet check shows today's facts, and its thresholds are our own, untested against later losses. The look-alike signal is only shown for pools 24 to 48 hours old. Whether the pools the guard refuses really do worse is being tested, with rules committed in advance (`config/guard_test.yaml`) [add the result on 14 December].
+crowd-tax: an agent that checks a Solana pool before buying it, pays for the check in SOL, and lets a Solana program reject the buy on a caution verdict.
 
-## Built during the hackathon
-From an empty repository on 4 December 2026; the commit history shows each step.
+## What role does Coingecko API play in your project?
+
+CoinGecko is the product's market data: every verdict is built on it.
+
+- Trending pools and coins, recorded hourly since 4 December.
+- Megafilter, to pick a matched control pool for each trending pool (similar liquidity and age) and to draw a random cohort of new pools.
+- OHLCV, to grade what each pool did afterwards and to find past pools whose first day looked alike.
+- Token info and token pools, for the wallet check: holder concentration, price and trading for each holding.
+- Coin markets for the top 1,000 Solana coins, for a token monitor and studies around trending.
+- The key endpoint, to stop the public service before it exceeds the plan.
+
+Study rules are committed before computing. Findings from nine days: a day after first trending, pools did 3.0 points worse than similar pools that were not trending (210 pools, 95% interval 0.7 to 5.7). A warning based on look-alike pools held on 2,625 pools it had not seen, a modest improvement. Predicting which coins will trend did no better than chance.
+
+## How does your project use Solana?
+
+- A program on devnet (3ikq7bktHGPBhWs7bzaYAg8Gjs7s8rdctTuS1FdzHqoM): a publisher writes a verdict per pool, and a guard instruction placed before a swap fails the transaction on CAUTION or on a missing or stale verdict.
+- Pay per check: the agent gets "payment required", pays in SOL and receives the evidence.
+- The agent then buys through the guard. So far it has paid for 161 checks, gone on to buy 57 times and been refused 104 times.
+- Its paper agent's decisions are hashed into Memo transactions, which anyone can verify in the browser.
+- The wallet check reads mainnet, signing nothing: holdings, freeze and mint authorities, and Token-2022 powers.
+- Visitors can record a check by signing with their own wallet, and a Solana Action offers the same.
+
+Everything that writes is on devnet. The payment, publisher and counterparty wallets are our own, so this shows the mechanism, not a market.
+
+## Team members' X handles
+
+    [your handle]
+
+## Any feedback on building with Coingecko API?
+
+What helped: the onchain megafilter made matched controls possible; token info gives holders and mint and freeze authority in one call; the key endpoint let us protect our quota.
+
+What we would like: historical pool liquidity, which we could not use in our look-alike matching. In our tests, pool lists were complete only for pools up to 7 days old, so older samples held only survivors and we had to sample forward. A token's top pool can report very large liquidity against a junk token, so we count only pools against SOL, USDC or USDT with real volume.
+
+## Anything Else?
+
+Scoreboard and on-chain verification: https://amentinho.github.io/crowd-tax/
+Token monitor: https://amentinho.github.io/crowd-tax/tokens.html
+
+It runs on its own: as of 13 December, scheduled jobs had recorded 205 of 209 hours since 4 December, and a watchdog raises an alert when runs stop. AI assistants can use the same checks through our MCP tools.
+
+Everything was built during the hackathon, from an empty repository on 4 December.
+
+Limits: nine days of data, no proof of profit, devnet transactions only. Whether the pools our guard refuses really do worse is being tested, with rules committed in advance (config/guard_test.yaml). [add the result on 14 December]

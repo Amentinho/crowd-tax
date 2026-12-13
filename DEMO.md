@@ -1,74 +1,90 @@
-# 3-minute demo script
+# Demo video: what to click and what to say
 
-Five beats: the problem, your own wallet, the chain saying no, proof you can check, what we are learning. Everything else stays in the README. The spoken lines are about 340 words, which is tight: keep the clicks brisk, and if you run over, skip the optional recording step and the last sentence of "What we are learning". Figures as of 13 December, 11:00 UTC.
+Length: 3 minutes maximum. Only your screen and your voice. No face needed.
+Words in quotes are what you say. Speak slowly. If a number on screen is different, say the number on screen.
 
-## Before recording (10 minutes)
+## Set up (10 minutes)
 
-- Tabs, in this order: https://crowd-tax.vercel.app, the scoreboard https://amentinho.github.io/crowd-tax/, and one **"refused on chain"** transaction from "The agent that pays for its checks", scrolled to the program log.
-- Use an **empty devnet test wallet**. Record one check beforehand so the wallet is already connected.
-- On the checker, try the example pools and pick one that shows CAUTION and has the 30 dots.
-- On the checker, press **Try an example public wallet** under **Check what you already hold** and see that the first token still shows a large value "on paper" with no way to sell it. Call it "a public wallet"; do not name an owner. Never film your own wallet.
-- On the scoreboard, press one "Verify" button and wait for "✓ match".
-- The figures are filled in below. Only the wallet beat has [square brackets]: that wallet changes, so read them off the card.
-- Keep keys off screen: never show `.env`, `~/.config/crowd-tax/` or a terminal where a key was typed. Upload to YouTube, Loom or X as "anyone with the link".
+**Open three tabs in your browser, in this order:**
 
-- The scoreboard is in tabs: the agent and Verify sections are under **Agents on Solana**, the before-and-after tables under **Coins and pools**. Click the tab before filming that part.
+1. https://crowd-tax.vercel.app
+2. https://amentinho.github.io/crowd-tax/#tab2
+3. The refused transaction. In tab 2, find the table under **The agent that pays for its checks**. Find the first row that says **refused on chain**. Hold **Cmd** and click the blue link at the end of that row. It opens a new tab. In that tab, click **OPT-OUT** on the cookie box, then scroll down to **Logs**. You should see **guard: refused with code 1**.
 
-## Script
+**Then:**
 
-**0:00 – 0:35 The problem** (checker)
+- Reload tab 1 and tab 2.
+- Make the text bigger: press **Cmd** and **+** two times in each tab.
+- Close other tabs and turn on Do Not Disturb.
+- Do not show your own wallet, your terminal or any key.
 
-> "This is crowd-tax, an agent that checks a Solana pool before buying it. About nine in ten new Solana pools don't trade at all on their second day, in our random sample. Busy ones do far better. So before you chase one: which kind is it?"
+**Record on a Mac:**
 
-Click your pool.
+1. Press **Cmd + Shift + 5**.
+2. Choose **Record Entire Screen** or **Record Selected Portion**.
+3. Click **Options** and choose your **microphone**. Without this there is no sound.
+4. Click **Record**.
+5. To stop, click the stop button in the top menu bar. The video is saved on your Desktop.
 
-> "Here: caution, and why, in plain words. These thirty dots are the thirty pools whose first day looked most like this one. Grey means no trades on day two."
+Do one short test first and check that you can hear your voice.
 
-> "We tested this on over two thousand pools it had never seen, with the rule written down first, and it held."
+## Scene 1: check a pool (0:00 to 0:40), tab 1
 
-**0:35 – 1:05 What you already hold** (checker, wallet check)
+**Say:**
+> "This is crowd-tax, an agent that checks a Solana token before buying it. Here is the problem. About nine in ten new pools have no trades on their second day."
 
-Press **Try an example public wallet**.
+**Do:** Under **Or try a pool in its second day**, click the **third** button. Wait for the answer. The names on the buttons change every hour. If there is no red **Caution**, click another button.
 
-> "And what you already own? This is a public wallet on Solana mainnet, read only. This token shows [value] on paper. But every transfer pays [N] percent, almost nothing traded today, and there is no way to sell it. Freeze and mint powers come from the chain; trading and holders from CoinGecko, selling quotes from Jupiter."
+**Say** (point at the word Caution, then the warnings, then the dots):
+> "I click one pool. The answer is Caution, and it says why. These thirty dots are thirty older pools that started like this one. A grey dot means no trades on the second day. We tested this on new pools it had never seen, and it worked."
 
-Read the figures off the card. If they changed, say what the card says.
+## Scene 2: check a wallet (0:40 to 1:15), tab 1
 
-**1:05 – 1:55 Agents, on Solana** (scoreboard, then the transaction)
+**Do:** Scroll down to **Check what you already hold**. Click **Try an example public wallet**. Wait until you see a line like "41 of 41 priced tokens have a serious warning". This can take some seconds; you can cut the waiting later.
 
-> "Bots need this more than people do. Our agent pays for each check in SOL, the verdict is written to our program on Solana, and its buy has to pass through that program."
+**Say** (point at the first card, and read its numbers):
+> "It also checks what you already own. This is a public wallet. We only read it. This token shows 125 million dollars. But nobody traded it today, and there is no way to sell it. So this money is only on paper."
 
-Show the refused transaction.
+## Scene 3: the agent and Solana (1:15 to 2:05), tab 2, then tab 3
 
-> "This buy was rejected by the chain itself: guard, refused. Any swap can put the same instruction in front of itself. So far it has paid for over a hundred checks, and been refused on about two in three. It is all devnet, and these wallets are ours."
+**Do:** Go to tab 2. You see **The agent that pays for its checks**. Point at the three boxes: **Checks paid for**, **Entered**, **Refused by the program**.
 
-Only if you are running under time: back on the checker, press **Record this check**, approve, show the popup.
+**Say:**
+> "Trading bots need this too. Our agent pays for each check in SOL. The answer is written to our program on Solana. Then the agent tries to buy. If the answer is Caution, the program stops the buy."
 
-> "A person can record a check from their own wallet too."
+**Do:** Go to tab 3. Point at the red **Error** at the top. Then scroll down to **Logs** and point at **guard: refused with code 1**.
 
-**1:55 – 2:20 Check us** (scoreboard, "Verify it yourself")
+**Say:**
+> "Here the blockchain itself rejected the buy. The agent has paid for more than one hundred checks. About two out of three buys were refused. This is Solana devnet, a test network, and the wallets are ours."
 
-> "You don't have to trust our record."
+## Scene 4: check our record (2:05 to 2:25), tab 2
 
-Press Verify.
+**Do:** Scroll down to **Verify it yourself**. Click the first **Verify** button. Wait for **✓ match**.
 
-> "Your browser rebuilds the hash of our paper agent's decisions and reads it back from Solana. They were on chain before the outcome was known, losses included."
+**Say:**
+> "You do not need to trust us. I press Verify. Your browser reads our decisions from Solana and compares them. They were saved before we knew the result."
 
-**2:20 – 2:45 What we are learning** (scoreboard, "Before, during and after trending")
+## Scene 5: what we learned (2:25 to 2:50), tab 2
 
-> "Every hour we record CoinGecko's trending pools. A day after one starts trending, it has done about three points worse than a similar pool that wasn't. Brand-new pools are far worse: the typical one lost more than half. That's nine days of data. And we're now testing whether the pools our guard refuses really do worse, with the rules published in advance."
+**Do:** Press **Cmd** and the **up arrow** to go to the top. Point at the box **Crowd tax, 24h after first trending**.
 
-**2:45 – 3:00 Close**
+**Say:**
+> "Every hour we record the trending pools from CoinGecko. After one day, a trending pool did about three points worse than a similar pool that was not trending."
 
-> "CoinGecko for the data, Solana to pay, to enforce and to verify. It's live, the code is public, and it tells you when it doesn't know."
+**Do:** Click the tab **Coins and pools**. Scroll to **Pools: before, during and after trending**. Point at the column **New** and the row **24h after**.
 
-## If asked
+**Say:**
+> "New pools did much worse. The typical one lost more than half. This is only nine days of data."
 
-- **Does a wallet warning mean a scam?** "No. USDC can be frozen and minted too. It says what is possible. And no warning does not mean safe."
-- **Does the guard make money?** "We don't claim it does. After an hour, refused pools typically fell about 2 percent and allowed ones were flat, on 98 and 56 pools. A formal test reads on 14 December."
-- **Is the payment real?** "Devnet SOL, between our own wallets. It shows the mechanism, not customers."
-- **The crowd tax itself?** "3 points after 24 hours, on 210 pools; the 95% interval runs from 0.7 to 5.7 points. At 6 hours it is about 1 point, and at 1 hour there is no clear difference."
-- **What did not work?** "Predicting which pools survive a week: almost none do, so that target could not be scored. And our look-alike filter was first applied to old pools, which was meaningless; we fixed it and wrote it up."
-- **Gaps in the data?** A few hourly snapshots were lost to bugs on 6 and 7 December; a watchdog now raises an alert.
+## End (2:50 to 3:00)
 
-**If something is empty on the day**, say so on camera instead of cutting around it.
+**Say:**
+> "CoinGecko gives the data. Solana takes the payment and stops the bad buy. It is live and the code is public. And when it does not know, it says so."
+
+## If you are too slow
+
+Cut Scene 4, or cut the waiting time in Scene 2 with QuickTime: open the video, then **Edit**, then **Trim**, or record each scene again.
+
+## Upload
+
+Upload to YouTube as **Unlisted** (or use Loom). Open the link in a private window to check that it plays without signing in.
