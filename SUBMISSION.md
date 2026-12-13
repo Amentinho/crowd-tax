@@ -9,7 +9,16 @@ Track: **AI Agents**. Paste into Superteam Earn and adjust to the form's fields 
 - Demo video: [add]
 
 ## One line
-Before a person or a bot chases a Solana pool, crowd-tax says what is known about it, what it cannot know, and lets Solana refuse the buy. It also checks what a wallet already holds for things that could stop it getting out.
+An agent that checks a Solana pool before buying it, pays for that check in SOL, and lets a Solana program reject the buy on a caution verdict. People and AI assistants can use the same checks.
+
+## The agent
+On newly trending pools, an agent pays for a check, the verdict is written to our program on devnet, and its buy starts with a guard that fails on CAUTION. The verdict comes from fixed rules and recorded CoinGecko data, not from a language model, and says when there is not enough data. An AI assistant gets the same answers through our MCP tools (`check_before_chase`, `check_wallet` and others).
+
+## Runs on its own
+As of 13 December, 11:00 UTC, scheduled jobs on GitHub Actions had done this with no one at the keyboard:
+- recorded **205 of 209 hours** since 4 December (220 snapshots);
+- paid for **161 checks**, going on to buy 57 times and being refused 104 times (devnet);
+- graded past calls and rebuilt the public scoreboard every hour, with a watchdog that raises an alert when runs stop.
 
 ## The problem and who has it
 Traders and trading bots all see the same trending list. In our random sample of new Solana pools, about 9 in 10 did not trade at all on their second day. Busy pools do far better, so the question is about the specific pool, at the moment of buying.

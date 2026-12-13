@@ -53,7 +53,7 @@
   <h2>For agents</h2>
   <p class="muted">The same data as JSON, rebuilt every hour: <code>https://amentinho.github.io/crowd-tax/tokens.json</code>. Each token has <code>ticker</code>, <code>warnings</code>, <code>trending_now</code>, <code>turnover</code> and <code>predictor_score</code>. An uncertain agent can use a warning as a reason <em>not</em> to buy. It should never read the absence of one as a reason to buy.</p>
   <p class="muted"><strong>Warnings:</strong> LOW_VOLUME under $100k in 24h · ALREADY_UP_A_LOT over +100% in 24h · FALLING_HARD under −30% in 24h · EXTREME_TURNOVER more than the whole market cap traded in a day · NO_MARKET_CAP none reported.</p>
-  <p class="muted"><strong>Predictor:</strong> a fixed rule (high turnover and a big 24h move) guessing which coins may appear on CoinGecko's trending list within 24 hours, not whether their price will rise. It is worth something only if its hit rate beats the base rate. Rules in <code>config/predictor.yaml</code>. Data provided by CoinGecko.</p>
+  <p class="muted"><strong>Predictor:</strong> a fixed rule (high turnover and a big 24h move) guessing which coins may appear on CoinGecko's trending list within 24 hours, not whether their price will rise. It is worth something only if its hit rate beats the base rate. Rules in <code>config/predictor.yaml</code>. Data provided by <a href="https://www.coingecko.com">CoinGecko</a>.</p>
 </main>
 <script>
 const el = id => document.getElementById(id);

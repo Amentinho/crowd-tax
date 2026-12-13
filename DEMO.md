@@ -18,7 +18,7 @@ Five beats: the problem, your own wallet, the chain saying no, proof you can che
 
 **0:00 – 0:35 The problem** (checker)
 
-> "About nine in ten new Solana pools don't trade at all on their second day, in our random sample. Busy ones do far better. So before you chase one: which kind is it?"
+> "This is crowd-tax, an agent that checks a Solana pool before buying it. About nine in ten new Solana pools don't trade at all on their second day, in our random sample. Busy ones do far better. So before you chase one: which kind is it?"
 
 Click your pool.
 

@@ -100,6 +100,9 @@ def handle(msg):
         p = msg["params"]
         try:
             out = call_tool(p["name"], p.get("arguments") or {})
+            if isinstance(out, dict):
+                out.setdefault("attribution", "Data provided by CoinGecko (https://www.coingecko.com) "
+                                              "and GeckoTerminal (https://www.geckoterminal.com)")
             return {"content": [{"type": "text", "text": json.dumps(out, indent=1, default=str)}]}
         except Exception as e:  # reported to the agent, never swallowed silently
             return {"isError": True, "content": [{"type": "text", "text": "error: %s" % e}]}
