@@ -135,7 +135,7 @@ The pre-registered target (alive at day 7) turned out almost empty: of the first
 
 **Verify it yourself.** The scoreboard has a button per anchored batch that recomputes the decisions' SHA-256 in your browser and compares it with the Memo read directly from Solana devnet.
 
-**Known limits.** No holder history. One cohort in one market week and no out-of-time test. Early volume only, no liquidity. Possible survivorship bias remains in who has candles at all. Look-alikes describe the past, not a forecast. Data provided by [CoinGecko](https://www.coingecko.com) / [GeckoTerminal](https://www.geckoterminal.com).
+**Known limits.** No holder history. The neighbours come from one cohort in one market week. Early volume only, no liquidity. Possible survivorship bias remains in who has candles at all. Look-alikes describe the past, not a forecast. Data provided by [CoinGecko](https://www.coingecko.com) / [GeckoTerminal](https://www.geckoterminal.com).
 
 ## Paper-trading agent and the on-chain log
 

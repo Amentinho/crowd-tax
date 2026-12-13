@@ -14,11 +14,11 @@ Before a person or a bot chases a Solana pool, crowd-tax says what is known abou
 ## The problem and who has it
 Traders and trading bots all see the same trending list. In our random sample of new Solana pools, about 9 in 10 did not trade at all on their second day. Busy pools do far better, so the question is about the specific pool, at the moment of buying.
 
-## What we found (one week of data, as of 11 December)
-- A day after first trending, pools did **3.3 points worse** than similar pools that were not trending (152 pools; 95% interval 0.25 to 5.9 points). No clear difference at 1 or 6 hours.
-- Among pools followed around their time on the list, **new pools were down 64%** at the median a day later (46 pools); established ones were flat.
-- Our look-alike warning for 24 to 48 hour old pools **held on 1,250 pools it had never seen**, in a test declared in advance. The improvement is modest.
-- What did not work: predicting trending coins is barely better than chance (11 of 450 picks, 2.4% against 1.8%), and we see no clear price effect for trending coins.
+## What we found (nine days of data, as of 13 December)
+- A day after first trending, pools did **3.0 points worse** than similar pools that were not trending (210 pools; 95% interval 0.7 to 5.7 points). At 6 hours the gap is 1.1 points and only just clear; at 1 hour there is no clear difference.
+- Among pools followed around their time on the list, **new pools were down 65%** at the median a day later (80 pools); established ones were flat.
+- Our look-alike warning for 24 to 48 hour old pools **held on 2,625 pools it had never seen**, in a test declared in advance. The improvement is modest.
+- What did not work: predicting which coins will trend does no better than chance (14 of 880 picks hit, 1.6% against 2.1%), and we see no clear price effect for trending coins.
 
 ## How we used CoinGecko
 CoinGecko is the product's market data (the one addition: Jupiter quotes in the wallet check).
@@ -45,7 +45,7 @@ The wallet check reads **mainnet** and signs nothing. Everything that writes is 
 It does not predict winners. It measures what happens, says "not enough data" when that is the truth, and makes the warning enforceable: a swap can be built so that it cannot go through against it.
 
 ## What it is not
-Not proof of profit. Transactions are devnet only; the payment, publisher and counterparty wallets are ours. About one week of data, with no holder or liquidity history: the studies and the look-alike signal do not use holders. The wallet check shows today's facts, and its thresholds are our own, untested against later losses. The look-alike signal is only shown for pools 24 to 48 hours old. Whether the pools the guard refuses really do worse is being tested, with rules committed in advance (`config/guard_test.yaml`) [add the result on 14 December].
+Not proof of profit. Transactions are devnet only; the payment, publisher and counterparty wallets are ours. About nine days of data, with no holder or liquidity history: the studies and the look-alike signal do not use holders. The wallet check shows today's facts, and its thresholds are our own, untested against later losses. The look-alike signal is only shown for pools 24 to 48 hours old. Whether the pools the guard refuses really do worse is being tested, with rules committed in advance (`config/guard_test.yaml`) [add the result on 14 December].
 
 ## Built during the hackathon
 From an empty repository on 4 December 2026; the commit history shows each step.
