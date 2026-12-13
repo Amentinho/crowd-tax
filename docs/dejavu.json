@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-12T21:12:03Z",
+ "generated_at": "2026-12-13T04:45:28Z",
  "cohort": {
   "pools_sampled": 4200,
   "t0": "2026-12-06T18:13:40Z",
@@ -7,8 +7,8 @@
   "rule": "for each creation hour in the 168 hours before t0, one random 15-minute window; all pools in it listed; 25 sampled uniformly"
  },
  "collected": {
-  "pools_with_7d_outcome": 3650,
-  "build_date": "2026-12-12T21:02:35+00:00"
+  "pools_with_7d_outcome": 3825,
+  "build_date": "2026-12-13T04:40:50+00:00"
  },
  "min_pools_to_answer": 300,
  "min_pools_to_evaluate": 100,
@@ -132,14 +132,14 @@
   {
    "window": "features_72h",
    "target": "7",
-   "n": 3647,
-   "n_alive_total": 0,
+   "n": 3822,
+   "n_alive_total": 1,
    "degenerate": true,
-   "n_train": 2918,
-   "n_test": 729,
+   "n_train": 3058,
+   "n_test": 764,
    "base_rate": 0.0,
-   "brier_model": 0.0,
-   "brier_base": 0.0,
+   "brier_model": 0.0013089005235602095,
+   "brier_base": 0.0013089005235602095,
    "improvement": 0.0,
    "ci95": [
     0.0,
@@ -150,9 +150,9 @@
     [
      0,
      0.2,
-     729,
+     764,
      0.0,
-     0.0
+     0.0013089005235602095
     ],
     [
      0.2,
@@ -183,7 +183,7 @@
      null
     ]
    ],
-   "test_alive_rate": 0.0
+   "test_alive_rate": 0.0013089005235602095
   }
  ],
  "continuous": {
@@ -217,27 +217,27 @@
  },
  "out_of_time": {
   "n_train": 4195,
-  "n_test": 2426,
+  "n_test": 2625,
   "exit_risk": {
    "base_rate_train": 0.9036948748510131,
-   "share_dead_fresh": 0.9060181368507831,
-   "brier_base": 0.08515467009453828,
-   "brier_model": 0.06920399377118255,
-   "improvement": 0.015950676323355714,
+   "share_dead_fresh": 0.9055238095238095,
+   "brier_base": 0.0855537849113344,
+   "brier_model": 0.0701362962962963,
+   "improvement": 0.015417488615038109,
    "ci95": [
-    0.011978176816566868,
-    0.020258418029847746
+    0.011478924817117936,
+    0.019602811278072334
    ],
    "holds": true
   },
   "volume": {
-   "skill": 0.30716245624582617,
+   "skill": 0.2903248616580888,
    "ci95": [
-    0.22702054228801694,
-    0.37550134651931644
+    0.21169970360638768,
+    0.35271879219267843
    ],
    "holds": true,
-   "spearman": 0.301249017553077
+   "spearman": 0.3039575684054555
   }
  },
  "attribution": "Data provided by CoinGecko / GeckoTerminal"
