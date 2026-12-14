@@ -3,13 +3,21 @@
  "start_utc": "2026-12-10T18:05:00Z",
  "end_utc": "2026-12-14T00:00:00Z",
  "read_at_utc": "2026-12-14T03:00:00Z",
- "updated_at": "2026-12-14T02:04:10Z",
+ "updated_at": "2026-12-14T03:03:07Z",
  "waiting_for_outcome": 0,
- "status": "collecting",
+ "status": "read",
  "allowed": {
-  "n": 30
+  "n": 30,
+  "median": -0.002277272205018055
  },
  "refused": {
-  "n": 81
- }
+  "n": 81,
+  "median": -0.007210552652151092
+ },
+ "difference": 0.004933280447133037,
+ "ci95": [
+  -0.006944934262852032,
+  0.02886615466510789
+ ],
+ "answer": "does not hold"
 }
