@@ -50,7 +50,7 @@ Everything that writes is on devnet. The payment, publisher and counterparty wal
 
 ## Team members' X handles
 
-    [your handle]
+    @amentinho
 
 ## Any feedback on building with Coingecko API?
 
@@ -67,4 +67,4 @@ It runs on its own: as of 13 December, scheduled jobs had recorded 205 of 209 ho
 
 Everything was built during the hackathon, from an empty repository on 4 December.
 
-Limits: nine days of data, no proof of profit, devnet transactions only. Whether the pools our guard refuses really do worse is being tested, with rules committed in advance (config/guard_test.yaml). [add the result on 14 December]
+Limits: nine days of data, no proof of profit, devnet transactions only. We also tested whether the pools our guard refuses do worse than the ones it allows, with rules committed in advance (config/guard_test.yaml). The result: not shown. One hour later the median was -0.2% for 30 allowed pools and -0.7% for 81 refused pools; the difference of 0.5 points has a 95% interval from -0.7 to +2.9, which includes zero (docs/guard_test.json).

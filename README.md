@@ -94,9 +94,11 @@ All on **Solana devnet**; test SOL with no value.
 - **Deployed:** program `3ikq7bktHGPBhWs7bzaYAg8Gjs7s8rdctTuS1FdzHqoM` on devnet. First run, 8 December: a [buy refused by the program](https://explorer.solana.com/tx/2BpRdi1km8TvqzVCYphTxmG3mboMGEk56TFcBtE6Mch5Le7odrgQpxhGy1HK21z3rvYYFRsu7AbzyTvhr6fuDMoe?cluster=devnet).
 - **The agent** (`agent/buyer.py`, rules in `config/buyer.yaml`): pays, publishes, then enters through the guard, so a refusal is visible on chain. It is separate from the frozen paper agent. The service, publisher and counterparty are all ours, so this demonstrates the mechanism, not an independent market.
 
-### Does the guard refuse worse pools? (test running)
+### Does the guard refuse worse pools? Not shown
 
 Declared in [`config/guard_test.yaml`](config/guard_test.yaml) on 10 December, before any pool in it was checked: pools the agent allows or refuses until 14 December 00:00 UTC, compared by their return one hour later. It is read once, at 03:00 UTC that day, and published whatever it says in [`docs/guard_test.json`](docs/guard_test.json) (`dejavu/guard_test.py`).
+
+**Result, read on 14 December: does not hold.** One hour later the median was -0.2% for 30 allowed pools and -0.7% for 81 refused pools. Allowed did 0.5 points better, with a 95% interval from -0.7 to +2.9 points, which includes zero. The guard enforces a verdict on chain; this test does not show that the verdict picks better pools over one hour.
 
 The earlier checks that prompted it do not count. On those (26 allowed, 46 refused), allowed pools did about 8 points better at the median, with a 95% interval from -0.1 to +19 points: suggestive, not proven.
 
