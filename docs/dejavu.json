@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T04:51:51Z",
+ "generated_at": "2026-12-18T11:42:56Z",
  "cohort": {
   "pools_sampled": 4200,
   "t0": "2026-12-06T18:13:40Z",
@@ -8,7 +8,7 @@
  },
  "collected": {
   "pools_with_7d_outcome": 4200,
-  "build_date": "2026-12-18T04:40:45+00:00"
+  "build_date": "2026-12-18T11:37:13+00:00"
  },
  "min_pools_to_answer": 300,
  "min_pools_to_evaluate": 100,
@@ -217,27 +217,27 @@
  },
  "out_of_time": {
   "n_train": 4195,
-  "n_test": 5625,
+  "n_test": 5799,
   "exit_risk": {
    "base_rate_train": 0.9036948748510131,
-   "share_dead_fresh": 0.9047111111111111,
-   "brier_base": 0.08620994927934622,
-   "brier_model": 0.07151585185185184,
-   "improvement": 0.014694097427494357,
+   "share_dead_fresh": 0.9042938437661666,
+   "brier_base": 0.0865468466565398,
+   "brier_model": 0.07182828457013661,
+   "improvement": 0.01471856208640319,
    "ci95": [
-    0.012231251299682,
-    0.017208524067085878
+    0.012157173755940377,
+    0.01738827673975688
    ],
    "holds": true
   },
   "volume": {
-   "skill": 0.2561364061082856,
+   "skill": 0.2525303182019386,
    "ci95": [
-    0.2029859113604261,
-    0.30618790363072645
+    0.1990463644724263,
+    0.30193515439682417
    ],
    "holds": true,
-   "spearman": 0.2890914115856974
+   "spearman": 0.287882417985834
   }
  },
  "attribution": "Data provided by CoinGecko / GeckoTerminal"
