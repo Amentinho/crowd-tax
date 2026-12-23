@@ -226,7 +226,7 @@ fetch("data.json").then(r => r.json()).then(d => {
   } else {
     const ex = P.exit_horizon, T = P.table;
     el("papernote").textContent =
-      `Paper money only: no wallet, no swap, no real order. For every pool that newly trends the agent decides ENTER or SKIP with a fixed policy (liquidity, age, already pumped, the sentinel, look-alike survival) committed before its first decision. Each ENTER is a $${P.position_usd} position held ${ex}, net of an assumed ${(P.cost_round_trip * 100).toFixed(1)}% round-trip cost. The agent is only useful if ENTER does better than buying every newly trending pool (ALL). Samples are small: read the counts. The table gives medians, not averages or dollar totals: a few pools the agent skipped later showed prices hundreds of times their entry price or more, which swamps any average.`;
+      `Paper money only: no wallet, no swap, no real order. For every pool that newly trends the agent decides ENTER or SKIP with a fixed policy (liquidity, age, already pumped, the sentinel, look-alike survival) committed before its first decision. Each ENTER is a $${P.position_usd} position held ${ex}, net of an assumed ${(P.cost_round_trip * 100).toFixed(1)}% round-trip cost. The agent is only useful if ENTER does better than buying every newly trending pool (ALL). Samples are small: read the counts. A few pools the agent skipped later showed prices hundreds of times their entry price or more, on trades worth cents, which swamps any plain average or dollar total. So the table gives medians and a mean with the top and bottom 5% cut off (the number cut from each end is in brackets). <a href="paper_extreme.json">Every exit at 10 times the entry price or more</a>.`;
     const e = T.ENTER[ex], a = T.ALL[ex], other = ex === "1h" ? "6h" : "1h", s1 = T.ENTER[other], a1 = T.ALL[other];
     const fmt = x => x == null ? "n/a" : pct(x);
     el("papercards").innerHTML =
@@ -238,9 +238,9 @@ fetch("data.json").then(r => r.json()).then(d => {
       card("Stuck positions", `${T.ENTER[ex].stuck}`, "entered, then no trade to exit: counted, not dropped");
     const rows = ["ALL", "ENTER", "SKIP"].map(g => ["1h", "6h", "24h"].map(h => {
       const x = T[g][h];
-      return `<tr><td>${g}</td><td>${h}</td><td>${x.decided}</td><td>${x.graded}</td><td>${x.stuck}</td><td>${fmt(x.median_net)}</td><td>${x.win_rate == null ? "n/a" : (x.win_rate * 100).toFixed(0) + "%"}</td></tr>`;
+      return `<tr><td>${g}</td><td>${h}</td><td>${x.decided}</td><td>${x.graded}</td><td>${x.stuck}</td><td>${fmt(x.median_net)}</td><td>${x.win_rate == null ? "n/a" : (x.win_rate * 100).toFixed(0) + "%"}</td><td>${fmt(x.trimmed_mean_net)} <small>(${x.trimmed_each_side})</small></td></tr>`;
     }).join("")).join("");
-    el("papertable").innerHTML = `<tr><th>Group</th><th>Horizon</th><th>Decided</th><th>Graded</th><th>Stuck</th><th>Median net</th><th>Share that gained</th></tr>` + rows;
+    el("papertable").innerHTML = `<tr><th>Group</th><th>Horizon</th><th>Decided</th><th>Graded</th><th>Stuck</th><th>Median net</th><th>Share that gained</th><th>Trimmed mean</th></tr>` + rows;
     el("paperrecent").innerHTML = `<tr><th>Decided for</th><th>Pool</th><th>Rank</th><th>Action</th><th>Reason</th></tr>` +
       P.recent.map(r => `<tr><td>${r.decided_for.replace("T", " ").slice(0, 16)}</td><td>${r.pool_name || r.pool_address.slice(0, 8)}</td><td>${r.rank}</td><td><span class="tag ${r.action === "ENTER" ? "MOMENTUM_OK" : "ABSTAIN"}">${r.action}</span></td><td style="text-align:left">${r.reason}${r.live ? "" : " (not live)"}</td></tr>`).join("");
     const A = P.anchors;

@@ -8,8 +8,15 @@ counted as stuck and shown separately, never dropped.
 Groups: ALL (the naive "buy every newly trending pool"), ENTER (what the
 agent bought), SKIP (what it avoided). The point of the agent is the
 difference between ENTER and ALL.
+
+Some pools print a price many times higher on a trade worth cents, after normal
+trading has stopped, which swamps any mean. Nothing is judged or left out of the
+original figures. Reported next to them: a mean with the top and bottom 5% cut
+(with the number of rows cut), and a list of every exit at 10 times the entry
+price or more, with what traded in that minute.
 """
 import json
+import math
 import random
 import statistics
 import sys
@@ -20,6 +27,9 @@ sys.path.insert(0, str(HERE))
 import evidence  # noqa: E402
 
 HORIZONS = ["1h", "6h", "24h"]
+CHECKS = HERE.parent / "reports" / "exit_checks.jsonl"
+TRIM = 0.05  # share of rows cut from each end for the trimmed mean
+EXTREME_RETURN = 9.0  # listed: exit price at least 10 times the entry price
 
 
 def outcome_index(grades):
@@ -29,6 +39,50 @@ def outcome_index(grades):
             if r["cohort"] == "trending":
                 idx[(g["snapshot"], r["pool_address"])] = r["horizons"]
     return idx
+
+
+def load_checks(path=CHECKS):
+    """{(pool, candle_ts): volume_usd or None}, written by agent/exit_checks.py."""
+    if not path.exists():
+        return {}
+    rows = [json.loads(l) for l in path.read_text().splitlines() if l]
+    return {(r["pool_address"], r["candle_ts"]): r["volume_usd"] for r in rows}
+
+
+def exit_volume(pool_address, h, checks):
+    v = h.get("exit_minute_volume_usd")
+    return v if v is not None else (checks or {}).get((pool_address, h.get("last_candle_ts")))
+
+
+def trim_count(n, share=TRIM):
+    """Rows cut from each end."""
+    return math.ceil(n * share) if n > 2 else 0
+
+
+def trimmed_mean(xs, share=TRIM):
+    if not xs:
+        return None
+    k = trim_count(len(xs), share)
+    s = sorted(xs)
+    return statistics.fmean(s[k:len(s) - k] or s)
+
+
+def extreme_exits(rows, policy, checks):
+    """Every exit at EXTREME_RETURN or more, one row per horizon. They stay in
+    every figure except where the trimmed mean cuts them."""
+    out = []
+    for r in rows:
+        d = r["d"]
+        for horizon in HORIZONS:
+            h = (r["horizons"] or {}).get(horizon)
+            if not h or h.get("return") is None or h["return"] < EXTREME_RETURN:
+                continue
+            out.append({"decided_for": d["decided_for"], "pool_name": d.get("pool_name"),
+                        "pool_address": d["pool_address"], "action": d["action"], "horizon": horizon,
+                        "net_return": h["return"] - policy["cost_round_trip"],
+                        # null: not recorded, not zero
+                        "exit_minute_volume_usd": exit_volume(d["pool_address"], h, checks)})
+    return out
 
 
 def bootstrap_ci(xs, seed=7, n=2000):
@@ -53,7 +107,8 @@ def summarise(rows, horizon, policy):
         else:
             awaiting += 1
     out = {"decided": len(rows), "graded": len(nets), "stuck": stuck, "awaiting": awaiting,
-           "mean_net": None, "median_net": None, "win_rate": None, "pnl_usd": None, "mean_ci95": None}
+           "mean_net": None, "median_net": None, "win_rate": None, "pnl_usd": None, "mean_ci95": None,
+           "trimmed_mean_net": trimmed_mean(nets), "trimmed_each_side": trim_count(len(nets))}
     if nets:
         out.update(mean_net=statistics.fmean(nets), median_net=statistics.median(nets),
                    win_rate=sum(1 for x in nets if x > 0) / len(nets),
@@ -61,7 +116,7 @@ def summarise(rows, horizon, policy):
     return out
 
 
-def ledger(decisions, grades, policy, exit_hours=None):
+def ledger(decisions, grades, policy, exit_hours=None, checks=None):
     idx = outcome_index(grades)
     rows = []
     for d in decisions:
@@ -86,5 +141,6 @@ def ledger(decisions, grades, policy, exit_hours=None):
     return {"policy_version": policy["policy_version"], "exit_horizon": exit_h,
             "position_usd": policy["position_usd"], "cost_round_trip": policy["cost_round_trip"],
             "decisions": len(rows), "by_reason": reasons, "table": table, "curve_exit_horizon": curve,
+            "extreme": extreme_exits(rows, policy, checks),
             "note": "Paper money. Net of a flat round-trip cost assumption. Stuck = no trade after entry, "
                     "so the position could not be exited. Small samples: read the intervals."}

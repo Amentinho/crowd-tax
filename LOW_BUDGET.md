@@ -46,19 +46,18 @@ Leave the `SOLANA_*` secrets; the steps that use them do not run.
 disable it in the Actions tab. `fast-watch`, `assess`, `dejavu-run` and
 `dejavu-survivorship` skip themselves too.
 
-**Vercel**: project Settings, Environment Variables.
+**Vercel**: since 23 December it has its own key, not the hackathon key, so there is nothing to
+do on the day and the checker can stay on. It stops at 300,000 monthly calls on that key's account.
 
-1. Add `LOW_BUDGET` = `true`.
-2. Delete `COINGECKO_API_KEY` (and `COINGECKO_PRO_API_KEY` if present). Never put the Demo key here.
-3. Deployments, redeploy the latest one. Variables only apply to a new deployment.
+To pause it anyway: add `LOW_BUDGET` = `true` under Settings, Environment Variables, and redeploy.
+Never put the Demo key in Vercel.
 
 ## Check it worked
 
 1. Actions, `record`, Run workflow. `record-low` runs, `record` is skipped, and the log says
    `calls 3 | trending pools 60`. (If that hour is already in `data/low/`, it says so and makes no calls.)
 2. A file appears under `data/low/`.
-3. `https://crowd-tax.vercel.app/api/check?address=<any pool>` answers "Checks are paused."
-4. Next day, the CoinGecko dashboard shows about 72 calls on the Demo key.
+3. Next day, the CoinGecko dashboard shows about 72 calls on the Demo key.
 
 ## What goes stale
 
@@ -68,5 +67,5 @@ updating but stay visible. The last day of snapshots never gets all its grades w
 ## Switch back
 
 Put a paid key in the `COINGECKO_API_KEY` secret, set `COINGECKO_PLAN` = `pro`, then delete
-`LOW_BUDGET`. In Vercel, restore the key, delete `LOW_BUDGET`, redeploy. Re-enable the
+`LOW_BUDGET`. If you paused Vercel, delete `LOW_BUDGET` there and redeploy. Re-enable the
 cron-job.org jobs. The first runs will grade the backlog, at up to 600 calls a run.
