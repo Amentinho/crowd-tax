@@ -46,7 +46,7 @@ Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a
 
 1. Andrea: approve merging the Task 1 fix.
 2. Andrea: follow `LOW_BUDGET.md` (switch on 29 Dec).
-3. Task 3: trend backtest in `trend-lab` (no access to that repo yet).
+3. Task 3 done on 23 Dec, in the private repo `trend-lab` (details there).
 
 ## Known doc mismatches (not yet fixed)
 
