@@ -37,6 +37,10 @@ Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a
   Checked against GeckoTerminal candles: exit candles traded between $0.00006 and $8.80,
   so the prices are real prints that could not have been sold into.
 - Task 2: low-budget mode merged into `main` on 23 Dec, not switched on. Steps in `LOW_BUDGET.md`.
+  The 10:00 UTC run and the Vercel deployment succeeded after the merge.
+- Analyst key (500,000 calls a month) saved as a network secret for `pro-api.coingecko.com` on
+  Andrea's Default environment; it is for `trend-lab`. GitHub and Vercel still use the hackathon key.
+  Daily history available: BTC from 2013-04-28, ETH from 2015-08-07, SOL from 2020-04-10.
 
 ## Next steps
 
