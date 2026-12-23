@@ -26,21 +26,24 @@ Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a
 - `dejavu-daily.yml`: twice a day (GitHub schedule and an external dispatch).
 - `watchdog.yml`: every 2 h, GitHub schedule. No CoinGecko calls.
 - Vercel app: calls CoinGecko on visitor requests; stops at 300,000 monthly calls.
-- Account usage was 263,672 on 22 Dec 12:00 UTC, growing about 16,000 a day.
-  Recorder stops at 400,000. Hackathon key ends 31 December 2026.
+- Account usage was 278,477 on 23 Dec 08:25 UTC, growing about 16,000-17,000 a day.
+  Expect the Vercel app to pause about 24 Dec and the recorder about 30 Dec (400,000). Hackathon key ends 31 December 2026.
 
 ## Status
 
 - Setup done: docs read, tests pass.
 - Task 1 (paper-table outliers): diagnosed, fix proposed, not implemented.
   Cause: extreme exit prices in `grades/` on GTA 7 VII, two STRN pools and TENEO (all SKIP).
-  Candle volumes not yet checked (needs api.geckoterminal.com).
+  Checked against GeckoTerminal candles: exit candles traded between $0.00006 and $8.80,
+  so the prices are real prints that could not have been sold into.
 
 ## Next steps
 
 1. Andrea's decision on the Task 1 fix.
 2. Task 2: low-budget mode (trending list only), not switched on.
 3. Task 3: trend backtest in `trend-lab` (no access to that repo yet).
+
+Pushing is blocked until the Claude GitHub App has access to the repo (403 on 23 Dec).
 
 ## Known doc mismatches (not yet fixed)
 
