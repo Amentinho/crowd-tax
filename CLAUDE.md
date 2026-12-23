@@ -32,7 +32,7 @@ Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a
 ## Status
 
 - Setup done: docs read, tests pass.
-- Task 1 (paper-table outliers): fix on the branch, not merged. Original figures unchanged; a 5%
+- Task 1 (paper-table outliers): merged into `main` on 23 Dec. Original figures unchanged; a 5%
   trimmed mean and a list of exits at 10x or more (`docs/paper_extreme.json`, with traded volume)
   added. A $100 volume rule was tried and dropped: it flagged over half of all exits.
 - Task 2: low-budget mode merged into `main` on 23 Dec, not switched on. Steps in `LOW_BUDGET.md`.
@@ -44,9 +44,8 @@ Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a
 
 ## Next steps
 
-1. Andrea: approve merging the Task 1 fix.
-2. Andrea: follow `LOW_BUDGET.md` (switch on 29 Dec).
-3. Task 3 done on 23 Dec, in the private repo `trend-lab` (details there).
+1. Andrea: follow `LOW_BUDGET.md` (switch on 29 Dec).
+2. Task 3 done on 23 Dec, in the private repo `trend-lab` (details there).
 
 ## Known doc mismatches (not yet fixed)
 
