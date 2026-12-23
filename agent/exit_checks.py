@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""How much traded in the minute each paper-ledger exit price comes from?
+"""How much traded in the minute each extreme paper-ledger exit price comes from?
 
 grades/ keeps the exit price but, for results graded before December 2026's
 outlier fix, not the volume behind it. This looks that minute up and appends it
-to reports/exit_checks.jsonl. Nothing in grades/ is changed. One call per
+to reports/exit_checks.jsonl. Nothing in grades/ is changed. One call per extreme
 (pool, minute) not yet checked. Needs a CoinGecko key in COINGECKO_API_KEY
 (COINGECKO_PLAN=demo or pro).
 
@@ -32,7 +32,8 @@ def wanted(decisions, grades, done):
     out = set()
     for d in decisions:
         for h in (idx.get((d["snapshot"], d["pool_address"])) or {}).values():
-            if h.get("return") is not None and h.get("exit_minute_volume_usd") is None:
+            if (h.get("return") is not None and h["return"] >= paper_ledger.EXTREME_RETURN
+                    and h.get("exit_minute_volume_usd") is None):
                 out.add((d["pool_address"], h["last_candle_ts"]))
     return sorted(out - set(done))
 

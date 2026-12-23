@@ -31,29 +31,28 @@ def result(ret, ts=60, volume=None):
 class OutlierTest(unittest.TestCase):
     decisions = [decision(p) for p in ("dust", "real", "new", "unknown")]
     results = grades({"dust": result(1000.01), "real": result(0.11),
-                      "new": result(-0.09, volume=500), "unknown": result(0.31)})
-    checks = {("dust", 60): 0.08, ("real", 60): 4000.0}
+                      "new": result(9.5, volume=500), "unknown": result(20.0)})
+    checks = {("dust", 60): 0.08}
 
     def table(self):
         return paper_ledger.ledger(self.decisions, self.results, POLICY, checks=self.checks)
 
-    def test_original_figures_are_unchanged(self):
+    def test_extreme_exits_stay_in_the_original_figures(self):
         x = self.table()["table"]["ALL"]["24h"]
         self.assertEqual(x["graded"], 4)
-        self.assertAlmostEqual(x["mean_net"], (1000 + 0.1 - 0.1 + 0.3) / 4)
+        self.assertAlmostEqual(x["mean_net"], (1000 + 0.1 + 9.49 + 19.99) / 4)
 
-    def test_unsellable_exit_is_left_out_or_written_off_and_listed(self):
-        out = self.table()
-        x = out["table"]["ALL"]["24h"]
-        self.assertEqual((x["unsellable"], x["unchecked"]), (1, 1))
-        self.assertAlmostEqual(x["without_unsellable"]["mean_net"], 0.1)
-        self.assertAlmostEqual(x["unsellable_as_loss"]["mean_net"], (0.1 - 0.1 + 0.3 - 1) / 4)
-        self.assertEqual([r["pool_name"] for r in out["excluded"]], ["dust"])
+    def test_every_extreme_exit_is_listed_with_its_volume(self):
+        rows = self.table()["extreme"]
+        self.assertEqual([(r["pool_name"], r["exit_minute_volume_usd"]) for r in rows],
+                         [("dust", 0.08), ("new", 500), ("unknown", None)])
 
     def test_trimmed_mean_drops_the_extremes(self):
-        self.assertAlmostEqual(paper_ledger.trimmed_mean([-1.0] + [0.0] * 18 + [1000.0]), 0.0)
+        xs = [-1.0] + [0.0] * 18 + [1000.0]
+        self.assertAlmostEqual(paper_ledger.trimmed_mean(xs), 0.0)
+        self.assertEqual(paper_ledger.trim_count(len(xs)), 1)
 
-    def test_only_unchecked_minutes_are_looked_up(self):
+    def test_only_unchecked_extreme_minutes_are_looked_up(self):
         self.assertEqual(exit_checks.wanted(self.decisions, self.results, self.checks), [("unknown", 60)])
 
 

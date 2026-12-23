@@ -32,19 +32,18 @@ Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a
 ## Status
 
 - Setup done: docs read, tests pass.
-- Task 1 (paper-table outliers): fix on the branch, not merged. Original figures unchanged;
-  trimmed mean and unsellable-exit figures added. `reports/exit_checks.jsonl` holds exit-minute
-  volumes (CoinGecko, 23 Dec). Open problem: the $100 rule flags 815 of 1,506 exits, so it does
-  not separate fake prices from quiet minutes. Waiting for Andrea's choice.
+- Task 1 (paper-table outliers): fix on the branch, not merged. Original figures unchanged; a 5%
+  trimmed mean and a list of exits at 10x or more (`docs/paper_extreme.json`, with traded volume)
+  added. A $100 volume rule was tried and dropped: it flagged over half of all exits.
 - Task 2: low-budget mode merged into `main` on 23 Dec, not switched on. Steps in `LOW_BUDGET.md`.
   The 10:00 UTC run and the Vercel deployment succeeded after the merge.
 - Analyst key (500,000 calls a month) saved as a network secret for `pro-api.coingecko.com` on
-  Andrea's Default environment; it is for `trend-lab`. GitHub and Vercel still use the hackathon key.
+  Andrea's Default environment; it is for `trend-lab`. GitHub still uses the hackathon key; Andrea updated the Vercel key on 23 Dec.
   Daily history available: BTC from 2013-04-28, ETH from 2015-08-07, SOL from 2020-04-10.
 
 ## Next steps
 
-1. Andrea: keep, change or drop the unsellable rule, then merge.
+1. Andrea: approve merging the Task 1 fix.
 2. Andrea: follow `LOW_BUDGET.md` (switch on 29 Dec).
 3. Task 3: trend backtest in `trend-lab` (no access to that repo yet).
 
