@@ -6,7 +6,7 @@ pools and matched control pools, grades them, and publishes checks. Details in R
 ## Run
 
     pip install -r requirements.txt
-    python -m unittest discover tests      # 65 tests, no key needed
+    python -m unittest discover tests      # 69 tests, no key needed
 
 Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a key).
 
@@ -26,7 +26,7 @@ Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a
 - `dejavu-daily.yml`: twice a day (GitHub schedule and an external dispatch).
 - `watchdog.yml`: every 2 h, GitHub schedule. No CoinGecko calls.
 - Vercel app: calls CoinGecko on visitor requests; stops at 300,000 monthly calls.
-- Account usage was 278,477 on 23 Dec 08:25 UTC, growing about 16,000-17,000 a day.
+- Account usage was 278,990 on 23 Dec 09:35 UTC, growing about 16,000-17,000 a day.
   Expect the Vercel app to pause about 24 Dec and the recorder about 30 Dec (400,000). Hackathon key ends 31 December 2026.
 
 ## Status
@@ -37,10 +37,12 @@ Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a
   Checked against GeckoTerminal candles: exit candles traded between $0.00006 and $8.80,
   so the prices are real prints that could not have been sold into.
 
+- Task 2: low-budget mode built, not merged, not switched on. Steps in `LOW_BUDGET.md`.
+
 ## Next steps
 
 1. Andrea's decision on the Task 1 fix.
-2. Task 2: low-budget mode (trending list only), not switched on.
+2. Andrea: merge Task 2 and follow `LOW_BUDGET.md` (switch on 29 Dec).
 3. Task 3: trend backtest in `trend-lab` (no access to that repo yet).
 
 Pushing is blocked until the Claude GitHub App has access to the repo (403 on 23 Dec).
