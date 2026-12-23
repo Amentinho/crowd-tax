@@ -61,7 +61,9 @@ def paper_section(grades):
         return None
     if not decisions:
         return None
-    out = paper_ledger.ledger(decisions, grades, policy, exit_hours=1)  # headline: hourly feedback
+    out = paper_ledger.ledger(decisions, grades, policy, exit_hours=1,  # headline: hourly feedback
+                              checks=paper_ledger.load_checks())
+    write_excluded(out)
     recent = sorted(decisions, key=lambda d: d["decided_for"], reverse=True)[:15]
     out["recent"] = [{k: d.get(k) for k in ("decided_for", "pool_name", "pool_address", "rank", "action",
                                               "reason", "live")} for d in recent]
@@ -118,6 +120,15 @@ def settlement_section():
             "open": len(open_), "closed": len(closed), "stuck": len(stuck),
             "transactions": len(events), "recent": recent,
             "note": "Devnet test SOL. Real mainnet pool prices, our own vault as counterparty: not a market."}
+
+
+def write_excluded(paper_out):
+    """docs/paper_excluded.json: every exit left out of the "without unsellable" figures."""
+    rows = paper_out.pop("excluded")
+    paper_out["excluded_count"] = len(rows)
+    (ROOT / "docs" / "paper_excluded.json").write_text(json.dumps(
+        {"rule": paper_out["unsellable_rule"], "position_usd": paper_out["position_usd"], "rows": rows},
+        indent=1) + "\n")
 
 
 def write_verify_bundle():

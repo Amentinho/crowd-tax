@@ -6,7 +6,7 @@ pools and matched control pools, grades them, and publishes checks. Details in R
 ## Run
 
     pip install -r requirements.txt
-    python -m unittest discover tests      # 69 tests, no key needed
+    python -m unittest discover tests      # 73 tests, no key needed
 
 Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a key).
 
@@ -32,10 +32,10 @@ Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a
 ## Status
 
 - Setup done: docs read, tests pass.
-- Task 1 (paper-table outliers): diagnosed, fix proposed, not implemented.
-  Cause: extreme exit prices in `grades/` on GTA 7 VII, two STRN pools and TENEO (all SKIP).
-  Checked against GeckoTerminal candles: exit candles traded between $0.00006 and $8.80,
-  so the prices are real prints that could not have been sold into.
+- Task 1 (paper-table outliers): fix on the branch, not merged. Original figures unchanged;
+  trimmed mean and unsellable-exit figures added. `reports/exit_checks.jsonl` holds exit-minute
+  volumes (CoinGecko, 23 Dec). Open problem: the $100 rule flags 815 of 1,506 exits, so it does
+  not separate fake prices from quiet minutes. Waiting for Andrea's choice.
 - Task 2: low-budget mode merged into `main` on 23 Dec, not switched on. Steps in `LOW_BUDGET.md`.
   The 10:00 UTC run and the Vercel deployment succeeded after the merge.
 - Analyst key (500,000 calls a month) saved as a network secret for `pro-api.coingecko.com` on
@@ -44,7 +44,7 @@ Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a
 
 ## Next steps
 
-1. Andrea's decision on the Task 1 fix.
+1. Andrea: keep, change or drop the unsellable rule, then merge.
 2. Andrea: follow `LOW_BUDGET.md` (switch on 29 Dec).
 3. Task 3: trend backtest in `trend-lab` (no access to that repo yet).
 

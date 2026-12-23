@@ -8,6 +8,7 @@ and for each horizon (1h, 6h, 24h) that has matured:
   exit  = close of the last 1-minute candle that ended at or before
           snapshot time + horizon (CoinGecko pool OHLCV)
   return = exit / entry - 1
+  exit_minute_volume_usd = volume traded in that candle
 
 If the pool did not trade between the snapshot and the horizon, there is no
 return: the status is "no_trades_after_entry" and the value stays null.
@@ -55,7 +56,8 @@ def evaluate(candles, entry, t0, target):
         return {"status": "no_trades_after_entry", "return": None,
                 "last_candle_ts": last[0]}
     return {"status": "ok", "return": last[4] / entry - 1,
-            "exit_price_usd": last[4], "last_candle_ts": last[0]}
+            "exit_price_usd": last[4], "last_candle_ts": last[0],
+            "exit_minute_volume_usd": last[5]}
 
 
 def grade_one(client, pool, entry, t0, target):
