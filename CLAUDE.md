@@ -36,16 +36,13 @@ Recorder, grader, sentinel and scoreboard: see README "Run it yourself" (needs a
   Cause: extreme exit prices in `grades/` on GTA 7 VII, two STRN pools and TENEO (all SKIP).
   Checked against GeckoTerminal candles: exit candles traded between $0.00006 and $8.80,
   so the prices are real prints that could not have been sold into.
-
-- Task 2: low-budget mode built, not merged, not switched on. Steps in `LOW_BUDGET.md`.
+- Task 2: low-budget mode merged into `main` on 23 Dec, not switched on. Steps in `LOW_BUDGET.md`.
 
 ## Next steps
 
 1. Andrea's decision on the Task 1 fix.
-2. Andrea: merge Task 2 and follow `LOW_BUDGET.md` (switch on 29 Dec).
+2. Andrea: follow `LOW_BUDGET.md` (switch on 29 Dec).
 3. Task 3: trend backtest in `trend-lab` (no access to that repo yet).
-
-Pushing is blocked until the Claude GitHub App has access to the repo (403 on 23 Dec).
 
 ## Known doc mismatches (not yet fixed)
 
