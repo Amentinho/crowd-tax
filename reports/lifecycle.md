@@ -1,37 +1,37 @@
 # Trending lifecycle and gems (exploratory)
 
-Rules declared before computing: `config/lifecycle.yaml`. Updated 2026-12-23T04:52:16Z.
-391 pools whose arrival on the trending list we saw. A few days of one market; medians of price moves, before fees.
+Rules declared before computing: `config/lifecycle.yaml`. Updated 2026-12-23T12:49:04Z.
+401 pools whose arrival on the trending list we saw. A few days of one market; medians of price moves, before fees.
 
-## all (391 pools, 356 have left the list)
+## all (401 pools, 362 have left the list)
 
 | Window | n | Median | 95% interval | Share up |
 |---|---|---|---|---|
-| before 24h | 151 | +35.0% | +17.7% to +72.4% | 78% |
-| before 6h | 287 | +5.5% | -0.0% to +12.5% | 56% |
-| before 1h | 391 | +0.2% | -0.5% to +1.3% | 51% |
-| after 1h | 390 | -1.5% | -3.4% to -0.6% | 39% |
-| after 6h | 385 | -12.6% | -16.2% to -5.6% | 34% |
-| after 24h | 367 | -44.3% | -49.6% to -31.2% | 23% |
-| after 48h | 332 | -56.2% | -64.1% to -52.1% | 19% |
-| exit 1h | 356 | -0.4% | -1.3% to +0.0% | 40% |
-| exit 6h | 353 | -2.2% | -3.3% to -0.8% | 38% |
-| exit 24h | 329 | -10.4% | -17.7% to -7.1% | 33% |
+| before 24h | 152 | +34.8% | +17.6% to +70.6% | 78% |
+| before 6h | 293 | +5.5% | -0.0% to +11.9% | 56% |
+| before 1h | 401 | +0.0% | -0.6% to +1.1% | 50% |
+| after 1h | 400 | -1.6% | -3.5% to -0.7% | 38% |
+| after 6h | 392 | -12.6% | -17.1% to -6.1% | 33% |
+| after 24h | 373 | -44.5% | -51.2% to -33.6% | 24% |
+| after 48h | 343 | -56.3% | -64.4% to -52.5% | 19% |
+| exit 1h | 362 | -0.5% | -1.3% to +0.0% | 40% |
+| exit 6h | 360 | -2.2% | -3.6% to -0.8% | 38% |
+| exit 24h | 335 | -10.0% | -17.1% to -6.4% | 33% |
 
-## new (269 pools, 246 have left the list)
+## new (277 pools, 250 have left the list)
 
 | Window | n | Median | 95% interval | Share up |
 |---|---|---|---|---|
 | before 24h | 32 | +139.2% | +108.0% to +410.8% | 94% |
-| before 6h | 167 | +6.8% | -4.4% to +21.0% | 57% |
-| before 1h | 269 | +1.7% | -0.7% to +3.7% | 55% |
-| after 1h | 268 | -4.3% | -7.3% to -0.6% | 40% |
-| after 6h | 267 | -31.3% | -36.9% to -17.0% | 30% |
-| after 24h | 249 | -64.4% | -70.5% to -58.0% | 17% |
-| after 48h | 219 | -77.3% | -84.1% to -72.3% | 11% |
-| exit 1h | 246 | -1.1% | -3.0% to +0.0% | 37% |
-| exit 6h | 243 | -4.4% | -10.4% to -2.3% | 35% |
-| exit 24h | 223 | -20.9% | -25.4% to -15.0% | 28% |
+| before 6h | 171 | +8.0% | -3.7% to +23.1% | 57% |
+| before 1h | 277 | +1.4% | -0.7% to +3.5% | 54% |
+| after 1h | 276 | -4.5% | -7.4% to -0.9% | 40% |
+| after 6h | 270 | -31.6% | -36.1% to -18.2% | 30% |
+| after 24h | 255 | -64.4% | -70.5% to -58.4% | 17% |
+| after 48h | 229 | -77.3% | -84.0% to -70.8% | 11% |
+| exit 1h | 250 | -1.2% | -3.2% to +0.0% | 36% |
+| exit 6h | 248 | -4.3% | -9.8% to -2.2% | 35% |
+| exit 24h | 226 | -20.4% | -25.3% to -14.1% | 28% |
 
 ## between (22 pools, 21 have left the list)
 
@@ -48,32 +48,32 @@ Rules declared before computing: `config/lifecycle.yaml`. Updated 2026-12-23T04:
 | exit 6h | 21 | +0.3% | -2.6% to +4.6% | 57% |
 | exit 24h | 21 | -18.6% | -22.6% to -0.2% | 29% |
 
-## established (100 pools, 89 have left the list)
+## established (102 pools, 91 have left the list)
 
 | Window | n | Median | 95% interval | Share up |
 |---|---|---|---|---|
-| before 24h | 97 | +17.7% | +4.4% to +35.0% | 74% |
-| before 6h | 98 | +4.0% | -0.3% to +15.5% | 56% |
-| before 1h | 100 | -0.3% | -0.8% to +0.2% | 42% |
-| after 1h | 100 | -1.1% | -1.8% to -0.2% | 33% |
-| after 6h | 96 | -1.1% | -3.0% to +0.0% | 41% |
+| before 24h | 98 | +19.1% | +4.4% to +35.4% | 74% |
+| before 6h | 100 | +3.1% | -0.4% to +15.5% | 55% |
+| before 1h | 102 | -0.3% | -0.8% to +0.1% | 42% |
+| after 1h | 102 | -1.1% | -1.8% to -0.3% | 32% |
+| after 6h | 100 | -1.5% | -3.4% to -0.0% | 39% |
 | after 24h | 96 | -2.1% | -6.3% to -0.1% | 39% |
-| after 48h | 91 | -6.0% | -11.4% to -1.2% | 35% |
-| exit 1h | 89 | +0.0% | -0.5% to +0.2% | 49% |
-| exit 6h | 89 | -0.6% | -1.5% to +0.0% | 40% |
-| exit 24h | 85 | -0.1% | -3.3% to +0.9% | 46% |
+| after 48h | 92 | -6.4% | -11.4% to -1.2% | 35% |
+| exit 1h | 91 | +0.0% | -0.5% to +0.1% | 49% |
+| exit 6h | 91 | -0.6% | -1.5% to +0.0% | 41% |
+| exit 24h | 88 | -0.1% | -2.1% to +0.9% | 47% |
 
 ## Gems
 
-73 of 343 pools with a full window reached the declared multiple; 20 gems are needed before comparing traits.
+78 of 354 pools with a full window reached the declared multiple; 20 gems are needed before comparing traits.
 
 | Known at appearance (median) | Gems | Others |
 |---|---|---|
-| age_days | 0.373125 | 0.8110358796296296 |
-| liquidity_usd | 32704.6615 | 41418.6855 |
-| volume_24h_usd | 1013818.85699425 | 637290.121014049 |
-| volume_per_liquidity | 30.237300443977645 | 19.123779588655207 |
-| unique_traders_1h | 332.0 | 204.0 |
-| buys_per_sell | 1.3009259259259258 | 1.2804032332139248 |
-| rank | 55 | 54.0 |
-| change_prev_24h | 1.160581925776586 | 0.20482498049457698 |
+| age_days | 0.3664525462962963 | 0.8058275462962963 |
+| liquidity_usd | 32771.5243 | 41418.6855 |
+| volume_24h_usd | 1019457.609682195 | 639310.444172727 |
+| volume_per_liquidity | 30.414861120068814 | 19.301777430082716 |
+| unique_traders_1h | 344.0 | 206.5 |
+| buys_per_sell | 1.3320614657431455 | 1.2807069602790357 |
+| rank | 55.0 | 54.0 |
+| change_prev_24h | 1.160581925776586 | 0.25338020602059963 |
