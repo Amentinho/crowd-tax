@@ -10,6 +10,7 @@ class handler(core.JsonHandler):
     def do_GET(self):
         try:
             address = core.valid_address(self.query("address"))
+            core.check_not_paused()  # before asking anyone to pay
             signature = self.headers.get("x-payment")
             if not signature:
                 return self.reply(402, pay.requirements(address))

@@ -14,7 +14,38 @@ permissions:
   contents: write
 
 jobs:
+  # Repository variable LOW_BUDGET=true swaps the full run for this one.
+  record-low:
+    if: vars.LOW_BUDGET == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet requests
+      - name: Record the trending list only
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          LOW_BUDGET: "true"
+        run: python recorder/record.py
+      - name: Commit data file
+        if: always()
+        run: |
+          [ -d data/low ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/low/
+          git diff --cached --quiet && exit 0
+          git commit -m "data: trending $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; sleep 5; done
+          exit 1
+
   record:
+    if: vars.LOW_BUDGET != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

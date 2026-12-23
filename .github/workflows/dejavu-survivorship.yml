@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   run:
+    if: vars.LOW_BUDGET != 'true'  # paused in low-budget mode
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

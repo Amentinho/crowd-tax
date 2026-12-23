@@ -60,7 +60,14 @@ def monthly_usage():
     return used
 
 
+def check_not_paused():
+    """Low-budget mode (env LOW_BUDGET=true) switches the public endpoints off."""
+    if os.environ.get("LOW_BUDGET", "").strip().lower() == "true":
+        raise Refused(503, "Checks are paused.")
+
+
 def guard(recent=None, limit=MAX_CHECKS_PER_MINUTE):
+    check_not_paused()
     recent = _recent if recent is None else recent
     now = time.time()
     recent[:] = [t for t in recent if now - t < 60]

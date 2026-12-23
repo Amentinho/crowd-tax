@@ -38,7 +38,7 @@ jobs:
           set -u
           problems=""
           # 1. newest snapshot file age (file name carries the UTC date and hour)
-          newest=$(git ls-tree -r --name-only HEAD data | grep -E '^data/20[0-9-]+/[0-9]{2}(-[0-9]+)?\.json$' | sort | tail -1)
+          newest=$(git ls-tree -r --name-only HEAD data | grep -E '^data/(low/)?20[0-9-]+/[0-9]{2}(-[0-9]+)?\.json$' | sed 's#^data/low/#data/#' | sort | tail -1)
           day=$(echo "$newest" | cut -d/ -f2); hr=$(basename "$newest" .json | cut -c1-2)
           snap_ts=$(date -u -d "$day $hr:00:00" +%s)
           age_min=$(( ($(date -u +%s) - snap_ts) / 60 ))
@@ -49,7 +49,7 @@ jobs:
           for wf in record.yml dejavu-daily.yml; do
             res=$(gh run list --repo "$REPO" --workflow "$wf" --status completed --limit 1 --json conclusion,url -q '.[0] | "\(.conclusion) \(.url)"' 2>/dev/null || true)
             case "$res" in
-              success*|"") ;;
+              success*|skipped*|"") ;;  # skipped: paused in low-budget mode
               *) problems="$problems- Latest $wf run did not succeed: $res\n";;
             esac
           done

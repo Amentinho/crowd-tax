@@ -82,6 +82,10 @@ MAX_CALLS_PER_RUN = 220  # attempts, including retries
 # study and let results be split by rank. Analyst plan and above for pro.
 TRENDING_PAGES = {"demo": 1, "keyless": 1, "pro": 3}
 
+# Low-budget mode (env LOW_BUDGET=true): the trending pools list and nothing else.
+LOW_BUDGET_PAGES = 3  # top 60, as in the full recording
+LOW_BUDGET_MAX_CALLS = 9  # per run, including retries
+
 TIMEOUT = 30
 MAX_ATTEMPTS = 3
 
@@ -518,13 +522,54 @@ def build_control(client, trending_pools, excluded_tokens, rng, now, plan,
 # ---------------------------------------------------------------- main
 
 
-def output_path(run_start):
-    day = DATA_DIR / run_start.strftime("%Y-%m-%d")
+def output_path(run_start, base=None):
+    day = (base or DATA_DIR) / run_start.strftime("%Y-%m-%d")
     day.mkdir(parents=True, exist_ok=True)
     path = day / ("%s.json" % run_start.strftime("%H"))
     if path.exists():  # never overwrite an earlier snapshot for the same hour
         path = day / ("%s-%s.json" % (run_start.strftime("%H"), run_start.strftime("%M%S")))
     return path
+
+
+def record_low_budget(api_key, run_start):
+    """Trending pools only, on a Demo key: 3 calls an hour, about 2,200 a month.
+    At most LOW_BUDGET_MAX_CALLS a run, so under 6,700 a month even if every
+    page is retried. Written to data/low/, which the grader, the agents and the
+    scoreboard do not read."""
+    global MAX_CALLS_PER_RUN
+    low_dir = DATA_DIR / "low"
+    hour = low_dir / run_start.strftime("%Y-%m-%d") / (run_start.strftime("%H") + ".json")
+    if hour.exists() and json.loads(hour.read_text()).get("trending_pools"):
+        print("this hour is already recorded; no calls made")
+        return 0
+    MAX_CALLS_PER_RUN = LOW_BUDGET_MAX_CALLS
+    client = Client(api_key, "demo")
+    pools = fetch_trending_pools(client, LOW_BUDGET_PAGES)
+    snapshot = {
+        "schema_version": SCHEMA_VERSION,
+        "mode": "trending_only",
+        "run": {
+            "started_at": run_start.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "finished_at": iso_now(),
+            "plan": "demo",
+            "base_url": client.base_url,
+            "network": NETWORK,
+            "github_run_id": os.environ.get("GITHUB_RUN_ID"),
+            "calls": client.calls,
+            "trending_pages_requested": LOW_BUDGET_PAGES,
+            "hit_per_run_call_cap": client.capped,
+        },
+        "trending_pools": pools,
+        "attribution": "Data provided by CoinGecko (https://www.coingecko.com). "
+                       "On-chain data provided by GeckoTerminal (https://www.geckoterminal.com).",
+    }
+    path = output_path(run_start, low_dir)
+    with open(path, "w") as f:
+        json.dump(snapshot, f, indent=1)
+        f.write("\n")
+    print("wrote %s | calls %d | trending pools %s"
+          % (path.name, len(client.calls), len(pools) if pools is not None else "FAILED"))
+    return 0 if pools else 1  # a run with no data must show as failed
 
 
 def main():
@@ -536,6 +581,8 @@ def main():
     if plan not in PLANS:
         print("COINGECKO_PLAN must be one of %s" % ", ".join(PLANS), file=sys.stderr)
         return 2
+    if os.environ.get("LOW_BUDGET", "").strip().lower() == "true":
+        return record_low_budget(api_key, datetime.now(timezone.utc))
     if not api_key:
         plan = "keyless"  # uses the demo base URL without a key
 
