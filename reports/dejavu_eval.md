@@ -1,6 +1,6 @@
 # Déjà Vu: hold-out evaluation
 
-Generated 2026-12-25 04:51 UTC. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were added on 7 December **after** seeing that result (declared in the config), and all three are reported. 30-day outcomes cannot mature before the deadline.
+Generated 2026-12-25 12:42 UTC. Alive rule: `config/dejavu.yaml`, fixed before any outcome of that target was collected. The day-7 target was pre-registered on 6 December and turned out almost empty; the 48h and 72h targets were added on 7 December **after** seeing that result (declared in the config), and all three are reported. 30-day outcomes cannot mature before the deadline.
 
 Method: seeded 80/20 split; each held-out pool is predicted by the share of its 30 nearest training neighbours that were alive (features standardised, volume log-transformed). Score: Brier score, lower is better, against always predicting the training base rate. The interval is a 95% bootstrap of the per-pool Brier difference.
 
@@ -97,11 +97,11 @@ Declared in `config/dejavu.yaml` before any fresh pool was sampled.
 
 | | |
 |---|---|
-| fresh pools scored | 9801 (neighbours from 4195 training pools) |
+| fresh pools scored | 10001 (neighbours from 4195 training pools) |
 | fresh pools with no trade on day 2 | 0.905 |
-| exit risk: Brier, base rate vs look-alikes | 0.0858 vs 0.0718 |
-| exit risk: improvement, 95% CI | 0.0140 (0.0122 to 0.0160) |
-| day-2 volume: skill, 95% CI | 0.2408 (0.2016 to 0.2788) |
+| exit risk: Brier, base rate vs look-alikes | 0.0860 vs 0.0719 |
+| exit risk: improvement, 95% CI | 0.0141 (0.0123 to 0.0160) |
+| day-2 volume: skill, 95% CI | 0.2400 (0.2013 to 0.2784) |
 
 Exit risk **holds** on fresh pools. Day-2 volume **holds** on fresh pools.
 
